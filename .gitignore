@@ -1,0 +1,33 @@
+# Anotações pessoais e material extra de contexto (slides, artigos, referências)
+notas/
+
+# Editores e ferramentas
+.claude/
+CLAUDE.local.md
+.vscode/
+.idea/
+.zed/
+*.swp
+*~
+.DS_Store
+
+# Nix / direnv
+result
+result-*
+.direnv/
+.envrc.local
+
+# C: artefatos de compilação
+build/
+*.o
+*.a
+*.so
+*.out
+*.d
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
