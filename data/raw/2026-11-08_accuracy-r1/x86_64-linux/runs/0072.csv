@@ -1,0 +1,2 @@
+mode,impl,n,signal,rel_l2_err,max_abs_err,recon_rel_l2_err,parseval_rel_err,n_nonfinite
+acc-dct,cordic,8,impulse,2.8788997599405924e-16,1.7535597723594182e-16,3.2865113412128184e-16,1.1102230246251565e-16,0

@@ -1,0 +1,2 @@
+mode,impl,func,n,n_points,max_abs_err,rms_abs_err,max_ulp_err,n_nonfinite,n_over_tol
+acc-trig,lut,sin,256,44131,8.6931009429173468e-14,1.6365095031856662e-14,92517.571267227293,0,0

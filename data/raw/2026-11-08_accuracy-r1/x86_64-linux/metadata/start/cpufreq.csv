@@ -1,0 +1,13 @@
+cpu,driver,governor,energy_performance_preference,cur_khz,min_khz,max_khz
+cpu0,amd-pstate-epp,powersave,balance_performance,4011590,1113637,4056819
+cpu10,amd-pstate-epp,powersave,balance_performance,4022252,1113637,4056819
+cpu11,amd-pstate-epp,powersave,balance_performance,4040529,1113637,4056819
+cpu1,amd-pstate-epp,powersave,balance_performance,4042191,1113637,4056819
+cpu2,amd-pstate-epp,powersave,balance_performance,4041213,1113637,4056819
+cpu3,amd-pstate-epp,powersave,balance_performance,4023751,1113637,4056819
+cpu4,amd-pstate-epp,powersave,balance_performance,4042279,1113637,4056819
+cpu5,amd-pstate-epp,powersave,balance_performance,4041676,1113637,4056819
+cpu6,amd-pstate-epp,powersave,balance_performance,4042317,1113637,4056819
+cpu7,amd-pstate-epp,powersave,balance_performance,2448647,1113637,4056819
+cpu8,amd-pstate-epp,powersave,balance_performance,4041026,1113637,4056819
+cpu9,amd-pstate-epp,powersave,balance_performance,3675891,1113637,4056819

@@ -1,0 +1,3 @@
+boost=1
+amd_pstate_status=active
+intel_no_turbo=

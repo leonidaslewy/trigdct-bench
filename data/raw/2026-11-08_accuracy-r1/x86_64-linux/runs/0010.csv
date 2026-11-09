@@ -1,0 +1,2 @@
+mode,impl,func,n,n_points,max_abs_err,rms_abs_err,max_ulp_err,n_nonfinite,n_over_tol
+acc-trig,bhaskara,sin,8,46,0.0016309894592815774,0.0010246132078105122,58762588168525.75,0,0
