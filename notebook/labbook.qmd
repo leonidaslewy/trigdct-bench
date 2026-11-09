@@ -57,3 +57,11 @@ Por enquanto o `Makefile` tem `inputs`, `reference`, `build` e `check`; os outro
 
 {{< include days/2026-11-08/10_claude-dir-versioned.qmd >}}
 
+
+{{< include days/2026-11-08/11_campaign-runner.qmd >}}
+
+{{< include days/2026-11-08/12_pilot-micro-plan.qmd >}}
+
+{{< include days/2026-11-08/13_pilot-dct-plan.qmd >}}
+
+{{< include days/2026-11-08/14_accuracy-plan.qmd >}}

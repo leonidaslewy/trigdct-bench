@@ -1,0 +1,18 @@
+### Plano da campanha accuracy
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** accuracy
+
+**Contexto.** Erros de sin e cos, da DCT e da ida e volta das imagens, com R = 1 (respostas determinísticas),
+depois dos pilotos cronometrados. Os erros de sin, cos e da DCT com libm já foram vistos no `make check`
+(`08_c-code.qmd`); as previsões abaixo valem como confirmação, não como teste cego.
+
+**Hipóteses e previsões.**
+- H8: cada implementação fica abaixo do seu `tol_abs`, sem saída não finita.
+- H9: nas imagens, libm, Taylor, minimax, CORDIC e LUT não alteram nenhum pixel (PSNR acima de 200 dB);
+  Bhaskara altera pixels visíveis, e o PSNR dela cai quando N cresce, porque cada coeficiente soma mais termos
+  com erro.
+- H10: o erro relativo da DCT cresce com N para todas as implementações.
+
+**Plano de análise.** Erros por implementação, função e N em escala log (pontos); PSNR e pixels alterados por
+implementação, imagem, resolução e N; figura das imagens reconstruídas para os slides (skill `figures`).

@@ -1,0 +1,17 @@
+### Plano do piloto dct
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** dct, piloto
+
+**Contexto.** Tempo por DCT-II na x86_64-linux, com R = 10, logo depois do piloto micro e na mesma condição da
+máquina.
+
+**Hipóteses e previsões.** Escritas antes dos dados:
+- H5 (micro → DCT): o tempo da DCT fica entre 0,8 e 1,25 vez N² × o tempo por chamada de cos do piloto micro,
+  para as implementações caras (libm, Taylor, minimax, CORDIC). Nas baratas (LUT, Bhaskara) a razão deve passar
+  de 1,25, porque a DCT calcula o ângulo e acumula a cada termo, e esse custo fixo pesa mais.
+- H6 (sinal): o sinal não muda o tempo (diferenças abaixo de 2%), porque não há desvio dependente dos valores.
+- H7 (ordem): a ordem das implementações na DCT é a mesma do micro, em todo N.
+
+**Plano de análise.** Como no piloto micro, mais a validação micro → DCT (razão com IC por N e implementação).
+Figura: tempo por DCT contra N, em eixo log2, uma curva por implementação.

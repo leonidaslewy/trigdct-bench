@@ -1,0 +1,21 @@
+### Plano do piloto micro
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** micro, piloto
+
+**Contexto.** Primeira campanha cronometrada, na x86_64-linux: tempo por chamada de sin e cos sobre os ângulos
+da DCT, com R = 10, para estimar a variabilidade e o número de réplicas da campanha definitiva.
+
+**Hipóteses e previsões.** Escritas antes dos dados:
+- H1 (ordem): em todo estrato (func × N), CORDIC é a mais lenta e leva pelo menos 10 vezes o tempo da libm;
+  minimax é mais rápida que Taylor (grau 13 contra 17); LUT e Bhaskara são mais rápidas que a libm. Refuta: um
+  estrato em que alguma dessas comparações tenha o sentido oposto com IC 95% da diferença sem o 0.
+- H2 (tamanho): o tempo por chamada de cada implementação muda no máximo 10% entre N = 8 e N = 256, porque a
+  função é a mesma. Refuta: diferença maior que 10% com IC sem o 0.
+- H3 (função): sin e cos custam o mesmo, dentro de 5%, em cada implementação.
+- H4 (variabilidade): CV ≤ 5% em todos os estratos, e r_nec ≤ 10 em pelo menos 80% deles.
+
+**Plano de análise.** Documento `analysis/<campanha>.qmd` (skill `data-analysis`): verificação das réplicas
+(sequência, lag, densidade, QQ) por estrato; média, desvio, CV e IC 95%; r_nec por estrato; diferença contra a
+libm (Welch) e speedup em relação à libm (bootstrap percentil, 10 000 reamostras). Figuras: tempo por chamada por
+implementação, com IC, em facetas por função e N.

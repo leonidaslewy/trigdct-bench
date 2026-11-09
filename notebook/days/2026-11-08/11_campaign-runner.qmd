@@ -1,0 +1,27 @@
+### Runner, metadados, calibração e geração dos designs
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** execução
+- **Tags:** runner, design, metadados
+
+**O que foi feito.**
+- `src/sh/run_campaign.sh` (`make run CAMPAIGN=<campanha>`): confere as pré-condições (binários, `build/check`,
+  árvore limpa, saída inexistente), executa cada linha do design com `env -i` e o padding `TRIG_PAD`, grava
+  `runs/NNNN.csv`, `.err` e `.meta` (início e fim em UTC, código de saída, carga, temperatura máxima, frequência
+  média, carregador ligado) e comprime a imagem reconstruída do modo `acc-image`.
+- `src/sh/capture_metadata.sh`: captura no início e no fim da campanha (uname, commit, `git status`, clang, flags,
+  Nix e `flake.lock`, hash e símbolos do binário, lscpu, lstopo, memória, fonte de relógio, governador, EPP e
+  frequências por CPU, turbo, temperaturas, alimentação, ldd).
+- `src/r/calibrate.R` (`make calibrate`): para cada modo cronometrado e N, mede o tempo por operação de cada
+  implementação e grava em `data/designs/inner.csv` o `inner` que faz a região da mais rápida durar 15 ms
+  (os 10 ms mínimos com 50% de margem).
+- `src/r/design-micro.R`, `design-dct.R`, `design-accuracy.R` e `design-common.R` (`make design TYPE= R=`), com
+  `DoE.base::fac.design`, semente fixa e cada réplica num bloco aleatorizado.
+
+**Esperado × obtido.** Teste funcional com um design de seis linhas (`TRIG_RUNNER_TEST=1`, saída em `build/`):
+uma linha por modo e uma com implementação inexistente. As cinco válidas terminaram com código 0; a inválida
+ficou registrada com código 2 e o runner seguiu.
+
+Três observações sobre a máquina, registradas também nos metadados:
+- não há `thermal_zone` no sysfs; a temperatura vem do `hwmon` (`k10temp`, Tctl);
+- o notebook estava na bateria (5%), com EPP `balance_power`: as medições só começam com o carregador ligado;
+- `perf` não está instalado, então a campanha counters fica para depois.
