@@ -19,7 +19,7 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: inputs reference build check
+.PHONY: inputs reference build check run print-flags
 
 inputs: $(SIGNALS) $(IMAGE_FILES)
 
@@ -48,3 +48,14 @@ build/bench: $(CORE_OBJ) build/obj/bench.o
 
 build/check: $(CORE_OBJ) build/obj/check.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+# Campaigns (skills experiment-design and run-campaign).
+run: build/bench build/check
+	@test -n "$(CAMPAIGN)" || { echo "usage: make run CAMPAIGN=<campaign>"; exit 2; }
+	src/sh/run_campaign.sh data/designs/$(CAMPAIGN).csv
+
+print-flags:
+	@echo "CC=$(CC)"
+	@echo "CPPFLAGS=$(CPPFLAGS)"
+	@echo "CFLAGS=$(CFLAGS)"
+	@echo "LDLIBS=$(LDLIBS)"
