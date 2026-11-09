@@ -1,0 +1,15 @@
+### Plano da repetição da campanha accuracy
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** accuracy
+
+**Contexto.** Repetição da campanha interrompida (`17_accuracy-interrupted.qmd`). O design novo sai do mesmo
+script e da mesma semente, então tem as mesmas 198 execuções na mesma ordem; muda só o nome, que leva a data de
+geração (depois da meia-noite, `2026-11-09_accuracy-r1`).
+
+**Hipóteses e previsões.** As mesmas de `14_accuracy-plan.qmd` (H8, H9 e H10). As 112 execuções da tentativa
+interrompida não foram analisadas; como as respostas são determinísticas, a repetição deve reproduzi-las
+exatamente, o que serve de verificação extra.
+
+**Plano de análise.** O de `14_accuracy-plan.qmd`, mais a comparação exata com as 112 execuções da tentativa
+interrompida.
