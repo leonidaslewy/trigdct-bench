@@ -1,0 +1,41 @@
+### Análise do piloto micro
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-11-08_micro-r10, piloto
+
+**O que foi feito.** `make run CAMPAIGN=2026-11-08_micro-r10` no commit 62b2872, com o carregador ligado (dados
+em `../../../data/raw/2026-11-08_micro-r10/`); análise em `../../../analysis/2026-11-08_micro-r10.qmd`. As 360
+execuções terminaram com código 0. Durante a campanha: carga entre 1,15 e 1,65, temperatura entre 60 e 71 °C e
+frequência média entre 1,4 e 4,0 GHz (sem controle de CPU).
+
+**Esperado × obtido.**
+
+| impl | ns por chamada (N = 8 / 64 / 256, média de sin e cos) | speedup sobre a libm (média geométrica) |
+|---|---|---|
+| libm | 10,8 / 12,6 / 12,6 | 1 |
+| Taylor | 9,9 / 8,9 / 8,5 | 1,32 |
+| CORDIC | 142 / 192 / 228 | 0,065 |
+| LUT | 10,2 / 8,5 / 8,4 | 1,33 |
+| Bhaskara | 4,9 / 5,6 / 5,2 | 2,29 |
+| Minimax | 9,2 / 8,2 / 8,1 | 1,41 |
+
+- H1 refutada, por um estrato: a LUT não é mais rápida que a libm em cos com N = 8 (diferença de 0,02 ns, IC
+  95% de −0,29 a 0,33). O resto de H1 se confirma: CORDIC é a mais lenta em todo estrato, com pelo menos 13
+  vezes o tempo da libm, e minimax é mais rápida que Taylor em todos.
+- H2 refutada: de N = 8 para N = 256, CORDIC fica 60% mais lenta e a libm 16%; Taylor, minimax e LUT ficam de
+  11% a 22% mais rápidas; só Bhaskara fica dentro de 10%.
+- H3 refutada em dois estratos: na LUT com N = 8, cos custa 12% mais que sin; em Bhaskara com N = 64, 5,4% mais.
+- H4 refutada na parte do CV: Taylor sin com N = 64 tem CV de 10,5%, por uma única execução 35% mais lenta
+  (run 312). Os outros estratos têm CV de no máximo 4,9% (mediana 0,7%), e r_nec ≤ 10 em 89% deles.
+- Verificação das réplicas: sem deriva no gráfico de sequência; além do run 312, há execuções isoladas de 9% a
+  16% acima da média do estrato. Nenhuma foi excluída.
+
+**Interpretação.** Rascunho do Claude, a revisar. Pela regra da skill `experiment-design`, a campanha definitiva
+usaria R = 50, mas esse valor vem só do run 312 (r_nec = 141); sem ele, o maior r_nec é 31. **Pós-hoc:** o
+CORDIC ficar mais lento com N pode vir do preditor de desvios: com N = 8 há só 46 ângulos distintos, repetidos,
+e a sequência de desvios do laço se repete; com N = 256 ela deixa de ser previsível. A mudança da libm entre N =
+8 e N ≥ 64 ainda não tem explicação.
+
+**Próximos passos.**
+- [ ] Decidir o R da campanha definitiva micro (a regra dá 50).
+- [ ] Investigar a dependência de N da libm e do CORDIC (a campanha counters ajudaria; falta instalar o `perf`).

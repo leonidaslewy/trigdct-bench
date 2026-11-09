@@ -1,0 +1,18 @@
+### Campanha accuracy interrompida
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** problema
+- **Tags:** 2026-11-08_accuracy-r1, runner
+
+**O que foi feito.** A campanha `2026-11-08_accuracy-r1` rodava em segundo plano, lançada pela sessão do Claude
+Code, logo depois dos pilotos. Às 23:35 a sessão terminou e levou junto o processo do runner.
+
+**Esperado × obtido.** Esperado: 198 execuções. Obtido: 112 completas, a 113 vazia e nenhum metadado de fim. Os
+dados ficam como estão (`data/raw/2026-11-08_accuracy-r1/`, commit 9882dbd), registrados como tentativa
+interrompida, e não entram na análise.
+
+**Interpretação.** Campanhas longas não podem depender da sessão que as lança. A partir de agora o runner é
+lançado desacoplado do terminal (`setsid nohup`), com a saída num log em `build/`; a skill `run-campaign`
+registra isso.
+
+**Próximos passos.**
+- [ ] Repetir a campanha accuracy com um design novo, com as mesmas hipóteses (`14_accuracy-plan.qmd`).

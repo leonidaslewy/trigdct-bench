@@ -23,6 +23,8 @@ As duas máquinas rodam o mesmo commit e o mesmo CSV.
 
 ## Execução
 - `make run CAMPAIGN=<campanha>` chama `src/sh/run_campaign.sh data/designs/<campanha>.csv`.
+- Campanha longa roda desacoplada do terminal e da sessão do Claude Code, para não morrer junto com elas:
+  `setsid nohup nix develop --command make run CAMPAIGN=<campanha> > build/<campanha>.log 2>&1 &`.
 - Saída em `data/raw/<campanha>/<machine_id>/`:
   - `design.csv`: cópia exata do design;
   - `metadata/start/` e `metadata/end/`: captura completa da plataforma, um arquivo por comando;

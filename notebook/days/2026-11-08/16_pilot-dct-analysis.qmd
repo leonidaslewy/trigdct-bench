@@ -1,0 +1,37 @@
+### Análise do piloto dct
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-11-08_dct-r10, piloto
+
+**O que foi feito.** `make run CAMPAIGN=2026-11-08_dct-r10` logo depois do piloto micro, no mesmo commit e com o
+carregador ligado; análise em `../../../analysis/2026-11-08_dct-r10.qmd`. As 540 execuções terminaram com
+código 0.
+
+**Esperado × obtido.**
+
+| impl | µs por DCT (sinal noise; N = 8 / 64 / 256) | speedup sobre a libm (média geométrica) |
+|---|---|---|
+| libm | 0,749 / 57,7 / 906 | 1 |
+| Taylor | 0,678 / 47,6 / 752 | 1,17 |
+| CORDIC | 9,09 / 805 / 15 222 | 0,071 |
+| LUT | 0,653 / 38,8 / 623 | 1,35 |
+| Bhaskara | 0,416 / 29,8 / 447 | 1,92 |
+| Minimax | 0,653 / 44,5 / 697 | 1,25 |
+
+- Variabilidade: CV de no máximo 3,8% (mediana 0,34%); r_nec máximo 19, e ≤ 10 em 96% dos estratos.
+- H5 refutada nas duas partes. A razão entre o tempo da DCT e N² × o tempo por chamada fica em 1,08–1,11 na libm
+  e 1,01–1,03 no CORDIC, mas Taylor e minimax passam de 1,25 com N ≥ 64 (1,32–1,35); e a LUT, que devia passar
+  de 1,25, fica em 0,95–1,13. Bhaskara passa de 1,25 (1,27–1,32), como previsto.
+- H6 sobrevive: o sinal não muda o tempo além de 2%.
+- H7 refutada: a ordem muda entre micro e DCT; com N ≥ 64, a LUT é mais rápida que minimax na DCT e mais lenta
+  no micro.
+
+**Interpretação.** Rascunho do Claude, a revisar. Pela regra, a campanha definitiva dct usaria R = 19.
+**Pós-hoc:** o custo de cada chamada muda de contexto para contexto. Isolada no micro, a avaliação polinomial de
+Taylor e minimax é mais barata do que dentro do laço da DCT, onde ela disputa o processador com o cálculo do
+ângulo e a acumulação. A LUT, que é dominada por acessos à tabela, não sofre esse efeito. A validação micro → DCT
+continua útil, mas não com a faixa [0,8; 1,25] para todas as implementações.
+
+**Próximos passos.**
+- [ ] Decidir o R da campanha definitiva dct (a regra dá 19).
+- [ ] Rever a faixa da validação micro → DCT na skill `data-analysis`.

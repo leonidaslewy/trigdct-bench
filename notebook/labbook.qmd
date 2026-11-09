@@ -65,3 +65,9 @@ Por enquanto o `Makefile` tem `inputs`, `reference`, `build` e `check`; os outro
 {{< include days/2026-11-08/13_pilot-dct-plan.qmd >}}
 
 {{< include days/2026-11-08/14_accuracy-plan.qmd >}}
+
+{{< include days/2026-11-08/15_pilot-micro-analysis.qmd >}}
+
+{{< include days/2026-11-08/16_pilot-dct-analysis.qmd >}}
+
+{{< include days/2026-11-08/17_accuracy-interrupted.qmd >}}
