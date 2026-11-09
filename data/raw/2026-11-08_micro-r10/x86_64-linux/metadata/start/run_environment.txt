@@ -1,0 +1,1 @@
+env -i PATH=/usr/bin:/bin TRIG_PAD=<env_pad spaces> build/bench <arguments of the design row>
