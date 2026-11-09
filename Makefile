@@ -19,7 +19,7 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: inputs reference build check run print-flags
+.PHONY: inputs reference build check calibrate design run print-flags
 
 inputs: $(SIGNALS) $(IMAGE_FILES)
 
@@ -50,6 +50,13 @@ build/check: $(CORE_OBJ) build/obj/check.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 # Campaigns (skills experiment-design and run-campaign).
+calibrate: build/bench
+	Rscript src/r/calibrate.R
+
+design:
+	@test -n "$(TYPE)" && test -n "$(R)" || { echo "usage: make design TYPE=<micro|dct|accuracy> R=<replications>"; exit 2; }
+	Rscript src/r/design-$(TYPE).R $(R)
+
 run: build/bench build/check
 	@test -n "$(CAMPAIGN)" || { echo "usage: make run CAMPAIGN=<campaign>"; exit 2; }
 	src/sh/run_campaign.sh data/designs/$(CAMPAIGN).csv
