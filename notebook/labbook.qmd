@@ -1,0 +1,59 @@
+---
+title: "Caderno de laboratório — trigdct-bench"
+lang: pt-BR
+format: html
+---
+
+# Convenções
+
+O padrão do projeto (ferramentas, estrutura de diretórios, nomes e regras de dados) está no `CLAUDE.md`, na raiz
+do repositório. Dados brutos ficam em `data/raw/<campanha>/<machine_id>/`, análises em `analysis/<campanha>.qmd`
+e figuras em `results/figures/`. Cada campanha tem uma entrada de plano antes dos dados e uma de análise depois.
+
+O diário fica em `notebook/days/`: uma pasta por dia (`AAAA-MM-DD/`) e, dentro dela, um arquivo por entrada
+(`NN_<assunto>.qmd`, numerado na ordem do dia), todos incluídos abaixo em ordem cronológica.
+
+# Comandos
+
+```bash
+nix develop                      # entrar no ambiente fixado
+make build && make check         # compilar e validar as implementações
+make inputs && make reference    # entradas e referência (uma vez)
+make design TYPE=<tipo> R=<R>    # gerar o design
+make run CAMPAIGN=<campanha>     # executar nesta máquina
+make analyze                     # análises, figuras e macros do relatório
+make report                      # relatório
+```
+
+Por enquanto o `Makefile` tem `inputs`, `reference`, `build` e `check`; os outros alvos ainda não existem.
+
+# Diário
+
+## 2026-11-07
+
+{{< include days/2026-11-07/01_project-standard.qmd >}}
+
+{{< include days/2026-11-07/02_c11-strict-mode.qmd >}}
+
+## 2026-11-08
+
+{{< include days/2026-11-08/01_rmpfr-reference.qmd >}}
+
+{{< include days/2026-11-08/02_clang-both-machines.qmd >}}
+
+{{< include days/2026-11-08/03_own-range-reduction.qmd >}}
+
+{{< include days/2026-11-08/04_image-signal.qmd >}}
+
+{{< include days/2026-11-08/05_mit-license.qmd >}}
+
+{{< include days/2026-11-08/06_images-720p-480p.qmd >}}
+
+{{< include days/2026-11-08/07_inputs-reference-readr.qmd >}}
+
+{{< include days/2026-11-08/08_c-code.qmd >}}
+
+{{< include days/2026-11-08/09_lut-4096.qmd >}}
+
+{{< include days/2026-11-08/10_claude-dir-versioned.qmd >}}
+

@@ -1,0 +1,28 @@
+### Entradas e referência geradas; o readr não lê `%.17g` exatamente
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** problema
+- **Tags:** entradas, referencia, readr
+
+**Contexto.** Primeira implementação: `Makefile` com os alvos `inputs` e `reference`, `src/r/inputs.R` e
+`src/r/reference.R`, rodando dentro de `nix develop`.
+
+**O que foi feito.** `make inputs reference` gera `data/inputs/` (sinais em CSV e as seis imagens em PGM, 3,9 MB)
+e `data/reference/` (seno, cosseno e DCT 1D em 256 bits, 5,2 MB). Verificações, com um script descartável:
+- o `hi` da referência difere do `sin` da glibc em no máximo 1 ULP, e |lo| ≤ 0,5 ULP de `hi`;
+- a DCT em `double` calculada em R difere da referência em no máximo 7,3e-15 (relativo), e a energia confere
+  com a das amostras (Parseval) a 2,2e-16;
+- as imagens têm as dimensões e os valores esperados, conferidos também por inspeção visual;
+- duas execuções de `make -B inputs reference` geram arquivos idênticos (md5).
+
+**Esperado × obtido.** Na primeira verificação, `hi` parecia diferir do `sin` da glibc em até 65545 ULP. A
+causa era a leitura: `readr::read_csv` não converte exatamente os valores escritos com `%.17g`. Só 38047 dos
+44131 ângulos de N = 256 e 649 das 768 amostras de N = 256 voltaram iguais; `utils::read.csv` lê todos
+exatamente. O `reference.R` lia as amostras com o readr, e 512 dos 768 coeficientes da referência da DCT de
+N = 256 estavam calculados sobre amostras erradas no último bit.
+
+**Interpretação.** O `reference.R` passou a ler com `utils::read.csv`, e a referência foi regerada. Nova regra no
+`CLAUDE.md`: reais de precisão total são lidos em R com `utils::read.csv`, nunca com readr. O C lê com
+`strtod`, que é exato.
+
+**Próximos passos.**
+- [ ] Código C: implementações, DCT, driver e `make check` contra esta referência.

@@ -1,0 +1,12 @@
+### Redução de argumento própria de cada implementação
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** implementacoes, reducao
+
+**O que foi feito.** O grupo decidiu: cada implementação faz a sua redução de argumento, a que o seu método
+pede, na versão ideal do método. Mau comportamento em ângulos grandes faz parte dos prós e contras de cada
+algoritmo e é resultado, não defeito. A redução comum (Cody–Waite para todas) saiu do padrão. Atualizada a skill
+`c-implementation`.
+
+**Interpretação.** Sem redução comum, a diferença entre implementações passa a incluir a redução; a análise de
+erro por ângulo mostra onde cada método se degrada.

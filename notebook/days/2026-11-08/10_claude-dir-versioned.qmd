@@ -1,0 +1,15 @@
+### `.claude/` passa a ser versionado, sem as transcrições
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** git, ia, reprodutibilidade
+
+**Contexto.** Até aqui `.claude/` inteiro ficava fora do git. O Leônidas pediu para versioná-lo: as skills, o
+hook e as configurações fazem parte do método e mostram como a IA foi usada (seção 5.3 da especificação).
+
+**O que foi feito.** `.claude/` saiu do `.gitignore`. Continuam fora do git `.claude/sessions/`, porque as
+transcrições podem conter credenciais e só são compartilhadas depois de revisadas, e
+`.claude/settings.local.json`, que guarda permissões pessoais. Atualizados o `CLAUDE.md` e o registro de IA.
+
+**Próximos passos.**
+- [x] Revisar as transcrições em busca de credenciais.
+- [ ] Decidir se as transcrições serão versionadas como material adicional.

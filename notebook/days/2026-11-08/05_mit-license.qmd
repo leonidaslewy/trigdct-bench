@@ -1,0 +1,7 @@
+### Licença MIT
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** licenca
+
+**O que foi feito.** O grupo confirmou a licença MIT, em `LICENSE`, com os autores como "The trigdct-bench
+authors".

@@ -1,0 +1,28 @@
+### Modo estrito do C11 esconde o cronômetro e o π na glibc
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** problema
+- **Tags:** compilacao, flags
+
+**Contexto.** Revisão, com o Leônidas, da linha de flags do `CLAUDE.md`
+(`-std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror` e `-lm`), antes de existir código em `src/c/`.
+
+**O que foi feito.** Com o clang 23.1.4 da máquina x86_64-linux: compilação, com essas flags, de um arquivo de
+teste que usa `clock_gettime(CLOCK_MONOTONIC_RAW, ...)` e `M_PI`; geração do assembly de `a*b + c` para
+x86_64-linux-gnu e arm64-apple-macos, com e sem `-ffp-contract=off`.
+
+**Esperado × obtido.**
+- Compilação: esperado compilar; obtidos três erros (`clock_gettime`, `CLOCK_MONOTONIC_RAW` e `M_PI` não
+  declarados). Com `-std=c11`, a glibc esconde o que não é ISO C, e os três vêm do POSIX e do XSI. Com
+  `-D_DEFAULT_SOURCE`, o teste compila sem avisos.
+- FMA: no arm64, `fmadd` com as opções padrão e `fmul` + `fadd` com `-ffp-contract=off`; no x86-64 sem
+  `-march`, `mulsd` + `addsd` nos dois casos.
+
+**Interpretação.** `-D_DEFAULT_SOURCE` entra nas flags (em `CPPFLAGS`, no `CLAUDE.md` e na skill
+`c-implementation`): libera as declarações POSIX e XSI da glibc e mantém a linguagem em C11 estrito; no macOS
+não deve ter efeito. O teste de FMA confirma que `-ffp-contract=off` é o que deixa a aritmética das
+implementações próprias igual nas duas máquinas.
+
+**Próximos passos.**
+- [ ] Confirmar no MacBook que o código compila e passa no `make check` com as mesmas flags.
+- [ ] Depois da E2: planejar a campanha que varia a compilação (ideias em `notas/experimentos-compilador.md`,
+  fora do git).

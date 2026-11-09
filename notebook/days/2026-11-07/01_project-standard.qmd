@@ -1,0 +1,27 @@
+### Padrão do projeto e revisão das regras das aulas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** padrao, regras, ferramentas
+
+**Contexto.** Preparar o projeto para a E2 (09/11 ou 11/11) com base nas aulas, no material do Moodle e na
+especificação do TF, que passa a ser o guia de prioridades.
+
+**O que foi feito.** Leitura das aulas SMPE e do material do Moodle (resumo em `notas/regras_extraidas_aulas.md`);
+revisão das regras tema a tema com o grupo; `CLAUDE.md` reescrito como padrão do projeto; nove skills de projeto
+em `.claude/skills/`; hook que copia cada sessão do Claude Code para `.claude/sessions/`.
+
+Decisões do grupo, com o porquê:
+- Análise em R + tidyverse, em Quarto: é o que a disciplina ensina e avalia nos critérios DSBOX e LIT.
+- Máquinas x86_64-linux e arm64-darwin, sem celular: duas máquinas com SO de desktop e clang nas duas pontas.
+- Nenhum controle de CPU (frequência, turbo, SMT, afinidade): escolha do grupo; o estado da máquina é
+  registrado e a ausência de controle entra como limitação.
+- `.claude/` fora do git até o grupo pedir; commits e código em inglês.
+
+Propostas do Claude, a confirmar: clang nas duas máquinas; referência com Rmpfr (sem Python); renv para o
+ambiente R; redução de argumento comum às implementações não-libm; sinal `volcano` no lugar do bloco de imagem;
+relatório em português; slides em Quarto beamer; licença MIT.
+
+**Próximos passos.**
+- [ ] Confirmar as propostas do Claude.
+- [ ] Instalar renv, DoE.base, Rmpfr e patchwork e inicializar o renv.
+- [ ] Implementar Makefile, `src/` e a campanha piloto para a E2.

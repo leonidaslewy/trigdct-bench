@@ -1,0 +1,15 @@
+### LUT mantém 4096 intervalos por quadrante
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** lut, implementacoes
+
+**Contexto.** Com 4096 intervalos por quadrante, todo ângulo da DCT cai num nó da tabela (`08_c-code.qmd`): nos
+ângulos da DCT a LUT não interpola e erra 9e-14, em vez de 1,8e-8.
+
+**O que foi feito.** O grupo decidiu manter 4096. Para a DCT, a LUT funciona como uma tabela exata dos cossenos,
+que é como uma DCT real usaria uma tabela. O comentário de `src/c/trig/lut.c` registra isso, e a skill
+`report-writing` passa a exigir a ressalva na Discussão do relatório.
+
+**Interpretação.** O erro da LUT nos ângulos da DCT é o arredondamento da redução, não o da interpolação; o
+`tol_abs` continua 1,9e-8, o limite do método em ângulos quaisquer. O tempo da LUT continua representativo do
+método genérico, porque a interpolação é calculada mesmo quando o ângulo cai num nó.

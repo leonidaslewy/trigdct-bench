@@ -1,0 +1,23 @@
+### Imagens em 720p e 480p, em blocos como o JPEG
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** entradas, imagens, accuracy
+
+**Contexto.** A proposta de `04_image-signal.qmd` usava uma imagem N × N para cada N, o que para N = 64 e 256
+é uma DCT da imagem inteira, diferente do JPEG. O JPEG aplica a DCT 2D em blocos de 8 × 8, e a DCT 2D é a DCT
+1D nas linhas e depois nas colunas, então o algoritmo trigonométrico é o mesmo.
+
+**O que foi feito.** Novo padrão para as imagens:
+- gradient, checker e disk em 720p (1280 × 720) e 480p (848 × 480), 16:9 e múltiplos de 16, em PGM de 8 bits;
+- a DCT 2D é aplicada em blocos N × N; N = 8 reproduz o bloco do JPEG. Quando N não divide a imagem, as bordas
+  são completadas repetindo a última linha e coluna, como no JPEG, e as métricas usam só os pixels reais;
+- métricas: PSNR da reconstrução, erro máximo em níveis de cinza e número de pixels que mudam depois do
+  arredondamento para 8 bits; sem referência em 256 bits, porque a original é exata;
+- o runner guarda a imagem reconstruída de cada execução, comprimida, para a figura dos slides;
+- novo fator `resolution` (480p, 720p) no modo `acc-image`.
+
+A ideia de aplicar a quantização do JPEG foi para `notebook/campaign-ideas.md`, fora do foco atual.
+
+**Interpretação.** Custo estimado: com N = 256, cada pixel custa 2N chamadas trigonométricas por transformada,
+cerca de 10⁹ chamadas por execução em 720p, uns 20 s a 20 ns por chamada. As 108 execuções do modo ficam em
+alguns minutos.

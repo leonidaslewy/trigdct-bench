@@ -1,0 +1,13 @@
+### Imagens no lugar do sinal volcano
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** entradas, imagens
+
+**O que foi feito.** O grupo decidiu: o `volcano` sai. Entram imagens N × N simples, geradas pelo
+`src/r/inputs.R` (gradient, checker, disk), para ter uma métrica visual nos slides. Proposta do Claude, a
+confirmar: DCT 2D separável (a DCT 1D nas linhas e depois nas colunas), novo modo `acc-image` na campanha
+accuracy, PSNR da reconstrução e figura com os mapas de erro por implementação. Atualizados o `CLAUDE.md` e as
+skills `numerical-accuracy`, `experiment-design`, `c-implementation`, `data-analysis` e `figures`.
+
+**Interpretação.** O tempo da DCT não depende dos valores do sinal, então as imagens entram só na campanha
+accuracy.

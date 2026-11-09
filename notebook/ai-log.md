@@ -1,0 +1,54 @@
+# Registro de uso de IA
+
+Uma entrada por sessão do Claude Code que alterou o projeto (seção 5.3 da especificação do TF). A validação humana
+fica "pendente" até um membro do grupo preenchê-la.
+
+## 2026-11-07 — sessão 3edce29a
+- **Agente:** Claude Code, modelo claude-opus-5-5
+- **Modo:** misto: modo normal (ações aprovadas pelo usuário) e modo auto do Claude Code
+- **Dados fornecidos:** `plano_analise_desempenho.md`
+- **Tarefas:** criar o diretório do projeto, iniciar o repositório git e commitar o plano
+- **Arquivos criados ou alterados:** `plano_analise_desempenho.md` (commit 185120c)
+- **Critério de aceitação:** repositório criado com o plano versionado
+- **Validação humana:** Leônidas, 2026-11-08 (validação declarada na sessão 054790dd)
+- **Transcrição:** `.claude/sessions/3edce29a-aae5-425c-8295-4272bb3bb187.jsonl`
+
+## 2026-11-07 — sessão ba9b950d
+- **Agente:** Claude Code, modelo claude-opus-5-5
+- **Modo:** misto: modo normal (ações aprovadas pelo usuário) e modo auto do Claude Code
+- **Dados fornecidos:** acesso ao Moodle da UFRGS; o login foi feito pelo próprio usuário, e token e senha não
+  aparecem em texto na transcrição (verificado em 2026-11-08)
+- **Tarefas:** baixar o material do curso para `~/Documents/moodle/` (script próprio `~/.local/bin/moodle-ufrgs`,
+  fora do repositório); criar o `.gitignore`; clonar o repositório SMPE em `notas/SMPE`
+- **Arquivos criados ou alterados:** `.gitignore` (commit c98dfc0)
+- **Critério de aceitação:** material do Moodle baixado e notas fora do git
+- **Validação humana:** Leônidas, 2026-11-08 (validação declarada na sessão 054790dd)
+- **Transcrição:** `.claude/sessions/ba9b950d-1017-4816-b745-128d492ea779.jsonl`
+
+## 2026-11-07 — sessão 054790dd
+- **Agente:** Claude Code, modelo claude-opus-5-5
+- **Modo:** misto: modo normal (ações aprovadas pelo usuário) e modo auto do Claude Code; regras revisadas pelo
+  usuário tema a tema
+- **Dados fornecidos:** aulas em `notas/SMPE/lectures/`, material do Moodle, especificação do TF (`Projeto.pdf`),
+  plano do projeto
+- **Tarefas:** extrair as regras das aulas; revisar as regras com o usuário; definir o padrão do projeto
+  (`CLAUDE.md`) e as skills; configurar o hook que guarda as sessões; iniciar o caderno e este registro;
+  corrigir as flags de compilação (`-D_DEFAULT_SOURCE`); registrar ideias de experimentos variando a compilação;
+  trocar o renv pelo Nix no padrão. Em 2026-11-08: escrever e testar o `flake.nix` no Linux; organizar o caderno
+  em uma pasta por dia, com um arquivo por entrada; registrar as decisões do grupo (Rmpfr, clang nas duas
+  máquinas, relatório em português, redução de argumento, imagens, slides, licença `LICENSE`, LUT com 4096
+  intervalos); mover as ideias de campanhas para `notebook/campaign-ideas.md`; definir as imagens em 720p e
+  480p em blocos N × N; nomes das implementações nas figuras (`ggrepel` no `flake.nix`); `Makefile`,
+  `src/r/inputs.R`, `src/r/reference.R`, `data/inputs/` e `data/reference/`; código C (`src/c/`,
+  `src/r/coefficients.R`, `make build` e `make check`); versionar `.claude/` sem as transcrições; verificar as
+  transcrições em busca de credenciais (nenhuma em texto)
+- **Arquivos criados ou alterados:** `CLAUDE.md`, `LICENSE`, `flake.nix`, `flake.lock`, `notebook/labbook.qmd`,
+  `notebook/days/`, `notebook/ai-log.md`, `notebook/campaign-ideas.md`;
+  `.claude/settings.json`, `.claude/hooks/save-session.sh` e `.claude/skills/*/SKILL.md` (versionados a partir
+  de 2026-11-08; `.claude/sessions/` continua fora do git);
+  `notas/Projeto.pdf`, `notas/Projeto.txt`, `notas/regras_extraidas_aulas.md`,
+  `notas/claude-md-revisao-2026-11-07.md` (não versionados); `notas/experimentos-compilador.md`, criado e depois
+  movido para `notebook/campaign-ideas.md`
+- **Critério de aceitação:** regras e padrão aprovados pelo usuário
+- **Validação humana:** Leônidas, 2026-11-08, depois de revisar todas as entradas do caderno de laboratório
+- **Transcrição:** `.claude/sessions/054790dd-2a15-4fb2-b23f-f933bbec79cf.jsonl`

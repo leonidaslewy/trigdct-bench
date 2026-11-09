@@ -1,0 +1,9 @@
+### Clang nas duas máquinas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** compilacao
+
+**O que foi feito.** O grupo confirmou a proposta do padrão: clang, na mesma versão do Nix, nas duas máquinas.
+
+**Interpretação.** Com o mesmo compilador nas duas pontas, a diferença entre máquinas deixa de incluir a troca
+de compilador, embora continue confundida com SO e libm.

@@ -1,0 +1,42 @@
+### Código C: seis implementações, DCT, driver e make check
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** execução
+- **Tags:** c, implementacoes, check
+
+**O que foi feito.** `src/c/` completo e `make build` e `make check` no `Makefile`:
+- `src/r/coefficients.R` gera `src/c/trig/tables.h` em 256 bits: divisão de π/2 para Cody–Waite (33 bits nas
+  duas primeiras partes), coeficientes de Taylor, tabelas do CORDIC e a tabela da LUT;
+- implementações, cada uma com a dedução do `tol_abs` no comentário do topo:
+
+| impl | método | redução | `tol_abs` |
+|---|---|---|---|
+| libm | `sin`/`cos` da glibc | a da libm | 2,3e-16 (1 ULP) |
+| taylor | Maclaurin, graus 17 (sin) e 16 (cos), Horner | Cody–Waite por π/2 | 4,5e-16 |
+| cordic | rotação, 56 iterações | Cody–Waite por π/2 | 1,5e-14 |
+| lut | tabela de 4096 intervalos por quadrante, interpolação linear | x · 2/π, quadrante e fração | 1,9e-8 |
+| bhaskara | aproximação racional de Bhaskara I | x − mπ, π em três partes | 1,7e-3 |
+| minimax | coeficientes minimax do fdlibm, graus 13 e 14 | Cody–Waite por π/2 | 4,5e-16 |
+
+- `dct.c` (DCT 1D, 2D por bloco e ida e volta da imagem em blocos), `io.c`, `accuracy.c`, `bench.c` com os
+  cinco modos e `check.c`.
+
+**Esperado × obtido.** `make check`: 69 testes, todos passam, em 88 s (quase todo o tempo nas imagens com N =
+256). Erros máximos medidos dentro dos limites deduzidos: libm 5,6e-17 (0,51 ULP), taylor e minimax 1,4e-16,
+cordic 9,8e-16, bhaskara 1,63e-3 (o valor teórico). A DCT com libm erra no máximo 2e-14, e a ida e volta das
+imagens com libm dá PSNR entre 276 e 300 dB, sem nenhum pixel alterado. Bhaskara com N = 8 no disco em 480p:
+PSNR de 76 dB e 604 pixels alterados.
+
+Três problemas:
+- O erro em ULP do CORDIC saía 1e306: em θ = 0 o seno exato é 0, e qualquer erro vale infinitas ULP.
+  `max_ulp_err` passou a ignorar os pontos com referência exatamente zero (skill `numerical-accuracy`).
+- A LUT errou só 9e-14, e não os 1,8e-8 da interpolação: com 4096 intervalos por quadrante, todo ângulo da DCT
+  (múltiplo de π/(2N), N ≤ 256) cai exatamente num nó da tabela. Em ângulos genéricos o erro é 1,84e-8, como
+  previsto. Decisão pendente com o grupo.
+- O `clock_gettime` custa 1,5 µs por chamada nesta máquina: o kernel marcou o TSC como instável no boot e usa
+  o HPET como fonte de relógio, que exige chamada de sistema. Com regiões cronometradas de pelo menos 10 ms, o
+  custo é 1,5e-4 do tempo medido. Nenhuma configuração foi mudada; a fonte de relógio entrou na captura de
+  metadados (skill `run-campaign`).
+
+**Próximos passos.**
+- [x] Decidir o tamanho da tabela da LUT (mantido em 4096; `09_lut-4096.qmd`).
+- [ ] Runner, design do piloto e calibração de `inner`.

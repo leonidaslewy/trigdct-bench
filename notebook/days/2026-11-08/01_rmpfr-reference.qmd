@@ -1,0 +1,19 @@
+### Referência numérica com Rmpfr
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
+- **Tipo:** decisão
+- **Tags:** referencia, precisao
+
+**Contexto.** O plano previa a verdade de referência em Python com mpmath; o padrão propunha Rmpfr. O grupo
+comparou as duas opções.
+
+**O que foi feito.** Confirmado o Rmpfr: `src/r/reference.R` gera `data/reference/` com 256 bits, como descreve
+a skill `numerical-accuracy`.
+
+**Interpretação.** Motivos:
+- os dois dão o mesmo resultado para este uso, porque a referência precisa de cerca de 106 bits corretos;
+- com Rmpfr, tudo que não é C fica em R, num só ambiente;
+- a MPFR garante arredondamento correto em qualquer precisão e é a referência usada para testar bibliotecas
+  matemáticas.
+
+A comparação da DCT com o `scipy`, prevista no plano, sai: comparar com a DCT exata em 256 bits é mais forte
+do que comparar com outra implementação em `double`.
