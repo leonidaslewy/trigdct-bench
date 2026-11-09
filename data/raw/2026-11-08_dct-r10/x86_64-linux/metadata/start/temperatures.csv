@@ -1,0 +1,4 @@
+sensor,label,millidegrees_c
+nvme,Composite,31850
+amdgpu,edge,48000
+k10temp,Tctl,65750

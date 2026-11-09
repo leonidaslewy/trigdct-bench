@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+dct,cordic,,8,impulse,35990,3,326460486,35990,9070.8665184773545,11885.376210864652,1,1396

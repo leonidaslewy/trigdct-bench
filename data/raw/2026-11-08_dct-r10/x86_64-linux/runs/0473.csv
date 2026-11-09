@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+dct,taylor,,64,sine,500,3,23804562,500,47609.124000000003,-2.4046719727272179,1,1397
