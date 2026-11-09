@@ -35,3 +35,7 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+
+# Pré-visualizações renderizadas fora de build/ (Quarto)
+*.html
+*_files/
