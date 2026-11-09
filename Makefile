@@ -8,14 +8,43 @@ SIGNALS := $(foreach n,$(SIZES),data/inputs/signals_n$(n).csv)
 IMAGE_FILES := $(foreach i,$(IMAGES),$(foreach r,$(RESOLUTIONS),data/inputs/images/$(i)-$(r).pgm))
 REFERENCE := $(foreach n,$(SIZES),data/reference/trig_n$(n).csv data/reference/dct_n$(n).csv)
 
-.PHONY: inputs reference
+# C toolchain (skill c-implementation).
+CC := clang
+CPPFLAGS := -D_DEFAULT_SOURCE
+CFLAGS := -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror
+LDLIBS := -lm
+
+TABLES := src/c/trig/tables.h
+C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
+CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
+CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
+
+.PHONY: inputs reference build check
 
 inputs: $(SIGNALS) $(IMAGE_FILES)
 
 reference: $(REFERENCE)
+
+build: build/bench build/check
+
+check: build/check $(REFERENCE) $(SIGNALS) $(IMAGE_FILES)
+	build/check
 
 $(SIGNALS) $(IMAGE_FILES) &: src/r/inputs.R
 	Rscript src/r/inputs.R
 
 $(REFERENCE) &: src/r/reference.R $(SIGNALS)
 	Rscript src/r/reference.R
+
+$(TABLES): src/r/coefficients.R
+	Rscript src/r/coefficients.R
+
+build/obj/%.o: src/c/%.c $(C_HEADERS)
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+build/bench: $(CORE_OBJ) build/obj/bench.o
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+build/check: $(CORE_OBJ) build/obj/check.o
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
