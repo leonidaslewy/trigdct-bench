@@ -1,0 +1,73 @@
+---
+name: run-campaign
+description: Procedimento para executar campanhas de medição do trigdct-bench nas duas máquinas (x86_64-linux e arm64-darwin) — pré-condições, runner `src/sh/run_campaign.sh`, captura automática de metadados, controle do viés de medição, contadores de hardware e regras da metodologia em duas fases. Use sempre que for rodar `make run`, coletar dados, medir tempo, preparar uma máquina para medir, investigar ruído ou falhas de medição, ou escrever ou alterar o runner e `src/sh/capture_metadata.sh`.
+---
+
+# Execução de campanhas
+
+## Metodologia em duas fases
+- Fase 1, esta skill: executar o design e coletar dados e metadados automaticamente.
+- Fase 2, skill `data-analysis`: analisar depois, sem tocar nos dados brutos.
+- O runner nunca calcula estatística e a análise nunca executa o binário. Separar as fases permite reanalisar os
+  mesmos dados de vários jeitos e obriga a registrar tudo na coleta: se faltar uma variável, a campanha inteira é
+  refeita como campanha nova.
+
+## Pré-condições
+O runner verifica cada uma e aborta se alguma falhar.
+1. `build/bench` e `build/check` existem e `build/check` passa nesta máquina.
+2. `git status --porcelain` vazio em `src/`, `Makefile`, `data/inputs/`, `data/reference/` e no CSV do design.
+   Se não estiver, o Claude pede ao usuário que faça o commit.
+3. `data/raw/<campanha>/<machine_id>/` não existe.
+
+As duas máquinas rodam o mesmo commit e o mesmo CSV.
+
+## Execução
+- `make run CAMPAIGN=<campanha>` chama `src/sh/run_campaign.sh data/designs/<campanha>.csv`.
+- Saída em `data/raw/<campanha>/<machine_id>/`:
+  - `design.csv`: cópia exata do design;
+  - `metadata/start/` e `metadata/end/`: captura completa da plataforma, um arquivo por comando;
+  - `runs/<run_order com 4 dígitos>.csv` (stdout do bench), `.err` (stderr) e `.meta` (metadados da execução);
+    no modo acc-image, também `_image.pgm.gz` (imagem reconstruída).
+- Cada linha do design vira uma execução do binário, na ordem do CSV, a partir da raiz do repositório e com
+  ambiente mínimo:
+  `env -i PATH=/usr/bin:/bin TRIG_PAD=<env_pad espaços> build/bench <argumentos da linha>`.
+  O tamanho do ambiente muda o alinhamento da pilha e, com ele, o desempenho; fixar todo o resto e aleatorizar
+  `TRIG_PAD` pelo design espalha esse viés entre as implementações em vez de favorecer uma delas.
+- Execução que termina com código diferente de 0 fica registrada com o código no `.meta`; o runner segue para a
+  próxima linha e não repete nada.
+
+## Metadados
+`src/sh/capture_metadata.sh` grava a captura completa no início e no fim da campanha:
+- Nas duas máquinas: `uname -a`, data e hora UTC, `git rev-parse HEAD`, `git status --porcelain`,
+  `cat /sys/devices/system/clocksource/clocksource0/current_clocksource` (Linux),
+  `clang --version`, `make --version`, as flags efetivas do Makefile, hash (`md5sum` ou `md5 -q`) e `nm` de
+  `build/bench`, e o ambiente usado nas execuções.
+- x86_64-linux: `lscpu`, `lstopo --of console`, memória total (`/proc/meminfo`), governor e frequências de
+  `/sys/devices/system/cpu/cpu*/cpufreq/`, temperaturas de `/sys/class/thermal/thermal_zone*/temp`, fonte de
+  energia de `/sys/class/power_supply/`, `ldd build/bench`, `/proc/loadavg`.
+- arm64-darwin: `sw_vers`, `sysctl hw machdep.cpu`, `pmset -g batt`, `pmset -g therm`, `otool -L build/bench`,
+  `sysctl -n vm.loadavg`. A frequência da CPU não é registrada no macOS, porque exige root.
+
+Por execução, o `.meta` registra: início e fim em UTC, código de saída, carga do sistema e, no Linux,
+temperatura máxima e frequência atual; no macOS, o estado térmico de `pmset -g therm`.
+
+Nenhuma configuração de CPU é alterada (decisão do grupo); tudo é só registrado.
+
+## Monitor (implementado no driver; skill `c-implementation`)
+- Unidade de medida: uma região cronometrada (inner passadas pelos ângulos ou inner DCTs).
+- Técnica: tempo decorrido com `CLOCK_MONOTONIC_RAW`; resolução e overhead do timer gravados em cada execução.
+  Com a região durando pelo menos 10 ms, o overhead do timer fica abaixo de 0,01% da medida.
+- Instrumentação: no código-fonte do driver. Relatório: uma linha CSV por execução.
+- Warm-up: 3 execuções não medidas da região antes da medida. A deriva ao longo da campanha é verificada na
+  análise (gráfico de sequência).
+
+## Contadores de hardware (campanha counters)
+- Servem para explicar diferenças de tempo (instruções e ciclos por operação), não para medir tempo.
+- x86_64-linux: o runner envolve cada execução com `perf stat -x, -e cycles,instructions -o runs/<id>.perf`.
+- arm64-darwin: `/usr/bin/time -l -o runs/<id>.time` (linhas `instructions retired` e `cycles elapsed`).
+- Contadores variam muito entre execuções e entre arquiteturas: comparar só dentro da mesma máquina.
+
+## Ambiente de software
+- Tudo roda dentro de `nix develop`: build, entradas, referência, designs, runner e análises.
+- A captura de metadados grava a revisão do nixpkgs (lida do `flake.lock`), `nix --version`, `clang --version`
+  e as flags de compilação.

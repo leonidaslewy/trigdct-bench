@@ -1,8 +1,12 @@
 # Anotações pessoais e material extra de contexto (slides, artigos, referências)
 notas/
 
+# Claude Code: as transcrições podem conter credenciais e só são compartilhadas depois de revisadas;
+# settings.local.json guarda permissões pessoais.
+.claude/sessions/
+.claude/settings.local.json
+
 # Editores e ferramentas
-.claude/
 CLAUDE.local.md
 .vscode/
 .idea/
