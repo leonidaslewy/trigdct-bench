@@ -19,7 +19,7 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: inputs reference build check calibrate design run print-flags
+.PHONY: inputs reference build check calibrate design run analyze print-flags
 
 inputs: $(SIGNALS) $(IMAGE_FILES)
 
@@ -60,6 +60,11 @@ design:
 run: build/bench build/check
 	@test -n "$(CAMPAIGN)" || { echo "usage: make run CAMPAIGN=<campaign>"; exit 2; }
 	src/sh/run_campaign.sh data/designs/$(CAMPAIGN).csv
+
+# Analysis (skill data-analysis): renders analysis/ into build/analysis and regenerates data/derived/,
+# results/figures/ and report/generated/.
+analyze:
+	cd analysis && quarto render
 
 print-flags:
 	@echo "CC=$(CC)"

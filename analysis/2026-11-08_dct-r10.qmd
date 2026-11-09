@@ -1,0 +1,250 @@
+---
+title: "Piloto dct: 2026-11-08_dct-r10"
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("../src/r/common.R")
+campaign <- "2026-11-08_dct-r10"
+micro_campaign <- "2026-11-08_micro-r10"
+set.seed(20261109) # bootstrap
+```
+
+## 1. Objetivo e hipóteses
+
+Hipóteses a priori, copiadas da entrada de plano (`notebook/days/2026-11-08/13_pilot-dct-plan.qmd`):
+
+- **H5 (micro → DCT):** o tempo da DCT fica entre 0,8 e 1,25 vez N² × o tempo por chamada de cos do piloto micro
+  para libm, Taylor, minimax e CORDIC; para LUT e Bhaskara a razão passa de 1,25.
+- **H6 (sinal):** o sinal não muda o tempo (diferenças abaixo de 2%).
+- **H7 (ordem):** a ordem das implementações na DCT é a mesma do micro, em todo N.
+
+## 2. Execução
+
+```{bash}
+#| eval: false
+make design TYPE=dct R=10
+make run CAMPAIGN=2026-11-08_dct-r10
+```
+
+```{r}
+#| label: commits
+tibble(machine_id = list.files(repo_path("data/raw", campaign))) |>
+  mutate(commit = map_chr(machine_id, \(m) readLines(repo_path("data/raw", campaign, m, "metadata/start/git_head.txt"))[1])) |>
+  knitr::kable()
+```
+
+## 3. Leitura
+
+```{r}
+#| label: read
+runs <- read_campaign(campaign)
+runs |> count(machine_id, ok) |> knitr::kable()
+runs |> filter(!ok) |> select(machine_id, run_order, impl, signal, n, exit_status) |> knitr::kable()
+```
+
+## 4. Verificação das réplicas
+
+```{r}
+#| label: replica-data
+ok_runs <- runs |>
+  filter(ok) |>
+  group_by(machine_id, impl, signal, n) |>
+  mutate(rel = ns_per_op / mean(ns_per_op), z = (ns_per_op - mean(ns_per_op)) / sd(ns_per_op)) |>
+  arrange(run_order, .by_group = TRUE) |>
+  mutate(rel_next = lead(rel)) |>
+  ungroup()
+```
+
+```{r}
+#| label: fig-sequence
+#| fig-cap: "Tempo relativo à média do estrato contra a ordem de execução."
+ggplot(ok_runs, aes(run_order, rel, color = impl, shape = impl)) +
+  geom_hline(yintercept = 1, color = "grey50") +
+  geom_point(alpha = 0.7) +
+  scale_impl() +
+  facet_wrap(~machine_id, labeller = as_labeller(machine_labels)) +
+  labs(x = "Ordem de execução", y = "Tempo / média do estrato") +
+  theme_project()
+```
+
+```{r}
+#| label: fig-lag
+#| fig-cap: "Lag plot dentro de cada estrato."
+ggplot(filter(ok_runs, !is.na(rel_next)), aes(rel, rel_next, color = impl, shape = impl)) +
+  geom_point(alpha = 0.7) +
+  scale_impl() +
+  facet_wrap(~machine_id, labeller = as_labeller(machine_labels)) +
+  labs(x = "Tempo relativo, execução i", y = "Tempo relativo, execução i + 1") +
+  theme_project()
+ok_runs |>
+  group_by(machine_id, impl, signal, n) |>
+  summarise(lag1 = cor(rel, rel_next, use = "complete.obs"), .groups = "drop") |>
+  summarise(max_abs_lag1 = max(abs(lag1)), mean_lag1 = mean(lag1)) |>
+  knitr::kable(digits = 2)
+```
+
+```{r}
+#| label: fig-distribution
+#| fig-cap: "Resíduos padronizados de todos os estratos: densidade e QQ-plot normal."
+p_hist <- ggplot(ok_runs, aes(z)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.25, fill = "grey60", color = "white") +
+  labs(x = "Resíduo padronizado", y = "Densidade") +
+  theme_project()
+p_qq <- ggplot(ok_runs, aes(sample = z)) +
+  stat_qq(size = 0.8) +
+  stat_qq_line() +
+  labs(x = "Quantil normal", y = "Quantil observado") +
+  theme_project()
+p_hist + p_qq
+```
+
+```{r}
+#| label: fig-platform
+#| fig-cap: "Estado da máquina no início de cada execução."
+runs |>
+  select(machine_id, run_order, temp_max_c_start, freq_mhz_mean_start) |>
+  pivot_longer(-c(machine_id, run_order)) |>
+  mutate(name = recode(name, temp_max_c_start = "Temperatura máxima (°C)", freq_mhz_mean_start = "Frequência média (MHz)")) |>
+  ggplot(aes(run_order, value)) +
+  geom_point(size = 0.6, alpha = 0.6) +
+  facet_grid(name ~ machine_id, scales = "free_y", labeller = labeller(machine_id = machine_labels)) +
+  labs(x = "Ordem de execução", y = NULL) +
+  theme_project()
+```
+
+## 5. Pré-processamento
+
+Nenhuma medição é excluída. Só entram as execuções com código de saída 0 e uma linha de dados.
+
+```{r}
+#| label: preprocess
+runs |> group_by(machine_id) |> summarise(excluded = sum(!ok), kept = sum(ok)) |> knitr::kable()
+```
+
+## 6. Sumário
+
+```{r}
+#| label: summary
+summary_tbl <- ok_runs |>
+  group_by(machine_id, impl, signal, n) |>
+  summarise(ci_mean(ns_per_op), .groups = "drop")
+write_derived(summary_tbl, campaign, "summary")
+summary_tbl |> knitr::kable(digits = 4)
+replications <- summary_tbl |> mutate(r_nec = r_needed(sd, mean, n_runs))
+write_derived(replications, campaign, "replications")
+replications |> select(machine_id, impl, signal, n, cv, r_nec) |> knitr::kable(digits = 4)
+tibble(max_r_nec = max(replications$r_nec), r_final = min(max(10, max(replications$r_nec)), 50)) |> knitr::kable()
+```
+
+## 7. Comparações
+
+```{r}
+#| label: compare
+libm_runs <- ok_runs |> filter(impl == "libm") |> select(machine_id, signal, n, base = ns_per_op)
+comparisons <- ok_runs |>
+  filter(impl != "libm") |>
+  group_by(machine_id, impl, signal, n) |>
+  group_modify(\(d, k) {
+    base <- libm_runs |> filter(machine_id == k$machine_id, signal == k$signal, n == k$n) |> pull(base)
+    bind_cols(welch_diff(d$ns_per_op, base), speedup_boot(base, d$ns_per_op))
+  }) |>
+  ungroup() |>
+  mutate(distinct = diff_low > 0 | diff_high < 0)
+write_derived(comparisons, campaign, "comparisons")
+comparisons |> knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: fig-dct-time
+#| fig-cap: "Tempo por DCT (média e IC 95%, sinal noise) contra N na x86-64 (Linux). Eixos em escala log, porque os tempos cobrem quatro ordens de grandeza."
+fig_data <- summary_tbl |> filter(signal == "noise")
+fig <- ggplot(fig_data, aes(n, mean / 1000, color = impl, shape = impl)) +
+  geom_line() +
+  geom_point() +
+  geom_errorbar(aes(ymin = ci_low / 1000, ymax = ci_high / 1000), width = 0.08) +
+  geom_text_repel(data = filter(fig_data, n == max(n)), aes(label = impl_labels[as.character(impl)]),
+                  nudge_x = 0.35, direction = "y", hjust = 0, size = 3, segment.color = "grey70") +
+  scale_impl() +
+  scale_x_continuous(trans = "log2", breaks = c(8, 64, 256), expand = expansion(mult = c(0.05, 0.3))) +
+  scale_y_log10() +
+  labs(x = "N (pontos)", y = "Tempo por DCT (µs)") +
+  theme_project() +
+  theme(legend.position = "none")
+save_fig(fig, paste0("fig-", campaign, "-time-vs-n"), 5.48, 3.4)
+fig
+```
+
+## 8. Validação das hipóteses
+
+```{r}
+#| label: h5
+micro <- read_campaign(micro_campaign) |> filter(ok, func == "cos")
+h5 <- ok_runs |>
+  group_by(machine_id, impl, n) |>
+  group_modify(\(d, k) {
+    per_call <- micro |> filter(machine_id == k$machine_id, impl == k$impl, n == k$n) |> pull(ns_per_op)
+    speedup_boot(d$ns_per_op, per_call * k$n^2) |> rename(ratio = speedup, ratio_low = speedup_low, ratio_high = speedup_high)
+  }) |>
+  ungroup() |>
+  mutate(
+    expensive = impl %in% c("libm", "taylor", "minimax", "cordic"),
+    inside_band = ratio_low >= 0.8 & ratio_high <= 1.25
+  )
+write_derived(h5, campaign, "micro-to-dct")
+h5 |> knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: fig-ratio
+#| fig-cap: "Razão entre o tempo da DCT e N² vezes o tempo por chamada de cos do piloto micro (IC 95% por bootstrap). Faixa cinza: [0,8; 1,25]."
+fig_ratio <- ggplot(h5, aes(impl, ratio, color = impl, shape = impl)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.8, ymax = 1.25, alpha = 0.15) +
+  geom_hline(yintercept = 1, color = "grey50") +
+  geom_pointrange(aes(ymin = ratio_low, ymax = ratio_high)) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  facet_wrap(~n, labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "Tempo da DCT / (N² × tempo por chamada)") +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_ratio, paste0("fig-", campaign, "-micro-ratio"), 5.48, 2.8)
+fig_ratio
+```
+
+```{r}
+#| label: h6-h7
+h6 <- ok_runs |>
+  group_by(machine_id, impl, n) |>
+  group_modify(\(d, k) {
+    base <- d$ns_per_op[d$signal == "noise"]
+    map_dfr(c("impulse", "sine"), \(s) welch_diff(d$ns_per_op[d$signal == s], base) |>
+      mutate(signal = s, rel_diff = diff / mean(base)))
+  }) |>
+  ungroup() |>
+  mutate(refutes = abs(rel_diff) > 0.02 & (diff_low > 0 | diff_high < 0))
+h6 |> knitr::kable(digits = 4)
+
+micro_order <- micro |> group_by(machine_id, n, impl) |> summarise(m = mean(ns_per_op), .groups = "drop") |>
+  arrange(machine_id, n, m) |> group_by(machine_id, n) |> summarise(micro = paste(impl, collapse = " < "), .groups = "drop")
+dct_order <- ok_runs |> group_by(machine_id, n, impl) |> summarise(m = mean(ns_per_op), .groups = "drop") |>
+  arrange(machine_id, n, m) |> group_by(machine_id, n) |> summarise(dct = paste(impl, collapse = " < "), .groups = "drop")
+h7 <- left_join(micro_order, dct_order, by = c("machine_id", "n")) |> mutate(same = micro == dct)
+h7 |> knitr::kable()
+
+tibble(
+  hypothesis = c("H5 (caras dentro da faixa)", "H5 (baratas acima de 1,25)", "H6", "H7"),
+  survives = c(
+    all(h5$inside_band[h5$expensive]),
+    all(h5$ratio_low[!h5$expensive] > 1.25),
+    !any(h6$refutes),
+    all(h7$same)
+  )
+) |> knitr::kable()
+```
+
+## 9. Interpretação
+
+A ser escrita por um membro do grupo, a partir das seções 6 a 8. O que for formulado depois de ver os dados é
+marcado como pós-hoc.

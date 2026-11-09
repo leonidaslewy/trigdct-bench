@@ -1,0 +1,15 @@
+project:
+  output-dir: ../build/analysis
+
+lang: pt-BR
+
+format:
+  html:
+    embed-resources: true
+    toc: true
+    df-print: kable
+
+execute:
+  echo: true
+  warning: false
+  message: false

@@ -10,7 +10,7 @@ description: Padrão do relatório final do trigdct-bench (LaTeX acmart, templat
 - `report/main.tex`: derivado de `sample-acmsmall.tex`, com `\documentclass[acmsmall,nonacm]{acmart}` e
   `\usepackage[brazilian]{babel}`.
 - `report/references.bib`, com `\bibliographystyle{ACM-Reference-Format}`.
-- `report/generated/`: macros (`values.tex`) e tabelas (`tab-<nome>.tex`) geradas pela análise; nunca editadas à
+- `report/generated/`: macros (`values-<campanha>.tex`, uma por campanha) e tabelas (`tab-<nome>.tex`) geradas pela análise; nunca editadas à
   mão.
 - `make report` compila com latexmk e grava `build/report/main.pdf`.
 
@@ -30,7 +30,7 @@ description: Padrão do relatório final do trigdct-bench (LaTeX acmart, templat
 ## Regras
 - Figuras entram por `\includegraphics{../results/figures/<name>.pdf}`. Toda figura é citada no texto
   (`Figura~\ref{...}`) e comentada; a legenda é autocontida.
-- Todo número de resultado no texto vem de uma macro de `report/generated/values.tex`; nada é digitado à mão.
+- Todo número de resultado no texto vem de uma macro de `report/generated/values-<campanha>.tex`; nada é digitado à mão.
 - Toda tabela de resultado é gerada pela análise em `report/generated/tab-<nome>.tex`.
 - A Discussão declara: uma máquina por arquitetura, com arquitetura confundida com SO, compilador e libm; nenhum
   controle de CPU (frequência, turbo, SMT, afinidade); validade restrita às máquinas e versões usadas; a LUT

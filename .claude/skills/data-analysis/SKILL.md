@@ -9,7 +9,9 @@ description: Padrão de análise estatística do trigdct-bench em R + tidyverse 
 - `analysis/<campanha>.qmd`, renderizado por `make analyze`. `analysis/_quarto.yml` define
   `output-dir: ../build/analysis`, formato HTML com `embed-resources: true` e `echo: true`.
 - R com tidyverse e pipe nativo `|>`. O primeiro bloco faz `source("../src/r/common.R")`, que define
-  `read_campaign()`, `ci_mean()`, `theme_project()`, `save_fig()` e `write_values_tex()`.
+  `read_campaign()`, `ci_mean()` (colunas `n_runs`, `mean`, `sd`, `cv`, `ci_low`, `ci_high`, `median`),
+  `r_needed()`, `welch_diff()`, `speedup_boot()`, `theme_project()`, `scale_impl()`, `save_fig()`,
+  `write_derived()`, `write_values_tex()` e `read_pgm()`, além das cores, formas e nomes das implementações.
 - Seções, nesta ordem:
   1. Objetivo e hipóteses: copiadas da entrada de plano do caderno e marcadas como a priori.
   2. Execução: os comandos exatos (`make design …`, `make run …`) e o commit, em blocos com `eval: false`.
@@ -66,4 +68,5 @@ contagem de linhas removidas por estrato impressa no documento. O warm-up já é
 - Diferença entre máquinas é associação, porque a arquitetura está confundida com SO, compilador e libm. O
   texto diz "na máquina x86_64-linux…", nunca "x86 é…".
 - O texto diz quais hipóteses foram refutadas e quais sobreviveram; resultado nulo também entra.
-- Todo número citado no relatório é exportado por `write_values_tex()` para `report/generated/values.tex`.
+- Todo número citado no relatório é exportado por `write_values_tex()` para
+  `report/generated/values-<campanha>.tex`.

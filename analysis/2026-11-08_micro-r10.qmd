@@ -1,0 +1,249 @@
+---
+title: "Piloto micro: 2026-11-08_micro-r10"
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("../src/r/common.R")
+campaign <- "2026-11-08_micro-r10"
+set.seed(20261108) # bootstrap
+```
+
+## 1. Objetivo e hipóteses
+
+Hipóteses a priori, copiadas da entrada de plano (`notebook/days/2026-11-08/12_pilot-micro-plan.qmd`):
+
+- **H1 (ordem):** em todo estrato (func × N), CORDIC é a mais lenta e leva pelo menos 10 vezes o tempo da libm;
+  minimax é mais rápida que Taylor; LUT e Bhaskara são mais rápidas que a libm.
+- **H2 (tamanho):** o tempo por chamada de cada implementação muda no máximo 10% entre N = 8 e N = 256.
+- **H3 (função):** sin e cos custam o mesmo, dentro de 5%, em cada implementação.
+- **H4 (variabilidade):** CV ≤ 5% em todos os estratos, e r_nec ≤ 10 em pelo menos 80% deles.
+
+## 2. Execução
+
+```{bash}
+#| eval: false
+make calibrate
+make design TYPE=micro R=10
+make run CAMPAIGN=2026-11-08_micro-r10
+```
+
+```{r}
+#| label: commits
+tibble(machine_id = list.files(repo_path("data/raw", campaign))) |>
+  mutate(commit = map_chr(machine_id, \(m) readLines(repo_path("data/raw", campaign, m, "metadata/start/git_head.txt"))[1])) |>
+  knitr::kable()
+```
+
+## 3. Leitura
+
+```{r}
+#| label: read
+runs <- read_campaign(campaign)
+runs |> count(machine_id, ok) |> knitr::kable()
+runs |> filter(!ok) |> select(machine_id, run_order, impl, func, n, exit_status) |> knitr::kable()
+```
+
+## 4. Verificação das réplicas
+
+Tempos normalizados pela média do próprio estrato (máquina × impl × func × N), para ver todos os estratos juntos.
+
+```{r}
+#| label: replica-data
+ok_runs <- runs |>
+  filter(ok) |>
+  group_by(machine_id, impl, func, n) |>
+  mutate(rel = ns_per_op / mean(ns_per_op), z = (ns_per_op - mean(ns_per_op)) / sd(ns_per_op)) |>
+  arrange(run_order, .by_group = TRUE) |>
+  mutate(rel_next = lead(rel)) |>
+  ungroup()
+```
+
+```{r}
+#| label: fig-sequence
+#| fig-cap: "Tempo relativo à média do estrato contra a ordem de execução."
+ggplot(ok_runs, aes(run_order, rel, color = impl, shape = impl)) +
+  geom_hline(yintercept = 1, color = "grey50") +
+  geom_point(alpha = 0.7) +
+  scale_impl() +
+  facet_wrap(~machine_id, labeller = as_labeller(machine_labels)) +
+  labs(x = "Ordem de execução", y = "Tempo / média do estrato") +
+  theme_project()
+```
+
+```{r}
+#| label: fig-lag
+#| fig-cap: "Lag plot dentro de cada estrato: execução i contra a execução seguinte do mesmo estrato."
+ggplot(filter(ok_runs, !is.na(rel_next)), aes(rel, rel_next, color = impl, shape = impl)) +
+  geom_point(alpha = 0.7) +
+  scale_impl() +
+  facet_wrap(~machine_id, labeller = as_labeller(machine_labels)) +
+  labs(x = "Tempo relativo, execução i", y = "Tempo relativo, execução i + 1") +
+  theme_project()
+ok_runs |>
+  group_by(machine_id, impl, func, n) |>
+  summarise(lag1 = cor(rel, rel_next, use = "complete.obs"), .groups = "drop") |>
+  summarise(max_abs_lag1 = max(abs(lag1)), mean_lag1 = mean(lag1)) |>
+  knitr::kable(digits = 2)
+```
+
+```{r}
+#| label: fig-distribution
+#| fig-cap: "Resíduos padronizados de todos os estratos: densidade e QQ-plot normal."
+p_hist <- ggplot(ok_runs, aes(z)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.25, fill = "grey60", color = "white") +
+  labs(x = "Resíduo padronizado", y = "Densidade") +
+  theme_project()
+p_qq <- ggplot(ok_runs, aes(sample = z)) +
+  stat_qq(size = 0.8) +
+  stat_qq_line() +
+  labs(x = "Quantil normal", y = "Quantil observado") +
+  theme_project()
+p_hist + p_qq
+```
+
+```{r}
+#| label: fig-platform
+#| fig-cap: "Estado da máquina no início de cada execução."
+runs |>
+  select(machine_id, run_order, temp_max_c_start, freq_mhz_mean_start) |>
+  pivot_longer(-c(machine_id, run_order)) |>
+  mutate(name = recode(name, temp_max_c_start = "Temperatura máxima (°C)", freq_mhz_mean_start = "Frequência média (MHz)")) |>
+  ggplot(aes(run_order, value)) +
+  geom_point(size = 0.6, alpha = 0.6) +
+  facet_grid(name ~ machine_id, scales = "free_y", labeller = labeller(machine_id = machine_labels)) +
+  labs(x = "Ordem de execução", y = NULL) +
+  theme_project()
+```
+
+## 5. Pré-processamento
+
+Nenhuma medição é excluída. Só entram as execuções com código de saída 0 e uma linha de dados.
+
+```{r}
+#| label: preprocess
+runs |> group_by(machine_id) |> summarise(excluded = sum(!ok), kept = sum(ok)) |> knitr::kable()
+```
+
+## 6. Sumário
+
+```{r}
+#| label: summary
+summary_tbl <- ok_runs |>
+  group_by(machine_id, impl, func, n) |>
+  summarise(ci_mean(ns_per_op), .groups = "drop")
+write_derived(summary_tbl, campaign, "summary")
+summary_tbl |> knitr::kable(digits = c(rep(0, 4), 0, 2, 3, 4, 2, 2, 2))
+```
+
+r_nec por estrato (IC 95% de ±2% da média) e o R proposto para a campanha definitiva (máximo, limitado a
+[10, 50]):
+
+```{r}
+#| label: replications
+replications <- summary_tbl |> mutate(r_nec = r_needed(sd, mean, n_runs))
+write_derived(replications, campaign, "replications")
+replications |> select(machine_id, impl, func, n, cv, r_nec) |> knitr::kable(digits = 4)
+tibble(max_r_nec = max(replications$r_nec), r_final = min(max(10, max(replications$r_nec)), 50)) |> knitr::kable()
+```
+
+## 7. Comparações
+
+```{r}
+#| label: compare
+libm_runs <- ok_runs |> filter(impl == "libm") |> select(machine_id, func, n, base = ns_per_op)
+comparisons <- ok_runs |>
+  filter(impl != "libm") |>
+  group_by(machine_id, impl, func, n) |>
+  group_modify(\(d, k) {
+    base <- libm_runs |> filter(machine_id == k$machine_id, func == k$func, n == k$n) |> pull(base)
+    bind_cols(welch_diff(d$ns_per_op, base), speedup_boot(base, d$ns_per_op))
+  }) |>
+  ungroup() |>
+  mutate(distinct = diff_low > 0 | diff_high < 0)
+write_derived(comparisons, campaign, "comparisons")
+comparisons |> knitr::kable(digits = 3)
+comparisons |>
+  group_by(machine_id, impl) |>
+  summarise(same_direction = all(speedup > 1) | all(speedup < 1), geo_mean_speedup = exp(mean(log(speedup))),
+            .groups = "drop") |>
+  knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: fig-ns-per-call
+#| fig-cap: "Tempo por chamada (média e IC 95%) na x86-64 (Linux); pontos: execuções."
+fig <- ggplot(summary_tbl, aes(impl, mean, fill = impl)) +
+  geom_col(width = 0.7) +
+  geom_errorbar(aes(ymin = ci_low, ymax = ci_high), width = 0.25) +
+  geom_point(data = ok_runs, aes(impl, ns_per_op), inherit.aes = FALSE, alpha = 0.3, size = 0.6,
+             position = position_jitter(width = 0.15, height = 0, seed = 1)) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  facet_grid(func ~ n, labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "Tempo por chamada (ns)") +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig, paste0("fig-", campaign, "-ns-per-call"), 5.48, 3.6)
+fig
+```
+
+## 8. Validação das hipóteses
+
+```{r}
+#| label: hypotheses
+means <- summary_tbl |> select(machine_id, impl, func, n, mean)
+wide <- means |> pivot_wider(names_from = impl, values_from = mean)
+cmp <- function(a, b) comparisons |> filter(impl == a) |> select(machine_id, func, n, diff_low, diff_high)
+taylor_vs_minimax <- ok_runs |>
+  filter(impl %in% c("taylor", "minimax")) |>
+  group_by(machine_id, func, n) |>
+  group_modify(\(d, k) welch_diff(d$ns_per_op[d$impl == "minimax"], d$ns_per_op[d$impl == "taylor"])) |>
+  ungroup()
+h1 <- wide |>
+  left_join(taylor_vs_minimax, by = c("machine_id", "func", "n")) |>
+  left_join(cmp("lut") |> rename(lut_low = diff_low, lut_high = diff_high), by = c("machine_id", "func", "n")) |>
+  left_join(cmp("bhaskara") |> rename(bh_low = diff_low, bh_high = diff_high), by = c("machine_id", "func", "n")) |>
+  transmute(machine_id, func, n,
+            cordic_over_libm = cordic / libm,
+            cordic_slowest = cordic == pmax(libm, taylor, cordic, lut, bhaskara, minimax),
+            minimax_faster_than_taylor = diff_high < 0,
+            lut_faster_than_libm = lut_high < 0,
+            bhaskara_faster_than_libm = bh_high < 0)
+h1 |> knitr::kable(digits = 2)
+
+h2 <- ok_runs |>
+  filter(n %in% c(8, 256)) |>
+  group_by(machine_id, impl, func) |>
+  group_modify(\(d, k) welch_diff(d$ns_per_op[d$n == 256], d$ns_per_op[d$n == 8]) |>
+    mutate(rel_change = diff / mean(d$ns_per_op[d$n == 8]))) |>
+  ungroup() |>
+  mutate(refutes = abs(rel_change) > 0.10 & (diff_low > 0 | diff_high < 0))
+h2 |> knitr::kable(digits = 3)
+
+h3 <- ok_runs |>
+  group_by(machine_id, impl, n) |>
+  group_modify(\(d, k) welch_diff(d$ns_per_op[d$func == "cos"], d$ns_per_op[d$func == "sin"]) |>
+    mutate(rel_diff = diff / mean(d$ns_per_op[d$func == "sin"]))) |>
+  ungroup() |>
+  mutate(refutes = abs(rel_diff) > 0.05 & (diff_low > 0 | diff_high < 0))
+h3 |> knitr::kable(digits = 3)
+
+tibble(
+  hypothesis = c("H1", "H2", "H3", "H4"),
+  survives = c(
+    all(h1$cordic_slowest & h1$cordic_over_libm >= 10 & h1$minimax_faster_than_taylor &
+          h1$lut_faster_than_libm & h1$bhaskara_faster_than_libm),
+    !any(h2$refutes),
+    !any(h3$refutes),
+    all(replications$cv <= 0.05) && mean(replications$r_nec <= 10) >= 0.8
+  )
+) |> knitr::kable()
+```
+
+## 9. Interpretação
+
+A ser escrita por um membro do grupo, a partir das seções 6 a 8. O que for formulado depois de ver os dados é
+marcado como pós-hoc.
