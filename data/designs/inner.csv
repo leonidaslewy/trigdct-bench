@@ -1,0 +1,7 @@
+mode,n,inner,fastest_impl,fastest_ns_per_op,slowest_impl,slowest_ns_per_op,target_ns,machine_id,calibrated_utc
+micro,8,47557,bhaskara,4.9282989501953125,cordic,144.02203369140625,1.5e+07,x86_64-linux,2026-11-09T02:21:41Z
+micro,64,684,bhaskara,5.3607044219970703,cordic,193.4447021484375,1.5e+07,x86_64-linux,2026-11-09T02:21:42Z
+micro,256,44,bhaskara,5.2726497650146484,cordic,227.84736633300781,1.5e+07,x86_64-linux,2026-11-09T02:21:42Z
+dct,8,35990,bhaskara,416.7884521484375,cordic,9277.9765625,1.5e+07,x86_64-linux,2026-11-09T02:21:42Z
+dct,64,500,bhaskara,30033.3828125,cordic,815169.75,1.5e+07,x86_64-linux,2026-11-09T02:21:43Z
+dct,256,34,bhaskara,446416.75,cordic,15452942,1.5e+07,x86_64-linux,2026-11-09T02:21:43Z
