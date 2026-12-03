@@ -85,9 +85,10 @@ welch_diff <- function(x, y) {
   tibble(diff = mean(x) - mean(y), diff_low = tt$conf.int[1], diff_high = tt$conf.int[2])
 }
 
-# Speedup S = mean(base) / mean(x), with a percentile bootstrap CI (groups resampled independently).
-speedup_boot <- function(base, x, reps = 10000) {
-  s <- replicate(reps, mean(sample(base, replace = TRUE)) / mean(sample(x, replace = TRUE)))
+# Speedup S = mean(base) / mean(x), with a percentile bootstrap CI (groups resampled independently). The
+# fixed local seed makes the CI independent of whatever ran before (for example, figure code that uses the RNG).
+speedup_boot <- function(base, x, reps = 10000, seed = 20261108) {
+  s <- withr::with_seed(seed, replicate(reps, mean(sample(base, replace = TRUE)) / mean(sample(x, replace = TRUE))))
   q <- quantile(s, c(0.025, 0.975), names = FALSE)
   tibble(speedup = mean(base) / mean(x), speedup_low = q[1], speedup_high = q[2])
 }

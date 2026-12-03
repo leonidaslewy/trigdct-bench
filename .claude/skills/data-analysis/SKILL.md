@@ -8,7 +8,8 @@ description: Padrão de análise estatística do trigdct-bench em R + tidyverse 
 ## Documento por campanha
 - `analysis/<campanha>.qmd`, renderizado por `make analyze`. `analysis/_quarto.yml` define
   `output-dir: ../build/analysis`, formato HTML com `embed-resources: true` e `echo: true`.
-- R com tidyverse e pipe nativo `|>`. O primeiro bloco faz `source("../src/r/common.R")`, que define
+- R com tidyverse e pipe nativo `|>`. O primeiro bloco carrega `src/r/common.R` achando a raiz do repositório (o diretório com `flake.nix`, que é
+  `.` no R interativo e `..` no `quarto render`), e esse arquivo define
   `read_campaign()`, `ci_mean()` (colunas `n_runs`, `mean`, `sd`, `cv`, `ci_low`, `ci_high`, `median`),
   `r_needed()`, `welch_diff()`, `speedup_boot()`, `theme_project()`, `scale_impl()`, `save_fig()`,
   `write_derived()`, `write_values_tex()` e `read_pgm()`, além das cores, formas e nomes das implementações.

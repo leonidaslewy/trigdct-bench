@@ -5,7 +5,8 @@ title: "Piloto micro: 2026-11-08_micro-r10"
 ```{r}
 #| label: setup
 #| include: false
-source("../src/r/common.R")
+# works from analysis/ (quarto render) and from the repository root (interactive R)
+source(file.path(Find(\(d) file.exists(file.path(d, "flake.nix")), c(".", "..")), "src/r/common.R"))
 campaign <- "2026-11-08_micro-r10"
 set.seed(20261108) # bootstrap
 ```
