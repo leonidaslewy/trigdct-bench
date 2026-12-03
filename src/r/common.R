@@ -34,8 +34,25 @@ numeric_columns <- c(
   "n_points", "max_abs_err", "rms_abs_err", "max_ulp_err", "n_nonfinite", "n_over_tol", "rel_l2_err",
   "recon_rel_l2_err", "parseval_rel_err", "psnr_db", "n_changed_pixels", "psnr_y_db", "n_pixels",
   "color_only_max_abs_err", "color_only_changed_pixels", "n_diff_clamped", "replicate", "env_pad",
+  "cycles", "instructions", "branch_misses", "l1d_loads", "l1d_load_misses", "perf_running_pct",
   "load_1m_start", "temp_max_c_start", "freq_mhz_mean_start", "ac_online_start", "temp_max_c_end"
 )
+
+# Hardware counters of one run (counters campaigns, perf stat -x,): one column per event, plus the smallest
+# fraction of the time an event was counted (100 = no multiplexing). Empty when the run has no .perf file.
+perf_columns <- c(
+  "cycles:u" = "cycles", "instructions:u" = "instructions", "branch-misses:u" = "branch_misses",
+  "L1-dcache-loads:u" = "l1d_loads", "L1-dcache-load-misses:u" = "l1d_load_misses"
+)
+read_perf <- function(path) {
+  if (!file.exists(path)) return(data.frame(row.names = 1))
+  lines <- grep("^[^#]", readLines(path), value = TRUE)
+  lines <- lines[nzchar(lines)]
+  f <- utils::read.csv(text = lines, header = FALSE, colClasses = "character")
+  out <- as.data.frame(as.list(setNames(f$V1, perf_columns[f$V3])))
+  out$perf_running_pct <- as.character(min(as.numeric(f$V5)))
+  out
+}
 
 # All runs of a campaign, every machine: design columns, the driver's CSV line and the runner's .meta.
 # Numbers are parsed with utils::read.csv, which is exact for %.17g (readr is not).
@@ -54,7 +71,7 @@ read_campaign <- function(campaign) {
       }
       measured <- if (nrow(out) == 1) select(out, -any_of(c("mode", "impl", "func", "n", "signal", "inner", "warmup")))
       else data.frame(row.names = 1)
-      bind_cols(select(meta, -run_order), measured)
+      bind_cols(select(meta, -run_order), measured, read_perf(paste0(base, ".perf")))
     })
     as_tibble(bind_cols(design, runs)) |>
       mutate(machine_id = basename(m), .before = 1)

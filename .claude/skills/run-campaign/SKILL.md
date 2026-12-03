@@ -66,7 +66,18 @@ Nenhuma configuração de CPU é alterada (decisão do grupo); tudo é só regis
 
 ## Contadores de hardware (campanha counters)
 - Servem para explicar diferenças de tempo (instruções e ciclos por operação), não para medir tempo.
-- x86_64-linux: o runner envolve cada execução com `perf stat -x, -e cycles,instructions -o runs/<id>.perf`.
+- O runner reconhece a campanha pelo nome (`_counters-r` no CSV do design).
+- x86_64-linux: o runner envolve cada execução com
+  `perf stat -x, -e '{cycles,instructions,branch-misses,L1-dcache-loads,L1-dcache-load-misses}' -o runs/<id>.perf`.
+  O processador (AMD Ryzen 5 5500U) tem 6 contadores programáveis e o watchdog NMI ocupa um, então cabem 5
+  eventos; o grupo `{...}` faz os cinco contarem juntos, sem multiplexação (a coluna de fração de tempo contado
+  tem de ser 100). Com `perf_event_paranoid` = 2, só o espaço de usuário é contado (`:u`). A captura de
+  metadados grava a versão do perf, o `perf_event_paranoid` e o `nmi_watchdog`.
+- O perf conta o processo inteiro (início, leitura das entradas, calibração do timer, warm-up e região medida).
+  Por isso o design da counters tem `inner` em dois níveis (o calibrado e o dobro): a inclinação do contador
+  contra o número de operações separa o custo por operação do custo fixo do processo.
+- `read_campaign()` lê os `.perf` nas colunas `cycles`, `instructions`, `branch_misses`, `l1d_loads`,
+  `l1d_load_misses` e `perf_running_pct`.
 - arm64-darwin: `/usr/bin/time -l -o runs/<id>.time` (linhas `instructions retired` e `cycles elapsed`).
 - Contadores variam muito entre execuções e entre arquiteturas: comparar só dentro da mesma máquina.
 

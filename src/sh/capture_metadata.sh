@@ -37,6 +37,9 @@ if [ "$os" = Linux ]; then
     cap loadavg.txt cat /proc/loadavg
     cap clocksource.txt cat /sys/devices/system/clocksource/clocksource0/current_clocksource
     cap sensors.txt sensors
+    cap perf_version.txt perf --version
+    cap perf_event_paranoid.txt cat /proc/sys/kernel/perf_event_paranoid
+    cap nmi_watchdog.txt cat /proc/sys/kernel/nmi_watchdog
     {
         echo "cpu,driver,governor,energy_performance_preference,cur_khz,min_khz,max_khz"
         for d in /sys/devices/system/cpu/cpu[0-9]*/cpufreq; do

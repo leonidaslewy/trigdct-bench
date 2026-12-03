@@ -31,6 +31,16 @@ if [ "${TRIG_RUNNER_TEST:-0}" != 1 ]; then
 fi
 [ ! -e "$out" ] || die "$out already exists: raw data is immutable, a rerun is a new campaign"
 
+# counters campaigns wrap every run with the hardware counters (skill run-campaign). Five events fit the free
+# programmable counters of the x86_64-linux machine at once (the NMI watchdog holds the sixth), and the group
+# {...} makes them count together, without multiplexing.
+counters=0
+case "$campaign" in *_counters-r*) counters=1 ;; esac
+perf_events='{cycles,instructions,branch-misses,L1-dcache-loads,L1-dcache-load-misses}'
+if [ "$counters" = 1 ] && [ "$os" = Linux ]; then
+    [ -x /usr/bin/perf ] || die "counters campaign needs /usr/bin/perf"
+fi
+
 check_log=$(mktemp)
 echo "run_campaign: build/check..."
 build/check > "$check_log" || die "build/check failed:\n$(grep FAIL "$check_log")"
@@ -112,10 +122,19 @@ while IFS= read -r line; do
     [ -z "$inner" ] || args+=(--inner "$inner")
     [ -z "$warmup" ] || args+=(--warmup "$warmup")
 
+    wrap=()
+    if [ "$counters" = 1 ]; then
+        if [ "$os" = Linux ]; then
+            wrap=(perf stat -x, -e "$perf_events" -o "$out/runs/$id.perf")
+        else
+            wrap=(/usr/bin/time -l -o "$out/runs/$id.time")
+        fi
+    fi
+
     start=$(utc_now)
     state_start=$(sample_state)
     set +e
-    env -i PATH=/usr/bin:/bin TRIG_PAD="$(printf '%*s' "$pad" '')" build/bench "${args[@]}" \
+    env -i PATH=/usr/bin:/bin TRIG_PAD="$(printf '%*s' "$pad" '')" ${wrap[@]+"${wrap[@]}"} build/bench "${args[@]}" \
         > "$out/runs/$id.csv" 2> "$out/runs/$id.err" < /dev/null
     status=$?
     set -e

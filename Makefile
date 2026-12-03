@@ -67,7 +67,7 @@ calibrate: build/bench
 	Rscript src/r/calibrate.R
 
 design:
-	@test -n "$(TYPE)" && test -n "$(R)" || { echo "usage: make design TYPE=<timing|micro|dct|accuracy> R=<replications>"; exit 2; }
+	@test -n "$(TYPE)" && test -n "$(R)" || { echo "usage: make design TYPE=<timing|accuracy|counters|micro|dct> R=<replications>"; exit 2; }
 	Rscript src/r/design-$(TYPE).R $(R)
 
 run: build/bench build/check

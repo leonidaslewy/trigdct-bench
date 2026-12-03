@@ -34,7 +34,7 @@ Todas são do tipo "menor é melhor".
 | `max_abs_err`, `rms_abs_err`, `max_ulp_err` | adimensional, adimensional, ULP | accuracy (trig) |
 | `rel_l2_err`, `max_abs_err`, `recon_rel_l2_err`, `parseval_rel_err` | adimensional | accuracy (dct) |
 | `n_nonfinite`, `n_over_tol` | contagem | accuracy |
-| `cycles`, `instructions` | contagem | counters |
+| `cycles`, `instructions`, `branch_misses`, `l1d_loads`, `l1d_load_misses` | contagem | counters |
 
 As definições exatas dos erros estão na skill `numerical-accuracy`.
 
@@ -81,7 +81,8 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
   r_nec = ⌈(qt(0.975, 9) · sd / (0.02 · média))²⌉; a campanha definitiva usa R = máximo dos r_nec, limitado a
   [10, 50]. O cálculo vai para o caderno.
 - accuracy: R = 1, porque a resposta é determinística para o mesmo binário e as mesmas entradas.
-- counters: R = 5.
+- counters: R = 5, com `inner` em dois níveis (o calibrado e o dobro) e a dct só com o sinal noise, porque o
+  sinal não muda o tempo (H6); `src/r/design-counters.R`.
 
 ## Geração do design
 - Script `src/r/design-<tipo>.R`, chamado por `make design TYPE=<tipo> R=<R>`.
@@ -93,7 +94,7 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
   só nos pilotos de 2026-11-08; accuracy → `acc-trig` (impl × func × n), `acc-dct`
   (impl × n × signal), `acc-image` (impl × n × image × resolution) e `acc-color` (impl × n × image, com as
   fotos de `photos.csv` no momento da geração), quatro `fac.design` empilhados;
-  counters → `micro` e `dct`.
+  counters → `micro` e `dct` (só noise), embaralhados juntos como na timing.
 - Colunas do CSV, nesta ordem: `run_order, mode, impl, func, n, signal, image, resolution, replicate, inner,
   warmup, env_pad, design_seed`.
   - `run_order`: 1 até o número de linhas, na ordem de execução.
