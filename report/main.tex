@@ -31,8 +31,16 @@
   \country{Brasil}}
 
 \begin{abstract}
-  \pendente{Resumo: pergunta, método e principais resultados com números (macros da análise). Escrever por
-  último.}
+  A DCT-II por somatório direto chama uma função de cosseno a cada termo, o que a torna sensível à implementação
+  dessa função. Este trabalho mede como cinco implementações de seno e cosseno (libm, Taylor, minimax, tabela com
+  interpolação e a aproximação de Bhaskara) afetam o tempo e o erro da DCT, com $N \in \{8, 64, 256\}$, numa máquina
+  x86-64 com Linux. O projeto é fatorial, com ordem aleatória, 50 réplicas por combinação nas medidas de tempo,
+  contadores de hardware e erros contra uma referência de 256 bits, em sinais, imagens e nas 24 fotos do conjunto
+  Kodak. Com $N = 256$, Bhaskara é \timingSpeedupDctBhaskaraTwoFiftySix{} vezes mais rápida que a libm, com erro
+  relativo de \accuracyBhaskaraDctErrTwoFiftySix; a tabela é \timingSpeedupDctLutTwoFiftySix{} vezes mais rápida
+  com praticamente o mesmo erro da libm. As implementações polinomiais custam cerca de 30\% mais por termo dentro da DCT do que
+  isoladas, por menor número de instruções por ciclo: o ganho medido na função isolada não se transfere inteiro
+  para a aplicação.
 \end{abstract}
 
 \maketitle
@@ -57,8 +65,9 @@ $10^{-3}$ \cite{stroethoff2014bhaskara}, e o CORDIC \cite{volder1959cordic}.
 DCT-II ortonormal por somatório direto, e qual implementação escolher para cada orçamento de erro e de tempo?
 
 \paragraph{Hipóteses.} As hipóteses foram registradas no caderno de laboratório antes da coleta de cada campanha
-(H1 a H22); a Seção~\ref{sec:discussao} dá o desfecho de cada uma. \pendente{Listar as hipóteses principais em uma
-frase cada.}
+(H1 a H22); a Seção~\ref{sec:discussao} dá o desfecho de cada uma. As principais preveem a ordem das
+implementações em tempo, a relação entre o custo da função isolada e o da DCT, a origem dessas diferenças nos
+contadores de hardware e quais implementações alteram pixels de imagens.
 
 \paragraph{Medição de desempenho.} O método segue \citet{jain1991art}: definição do sistema e das métricas, projeto
 experimental fatorial e réplicas independentes. A ordem das execuções é aleatorizada, e o tamanho do ambiente do
@@ -97,11 +106,18 @@ medido:
 
 \subsection{Plataforma}
 
-\pendente{Tabela da plataforma gerada a partir dos metadados da campanha (CPU, SO, núcleo, compilador, libm,
-flags), em \texttt{report/generated/}.} O código é C11 compilado com o clang fixado pelo Nix, com
+A Tabela~\ref{tab:plataforma} descreve a máquina, lida dos metadados gravados pelo runner no início da campanha
+de tempo. O código é C11 compilado com o clang fixado pelo Nix, com
 \texttt{-std=c11 -O2 -ffp-contract=off}; a última flag impede o compilador de fundir multiplicação e soma de modo
 diferente em cada arquitetura. Nenhuma configuração de CPU (frequência, turbo, SMT, afinidade) foi alterada; o
 estado da máquina é registrado no início e no fim de cada campanha e a cada execução.
+
+\begin{table}[t]
+  \caption{Plataforma das campanhas (máquina x86\_64-linux), lida dos metadados da campanha de tempo.}
+  \label{tab:plataforma}
+  \small
+  \input{generated/tab-platform.tex}
+\end{table}
 
 \subsection{Métricas}
 
@@ -125,7 +141,23 @@ Os fatores são a implementação, $N \in \{8, 64, 256\}$, a função (seno ou c
 (impulso, senoide ou ruído, na DCT). Cada campanha é um fatorial completo gerado por código com DoE.base
 \cite{gromping2018doebase} e semente fixa; cada réplica é um processo novo, e as execuções dos dois modos ficam
 misturadas numa única ordem aleatória. O número de réplicas da campanha de tempo (R = 50) vem dos pilotos, para
-um IC 95\% de $\pm 2\%$ da média. \pendente{Tabela das campanhas: tipo, fatores, réplicas e execuções.}
+um IC 95\% de $\pm 2\%$ da média. A Tabela~\ref{tab:campanhas} resume as campanhas.
+
+\begin{table}[t]
+  \caption{Campanhas. Todas na máquina x86\_64-linux, com ordem aleatória gerada por DoE.base e semente fixa.}
+  \label{tab:campanhas}
+  \small
+  \begin{tabular}{llrr}
+    \toprule
+    Campanha & Fatores & R & Execuções \\
+    \midrule
+    pilotos micro e dct & 6 impl.\ $\times$ N $\times$ (função ou sinal) & 10 & 900 \\
+    timing & 5 impl.\ $\times$ N $\times$ (função ou sinal) & 50 & \timingRuns \\
+    counters & 5 impl.\ $\times$ N $\times$ função (micro) e 5 impl.\ $\times$ N (dct), 2 níveis de \texttt{inner} & 5 & \countersRuns \\
+    accuracy & 5 impl.\ $\times$ N $\times$ (função, sinal, imagem ou foto) & 1 & \accuracyRuns \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Plano de análise}
 
@@ -139,53 +171,264 @@ primeiro por estrato, e só se agrega quando o efeito tem a mesma direção em t
 \subsection{Pilotos}
 \label{sec:pilotos}
 
-\pendente{Resultados dos pilotos com o CORDIC e o motivo da exclusão.}
+Nos pilotos (R = 10, seis implementações), o CORDIC levou de \pilotMicroCordicSlowMin{} a
+\pilotMicroCordicSlowMax{} vezes o tempo da libm por chamada e de \pilotDctCordicSlowMin{} a
+\pilotDctCordicSlowMax{} vezes por DCT. Com essa distância, ele não disputava com as outras implementações e
+dominava o custo das campanhas, sobretudo o da campanha de precisão com fotos. Por isso foi
+retirado das campanhas definitivas, por decisão registrada no caderno antes delas; seus resultados ficam só nos
+pilotos.
 
 \subsection{Tempo}
 
-\pendente{Figuras da campanha timing: ns por chamada e tempo por DCT por implementação e N, com IC; speedups;
-razão micro $\to$ DCT; modelo linear.}
+As \timingRuns{} execuções da campanha de tempo terminaram sem falha, e a meia largura do IC 95\% ficou abaixo de
+\timingMaxHalfWidthPct\% da média em todos os \timingStrata{} estratos. A Figura~\ref{fig:micro} mostra o tempo por
+chamada. Bhaskara é a mais rápida em todo estrato e a libm, a mais lenta com $N \ge 64$. O tempo depende de N mesmo
+com a mesma função: de $N = 8$ para $N = 256$, a libm fica de \timingLibmGrowthPctMin\% a
+\timingLibmGrowthPctMax\% mais lenta, enquanto Taylor, minimax e LUT ficam mais rápidas.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-time.pdf}
+  \caption{Tempo por chamada de seno e cosseno (média e IC 95\%, 50 execuções por barra; pontos: execuções), por
+  implementação, função e N, na máquina x86\_64-linux.}
+  \label{fig:micro}
+\end{figure}
+
+A Figura~\ref{fig:dct} mostra o tempo por DCT. Com $N = 256$, o speedup sobre a libm é de
+\timingSpeedupDctBhaskaraTwoFiftySix{} para Bhaskara, \timingSpeedupDctLutTwoFiftySix{} para a LUT,
+\timingSpeedupDctMinimaxTwoFiftySix{} para minimax e \timingSpeedupDctTaylorTwoFiftySix{} para Taylor
+(Figura~\ref{fig:speedup}); a média geométrica sobre os nove estratos da DCT é \timingSpeedupDctBhaskara,
+\timingSpeedupDctLut, \timingSpeedupDctMinimax{} e \timingSpeedupDctTaylor, na mesma ordem. O sinal de entrada não
+muda o tempo.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-dct-time.pdf}
+  \caption{Tempo por DCT (média e IC 95\%, sinal noise, 50 execuções por barra), por implementação e N, na máquina
+  x86\_64-linux. Cada painel tem a própria escala, porque o tempo cresce com $N^2$.}
+  \label{fig:dct}
+\end{figure}
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-speedup.pdf}
+  \caption{Speedup em relação à libm (média da libm sobre a média da implementação; IC 95\% por bootstrap, menores
+  que os pontos), por implementação e N, na máquina x86\_64-linux. Na linha de cima, dois pontos por
+  implementação: cosseno à esquerda e seno à direita.}
+  \label{fig:speedup}
+\end{figure}
+
+O custo de uma chamada muda de contexto. A Figura~\ref{fig:razao} compara o tempo da DCT com $N^2$ vezes o tempo
+de uma chamada de cosseno, medidos na mesma campanha: com $N \ge 64$, a razão fica entre \timingRatioLibmLutMin{} e
+\timingRatioLibmLutMax{} na libm e na LUT, e entre \timingRatioPolyMin{} e \timingRatioPolyMax{} nas três
+implementações polinomiais. Por isso a LUT, mais lenta que minimax por chamada isolada, é mais rápida dentro da
+DCT.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-ratio.pdf}
+  \caption{Razão entre o tempo da DCT e $N^2$ vezes o tempo por chamada de cosseno, medidos na mesma campanha (IC
+  95\% por bootstrap), por implementação e N, na máquina x86\_64-linux.}
+  \label{fig:razao}
+\end{figure}
+
+No modelo linear em $\log(\text{tempo})$ do modo micro, a implementação explica \timingImplFractionMicroPct\% da
+variação e o resíduo, \timingResidualFractionMicroPct\%; na DCT, N explica \timingNFractionDctPct\%, porque o
+tempo cresce com $N^2$, e a implementação, \timingImplFractionDctPct\%. Os resíduos têm cauda direita mais pesada
+que a normal, por execuções isoladas mais lentas (Figura~\ref{fig:residuos}); com 50 execuções por estrato, os IC
+das médias não dependem da normalidade.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-lm-residuals.pdf}
+  \caption{Diagnóstico do modelo linear em $\log(\text{tempo})$, por modo: resíduos contra valores ajustados e
+  QQ-plot normal dos resíduos.}
+  \label{fig:residuos}
+\end{figure}
 
 \subsection{Contadores de hardware}
 
-\pendente{Instruções, ciclos, IPC, desvios e cache por chamada.}
+A Figura~\ref{fig:contadores} mostra os contadores por chamada de cosseno, estimados pela inclinação da reta
+contra o número de operações, o que separa o custo por chamada do custo fixo do processo. A libm executa
+\countersInstrLibmEight{} instruções por chamada com $N = 8$ e \countersInstrLibmTwoFiftySix{} com $N = 256$, com
+IPC de \countersIpcLibmEight{} e \countersIpcLibmTwoFiftySix: o tempo maior com N vem de mais instruções. Em Taylor,
+minimax e LUT, o número de instruções não muda com N; o que muda é o IPC, de \countersIpcRedEightMin{}--%
+\countersIpcRedEightMax{} com $N = 8$ para \countersIpcRedLargeMin{}--\countersIpcRedLargeMax{} com $N = 256$,
+junto com os erros de previsão de desvio, que caem de \countersBranchRedEightMin{}--\countersBranchRedEightMax{}
+para \countersBranchRedLargeMin{}--\countersBranchRedLargeMax{} por chamada.
+
+Dentro da DCT, as implementações polinomiais executam só \countersInstrRatioPolyMin{}--%
+\countersInstrRatioPolyMax{} vezes as instruções de $N^2$ chamadas, mas gastam \countersCycleRatioPolyMin{}--%
+\countersCycleRatioPolyMax{} vezes os ciclos (Figura~\ref{fig:contadores-razao}): o custo extra é de IPC, não de
+instruções, e a razão de ciclos reproduz a razão de tempo da campanha de tempo.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-counters.pdf}
+  \caption{Instruções, ciclos, instruções por ciclo (IPC) e erros de previsão de desvio por chamada de cosseno
+  (inclinação sobre 10 execuções; IC 95\% por bootstrap), por implementação e N, na máquina x86\_64-linux.}
+  \label{fig:contadores}
+\end{figure}
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-ratio.pdf}
+  \caption{Razões DCT sobre $N^2$ chamadas de cosseno, em ciclos e em instruções (IC 95\% por bootstrap), por
+  implementação e N; losangos vazios: razão de tempo da campanha de tempo.}
+  \label{fig:contadores-razao}
+\end{figure}
 
 \subsection{Precisão}
 
-\pendente{Erros das funções contra o \texttt{tol\_abs}; erro da DCT por N; imagens e fotos; grade de imagens
-reconstruídas.}
+As \accuracyRuns{} execuções da campanha de precisão terminaram sem falha. Todas as implementações ficaram abaixo
+do erro máximo previsto no próprio código, sem saída não finita (Figura~\ref{fig:erro-trig}). A libm errou no
+máximo \accuracyLibmUlpMax{} ulp, e Taylor e minimax, \accuracyPolyUlpMax{} ulp. A LUT errou até
+\accuracyLutTrigErrMax: como 4096 é múltiplo de todo N usado, os ângulos da DCT caem nos nós da tabela, e o erro
+que sobra é o do arredondamento da redução de argumento. Bhaskara errou até \accuracyBhaskaraTrigErrMax.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-trig-error.pdf}
+  \caption{Erro absoluto máximo de seno e cosseno sobre os ângulos distintos da DCT, por implementação e N, contra
+  uma referência de 256 bits; traços: erro máximo previsto de cada implementação. Escala logarítmica (13 ordens
+  de grandeza); uma execução por ponto, porque a resposta é determinística.}
+  \label{fig:erro-trig}
+\end{figure}
+
+Na DCT, o erro relativo da libm com $N = 256$ e sinal noise é \accuracyLibmDctErrTwoFiftySix, praticamente o mesmo de
+Taylor, minimax e LUT: nessas quatro, o erro vem da soma dos termos em precisão dupla, não do cosseno. O de Bhaskara é
+\accuracyBhaskaraDctErrTwoFiftySix{} (Figura~\ref{fig:erro-dct}). Nos 45 casos, o erro medido ficou abaixo do
+limite teórico dado pelo erro do cosseno. O erro não cresce com N em todos os casos: isso vale em
+\accuracyHTenIncreasing{} dos \accuracyHTenPairs{} pares implementação $\times$ sinal.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-dct-error.pdf}
+  \caption{Erro relativo da DCT (norma $L_2$, contra a DCT das mesmas amostras em 256 bits), por implementação,
+  sinal e N. Escala logarítmica; uma execução por ponto.}
+  \label{fig:erro-dct}
+\end{figure}
+
+Nas imagens e nas \accuracyPhotos{} fotos, libm, Taylor, minimax e LUT não alteram nenhum pixel depois do
+arredondamento para 8 bits (PSNR de pelo menos \accuracyExactPsnrMin~dB). Bhaskara altera até
+\accuracyBhaskaraGrayChangedMax{} pixels numa imagem sintética e até \accuracyBhaskaraMaxChangedPct\% dos pixels
+de uma foto, com PSNR entre \accuracyBhaskaraColorPsnrMin{} e \accuracyBhaskaraColorPsnrMax~dB nas fotos
+(mediana de \accuracyBhaskaraMedianPsnrEight~dB com $N = 8$ e \accuracyBhaskaraMedianPsnrTwoFiftySix~dB com
+$N = 256$). A Figura~\ref{fig:grade} mostra onde: os pixels alterados se concentram nas regiões claras e de
+transição. A conversão de cor sozinha erra no máximo \accuracyColorFloorMax{} níveis e não altera nenhum pixel.
+
+\begin{figure*}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-color-grid.pdf}
+  \caption{Pixels alterados (vermelho) pela ida e volta colorida (RGB $\to$ YCbCr $\to$ DCT 2D em blocos
+  $N \times N$ $\to$ RGB) da foto kodim23 do conjunto Kodak, por implementação (colunas) e N (linhas), sobre a
+  foto em cinza esmaecida; acima de cada painel, o PSNR e o número de pixels alterados.}
+  \label{fig:grade}
+\end{figure*}
 
 \subsection{Tempo $\times$ erro}
 
-\pendente{Dispersão tempo por DCT contra erro relativo, por implementação e N.}
+A Figura~\ref{fig:tradeoff} junta as duas campanhas. Há dois grupos: Bhaskara, a mais rápida, com erro relativo
+da ordem de $10^{-3}$; e as outras quatro, com o mesmo erro da libm e tempos diferentes. Dentro do segundo grupo,
+a LUT é a mais rápida com $N \ge 64$, e a libm, a mais lenta.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-tradeoff.pdf}
+  \caption{Tempo por DCT (média e IC 95\%, sinal noise, 50 execuções) contra o erro relativo da DCT (sinal noise),
+  por implementação e N, na máquina x86\_64-linux. Erro em escala logarítmica (13 ordens de grandeza).}
+  \label{fig:tradeoff}
+\end{figure}
 
 \section{Discussão}
 \label{sec:discussao}
 
-\pendente{Interpretação; desfecho de cada hipótese (refutada ou sobrevivente).}
+A Tabela~\ref{tab:hipoteses} dá o desfecho das hipóteses das campanhas definitivas; as dos pilotos (H1 a H7)
+estão no caderno de laboratório e foram, na maioria, refutadas, o que levou às previsões revistas de H11 a H15.
+\pendente{Interpretação a ser escrita pelo autor a partir dos pontos abaixo.}
+
+\begin{table*}[t]
+  \caption{Hipóteses das campanhas definitivas, registradas no caderno antes dos dados, e desfechos. H9, H21 e H22
+  são confirmatórias: parte dos resultados foi vista antes do plano.}
+  \label{tab:hipoteses}
+  \small
+  \input{generated/tab-hypotheses.tex}
+\end{table*}
+
+\begin{itemize}
+  \item \textbf{Tempo.} A ordem prevista das implementações se manteve, exceto em dois estratos com $N = 8$ (H11
+        e H12 refutadas por um estrato cada). A dependência do tempo por chamada em relação a N, refutada nos
+        pilotos como efeito nulo, se repetiu e foi explicada só em parte: na libm, por mais instruções (H17); em
+        Taylor, minimax e LUT, não por instruções (H19 refutada), mas por IPC e erros de desvio, no sentido oposto
+        ao previsto (H18 refutada). A causa desses desvios a mais com $N = 8$ fica em aberto.
+  \item \textbf{Contexto.} Medir a função isolada não basta para prever o custo dentro da aplicação: as
+        implementações polinomiais custam cerca de 30\% mais por termo dentro da DCT, por IPC menor (H13 e H20).
+  \item \textbf{Precisão.} O erro da DCT com libm, Taylor, minimax e LUT é dominado pela soma em precisão dupla,
+        não pelo cosseno. H10 foi refutada: com o impulso, o erro com $N = 256$ é menor que com $N = 64$, e com
+        Bhaskara o erro varia pouco com N. Bhaskara não altera pixels em imagens suaves ou com blocos constantes
+        (H9 e H21 refutadas por esses casos); a explicação provável, formulada depois dos dados, é que o erro dela é
+        pequeno onde o bloco tem pouca variação.
+\end{itemize}
+
+\paragraph{Validação.} As implementações passam pelo \texttt{make check} contra a referência de 256 bits antes
+de toda campanha; o erro de cada DCT ficou abaixo do limite teórico; a razão de ciclos da campanha de contadores
+reproduz a razão de tempo da campanha de tempo (H20); e os resultados de tempo repetem os dos pilotos, medidos quase
+quatro semanas antes.
 
 \paragraph{Limitações.} Os resultados valem para as máquinas e versões usadas. Há uma máquina por arquitetura, com
 a arquitetura confundida com o sistema operacional, o compilador e a libm; diferenças entre máquinas são
 associações, não efeitos causais. Nenhuma configuração de CPU foi controlada. A LUT tem 4096 intervalos por
 quadrante, múltiplo de todo N usado, então nos ângulos da DCT ela não interpola: o erro medido é o arredondamento
 da redução, não o do método em ângulos quaisquer ($1{,}8 \times 10^{-8}$), e o tempo inclui a interpolação. O
-CORDIC só foi medido nos pilotos. \pendente{Completar com o que a análise mostrar.}
+CORDIC só foi medido nos pilotos. Os contadores de hardware contam o processo inteiro; o custo fixo foi separado
+pela regressão contra o número de operações. As fotos não têm o tamanho controlado, e a ida e volta não inclui a
+quantização do JPEG, que domina a perda numa compressão real.
 
 \section{Conclusões e recomendações}
 
-\pendente{Qual implementação usar para cada orçamento de erro e de tempo, por N e por máquina.}
+Na máquina medida (Tabela~\ref{tab:plataforma}):
+\begin{itemize}
+  \item \textbf{Erro da ordem do da libm} (precisão dupla): a LUT dentro da DCT, com speedup de
+        \timingSpeedupDctLutTwoFiftySix{} sobre a libm com $N = 256$, desde que N divida o tamanho da tabela;
+        para ângulos quaisquer, minimax, que é a mais rápida das polinomiais e erra no máximo
+        \accuracyPolyUlpMax{} ulp.
+  \item \textbf{Erro relativo de até $10^{-3}$ aceitável} (pré-visualização, estimativas): Bhaskara, com speedup de
+        \timingSpeedupDctBhaskaraTwoFiftySix{} sobre a libm com $N = 256$; ela altera pixels visíveis em imagens com
+        bordas, então não serve para compressão de imagens.
+  \item \textbf{Referência e portabilidade:} a libm, a mais lenta, com erro máximo de \accuracyLibmUlpMax{} ulp e sem
+        dependência dos ângulos usados.
+\end{itemize}
+Taylor não tem vantagem sobre minimax: erra o mesmo e, dentro da DCT, é mais lenta. Medir a função isolada superestima o ganho das
+implementações polinomiais dentro da aplicação; a comparação tem de ser feita no contexto em que a função é
+chamada. Outra arquitetura, sistema ou libm exige nova medição.
 
 \section{Reprodutibilidade}
 
 Código, dados brutos, designs, análises e caderno de laboratório estão no repositório do projeto
-\pendente{URL e commit}. O ambiente é fixado por um flake do Nix; dentro de \texttt{nix develop}, \texttt{make}
-reproduz da compilação a este PDF. \pendente{Sequência de comandos.}
+\pendente{URL do repositório público e commit da entrega}. O ambiente (clang, R e pacotes, Quarto e \LaTeX) é
+fixado por um flake do Nix, com as versões travadas em \texttt{flake.lock}. Dentro de \texttt{nix develop},
+\texttt{make} vai das entradas a este PDF sobre os dados brutos versionados:
+\begin{verbatim}
+make inputs reference   # sinais, imagens, fotos em PPM e referência em 256 bits
+make build check        # compila e valida as implementações contra a referência
+make analyze            # análises, tabelas derivadas, figuras e macros do relatório
+make report             # este relatório
+\end{verbatim}
+As campanhas medem a máquina e rodam à parte: \texttt{make design TYPE=<tipo> R=<R>} gera o design com semente fixa
+e \texttt{make run CAMPAIGN=<campanha>} o executa, gravando em \texttt{data/raw/<campanha>/<máquina>/} a saída de
+cada execução e os metadados da plataforma. Os dados brutos nunca são editados; refazer uma medição é uma campanha
+nova. Cada campanha tem, no caderno de laboratório (\texttt{notebook/labbook.qmd}), uma entrada de plano com as
+hipóteses escritas antes dos dados e uma entrada de análise, e um documento Quarto em \texttt{analysis/}.
 
 \section{Uso de ferramentas de IA}
 
-\pendente{Os seis itens da seção 5.3 da especificação, a partir de \texttt{notebook/ai-log.md}: agente, modo de
-uso, dados fornecidos, fluxo de trabalho, critérios de aceitação, validação humana e o que foi feito com ajuda de
-IA.}
+\begin{itemize}
+  \item \textbf{Agente:} Claude Code (Anthropic), modelo claude-opus-5-5.
+  \item \textbf{Modo de uso:} sessões interativas no terminal, com as ações aprovadas pelo autor e, em partes,
+        no modo automático do Claude Code; as regras do projeto ficam em \texttt{CLAUDE.md} e em skills
+        versionadas no repositório.
+  \item \textbf{Dados fornecidos:} a especificação do trabalho, as aulas da disciplina, o plano inicial, o
+        repositório e os dados medidos; nenhum dado pessoal.
+  \item \textbf{Fluxo de trabalho:} pedido do autor, proposta do agente, revisão e decisão do autor, ajuste e
+        commit; toda decisão de método vira entrada no caderno de laboratório, e cada sessão é registrada em
+        \texttt{notebook/ai-log.md}, com a transcrição guardada.
+  \item \textbf{Critérios de aceitação:} \texttt{make check} contra a referência em 256 bits; hipóteses escritas
+        antes dos dados; figuras pela checklist da disciplina; referências conferidas no registro do editor.
+  \item \textbf{Validação humana:} \pendente{o autor revisa cada entrada do caderno, cada hipótese, o código e
+        este texto, e registra a validação em \texttt{notebook/ai-log.md}.}
+  \item \textbf{Feito com ajuda de IA:} padrão do projeto, código C e R, runner, designs, análises, figuras,
+        rascunho deste relatório e dos slides, e a busca e conferência das referências. As decisões de método
+        (implementações, fatores, exclusão do CORDIC, fotos) foram do autor.
+\end{itemize}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
