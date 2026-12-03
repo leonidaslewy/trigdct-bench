@@ -45,7 +45,7 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
 ## Fatores e níveis
 | Fator | Níveis | Campanhas |
 |---|---|---|
-| `impl` | libm, taylor, cordic, lut, bhaskara, minimax | todas |
+| `impl` | libm, taylor, lut, bhaskara, minimax (`impls` em `design-common.R`) | todas |
 | `n` | 8, 64, 256 | todas |
 | `func` | sin, cos | timing (micro), accuracy (trig) |
 | `signal` | impulse, sine, noise | timing (dct), accuracy (dct) |
@@ -53,6 +53,8 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
 | `image` (fotos) | nomes em `data/inputs/photos/photos.csv` | accuracy (color) |
 | `resolution` | 480p, 720p | accuracy (image) |
 
+- O CORDIC saiu das campanhas em 2026-12-03 (caderno, `04_drop-cordic.qmd`): estava só nos pilotos, que usam
+  `impls_pilot` (seis implementações) e continuam reproduzíveis.
 - A máquina não é coluna do design: o mesmo CSV roda inteiro em cada máquina.
 - Ideias de campanhas futuras ficam em `notebook/campaign-ideas.md`; ao planejar uma campanha, consultar esse
   arquivo e tirar dele a ideia que virou plano.

@@ -64,7 +64,8 @@ read_campaign <- function(campaign) {
       run_order = as.integer(run_order),
       exit_status = as.integer(exit_status),
       ok = exit_status == 0,
-      impl = factor(impl, levels = impl_levels)
+      # only the implementations of this campaign (CORDIC is only in the pilots), in the fixed order
+      impl = factor(impl, levels = intersect(impl_levels, unique(impl)))
     )
 }
 

@@ -1,7 +1,7 @@
 # trigdct-bench
 
 Trabalho final (TF) de Análise de Desempenho (INF01146/CMP223, UFRGS, 2026/2, Prof. Lucas Mello Schnorr).
-O projeto mede como seis implementações de seno e cosseno afetam o tempo e o erro numérico de uma DCT-II
+O projeto mede como cinco implementações de seno e cosseno (seis nos pilotos, com o CORDIC) afetam o tempo e o erro numérico de uma DCT-II
 ortonormal por somatório direto, em uma máquina x86-64 com Linux e uma ARM64 com macOS.
 
 ## Prazos e avaliação

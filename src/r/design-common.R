@@ -4,7 +4,10 @@ suppressPackageStartupMessages({
   library(DoE.base)
 })
 
-impls <- c("libm", "taylor", "cordic", "lut", "bhaskara", "minimax")
+# The pilots of 2026-11-08 had six implementations; CORDIC left the campaigns on 2026-12-03 (lab notebook,
+# 2026-12-03/04_drop-cordic.qmd). Its code stays, so the pilots can still be reproduced.
+impls_pilot <- c("libm", "taylor", "cordic", "lut", "bhaskara", "minimax")
+impls <- setdiff(impls_pilot, "cordic")
 sizes <- c(8, 64, 256)
 design_columns <- c(
   "run_order", "mode", "impl", "func", "n", "signal", "image", "resolution", "replicate", "inner", "warmup",

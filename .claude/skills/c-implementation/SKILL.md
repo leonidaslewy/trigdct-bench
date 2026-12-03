@@ -14,6 +14,8 @@ description: Padrão do código C11 do trigdct-bench — layout de src/c, as sei
   [−π/4, π/4].
 - `src/c/trig/tables.h`: constantes, coeficientes e tabelas, gerado por `src/r/coefficients.R` em 256 bits e
   versionado; o make o regenera quando o script muda.
+- O CORDIC continua no código e no `make check` para os pilotos serem reproduzíveis, mas não entra nos designs
+  desde 2026-12-03 (skill `experiment-design`).
 - `src/c/registry.c`: `trig_registry[]`, ponteiros para as seis implementações na ordem libm, taylor, cordic,
   lut, bhaskara, minimax, e `trig_find()`.
 - `src/c/dct.c`: `dct_angle()`, `dct2()` (DCT-II ortonormal), `dct3()` (inversa ortonormal), `dct2_2d()`,

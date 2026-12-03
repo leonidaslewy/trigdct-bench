@@ -1,7 +1,7 @@
 # trigdct-bench
 
-Trabalho final de Análise de Desempenho (INF01146/CMP223, UFRGS, 2026/2): como seis implementações de seno e
-cosseno (libm, Taylor, CORDIC, LUT, Bhaskara e minimax) afetam o tempo e o erro numérico de uma DCT-II
+Trabalho final de Análise de Desempenho (INF01146/CMP223, UFRGS, 2026/2): como cinco implementações de seno e
+cosseno (libm, Taylor, LUT, Bhaskara e minimax; o CORDIC só nos pilotos) afetam o tempo e o erro numérico de uma DCT-II
 ortonormal por somatório direto, em uma máquina x86-64 com Linux e uma ARM64 com macOS.
 
 As regras do projeto estão em `CLAUDE.md`; o caderno de laboratório, em `notebook/labbook.qmd`.
