@@ -5,18 +5,8 @@ caderno (skill `lab-notebook`), sai deste arquivo e o padrão é atualizado (ski
 
 | Ideia | Estado | Quando |
 |---|---|---|
-| Juntar micro e dct num só design | proposta, aguardando o grupo | antes do piloto |
 | Variar a compilação | ideia registrada | depois da E2 |
 | Quantização tipo JPEG nas imagens | ideia registrada, fora do foco atual | depois da E2 |
-
-## Juntar micro e dct num só design
-
-Proposta de 2026-11-08. Hoje `micro` e `dct` são campanhas separadas, rodadas em momentos diferentes. A
-validação "tempo da DCT ≈ N² × tempo da chamada" (skill `data-analysis`) compara as duas, então uma mudança no
-estado da máquina entre elas (temperatura, carga, atualização) entra na comparação. Num tipo único (`timing`),
-com o modo como coluna, as execuções dos dois modos ficam intercaladas na mesma ordem aleatória e a validação
-deixa de depender do momento de cada campanha. O driver já recebe `--mode` por execução, então o runner não
-muda. `accuracy` e `counters` continuam separados.
 
 ## Variar a compilação
 

@@ -29,8 +29,8 @@ Todas são do tipo "menor é melhor".
 
 | Resposta | Unidade | Campanha |
 |---|---|---|
-| `ns_per_op`, com op = uma chamada de sin/cos | ns | micro |
-| `ns_per_op`, com op = uma DCT | ns | dct |
+| `ns_per_op`, com op = uma chamada de sin/cos | ns | timing (modo micro) |
+| `ns_per_op`, com op = uma DCT | ns | timing (modo dct) |
 | `max_abs_err`, `rms_abs_err`, `max_ulp_err` | adimensional, adimensional, ULP | accuracy (trig) |
 | `rel_l2_err`, `max_abs_err`, `recon_rel_l2_err`, `parseval_rel_err` | adimensional | accuracy (dct) |
 | `n_nonfinite`, `n_over_tol` | contagem | accuracy |
@@ -47,8 +47,8 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
 |---|---|---|
 | `impl` | libm, taylor, cordic, lut, bhaskara, minimax | todas |
 | `n` | 8, 64, 256 | todas |
-| `func` | sin, cos | micro, accuracy (trig) |
-| `signal` | impulse, sine, noise | dct, accuracy (dct) |
+| `func` | sin, cos | timing (micro), accuracy (trig) |
+| `signal` | impulse, sine, noise | timing (dct), accuracy (dct) |
 | `image` | gradient, checker, disk | accuracy (image) |
 | `resolution` | 480p, 720p | accuracy (image) |
 
@@ -74,7 +74,7 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
   processo não contam como réplicas.
 - A ordem de execução é a ordem do CSV, aleatorizada pelo `fac.design`; o runner nunca reordena e nenhuma
   implementação roda em bloco seguido.
-- micro e dct: piloto com R = 10. Do piloto, para cada estrato (máquina × combinação),
+- timing: pilotos micro e dct com R = 10. Do piloto, para cada estrato (máquina × combinação),
   r_nec = ⌈(qt(0.975, 9) · sd / (0.02 · média))²⌉; a campanha definitiva usa R = máximo dos r_nec, limitado a
   [10, 50]. O cálculo vai para o caderno.
 - accuracy: R = 1, porque a resposta é determinística para o mesmo binário e as mesmas entradas.
@@ -84,8 +84,12 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
 - Script `src/r/design-<tipo>.R`, chamado por `make design TYPE=<tipo> R=<R>`.
 - Usa `DoE.base::fac.design(factor.names = list(...), replications = R, randomize = TRUE, seed = <semente>)`.
   A semente é um inteiro fixo declarado na primeira linha de código e gravado na coluna `design_seed`.
-- Modos por tipo de campanha: micro → `micro`; dct → `dct`; accuracy → `acc-trig` (impl × func × n), `acc-dct`
-  (impl × n × signal) e `acc-image` (impl × n × image × resolution), três `fac.design` empilhados;
+- Modos por tipo de campanha: timing → `micro` (impl × func × n) e `dct` (impl × n × signal), um `fac.design`
+  por modo, embaralhados juntos dentro de cada réplica com a mesma semente (o `fac.design` não aceita um fator
+  único que junte os modos), para os dois modos verem o mesmo estado da máquina; micro → `micro` e dct → `dct`
+  só nos pilotos de 2026-11-08; accuracy → `acc-trig` (impl × func × n), `acc-dct`
+  (impl × n × signal), `acc-image` (impl × n × image × resolution) e `acc-color` (impl × n × image, com as
+  fotos de `photos.csv` no momento da geração), quatro `fac.design` empilhados;
   counters → `micro` e `dct`.
 - Colunas do CSV, nesta ordem: `run_order, mode, impl, func, n, signal, image, resolution, replicate, inner,
   warmup, env_pad, design_seed`.

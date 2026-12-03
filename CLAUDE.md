@@ -61,7 +61,8 @@ trigdct-bench/
 Todo código fica em `src/`.
 
 ### Nomes
-- Campanha: `<AAAA-MM-DD>_<tipo>-r<R>`, com `<tipo>` ∈ {micro, dct, accuracy, counters} e R réplicas.
+- Campanha: `<AAAA-MM-DD>_<tipo>-r<R>`, com `<tipo>` ∈ {timing, accuracy, counters} e R réplicas; micro e dct
+  ficam só nos pilotos de 2026-11-08.
 - Máquina: `machine_id` = `<uname -m>-<uname -s em minúsculas>`, isto é, `x86_64-linux` e `arm64-darwin`.
 - Arquivos e diretórios: minúsculas, sem espaços nem acentos; `-` separa palavras e `_` separa campos; data
   ISO no início quando houver.
