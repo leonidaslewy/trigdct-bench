@@ -12,7 +12,8 @@ description: Padrão de análise estatística do trigdct-bench em R + tidyverse 
   `.` no R interativo e `..` no `quarto render`), e esse arquivo define
   `read_campaign()`, `ci_mean()` (colunas `n_runs`, `mean`, `sd`, `cv`, `ci_low`, `ci_high`, `median`),
   `r_needed()`, `welch_diff()`, `speedup_boot()`, `theme_project()`, `scale_impl()`, `save_fig()`,
-  `write_derived()`, `write_values_tex()` e `read_pgm()`, além das cores, formas e nomes das implementações.
+  `write_derived()`, `write_values_tex()`, `read_pgm()`, `read_ppm()` e `read_color_reconstruction()` (foto
+  original + diferença − 128), além das cores, formas e nomes das implementações.
 - Seções, nesta ordem:
   1. Objetivo e hipóteses: copiadas da entrada de plano do caderno e marcadas como a priori.
   2. Execução: os comandos exatos (`make design …`, `make run …`) e o commit, em blocos com `eval: false`.

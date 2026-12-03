@@ -97,7 +97,18 @@ while IFS= read -r line; do
     args=(--mode "$mode" --impl "$impl" --n "$n")
     [ -z "$func" ] || args+=(--func "$func")
     [ -z "$signal" ] || args+=(--signal "$signal")
-    [ -z "$image" ] || args+=(--image "$image" --resolution "$res" --image-out "$out/runs/${id}_image.pgm")
+    # acc-image writes the reconstruction (PGM); acc-color writes round(rec) - orig + 128 (PPM), which gzip
+    # shrinks to almost nothing when the reconstruction is exact.
+    img_out=""
+    if [ -n "$image" ]; then
+        if [ "$mode" = acc-color ]; then
+            img_out="$out/runs/${id}_diff.ppm"
+            args+=(--image "$image" --image-out "$img_out")
+        else
+            img_out="$out/runs/${id}_image.pgm"
+            args+=(--image "$image" --resolution "$res" --image-out "$img_out")
+        fi
+    fi
     [ -z "$inner" ] || args+=(--inner "$inner")
     [ -z "$warmup" ] || args+=(--warmup "$warmup")
 
@@ -110,7 +121,7 @@ while IFS= read -r line; do
     set -e
     end=$(utc_now)
     temp_end=$(sample_state | cut -d, -f2)
-    [ ! -f "$out/runs/${id}_image.pgm" ] || gzip -n "$out/runs/${id}_image.pgm"
+    [ -z "$img_out" ] || [ ! -f "$img_out" ] || gzip -n "$img_out"
     {
         echo "run_order,start_utc,end_utc,exit_status,load_1m_start,temp_max_c_start,freq_mhz_mean_start,ac_online_start,cpu_speed_limit_start,temp_max_c_end"
         echo "$run,$start,$end,$status,$state_start,$temp_end"
@@ -119,7 +130,7 @@ while IFS= read -r line; do
     done_runs=$((done_runs + 1))
     [ "$status" -eq 0 ] || failed=$((failed + 1))
     printf '[%d/%d] %s %s %s n=%s %s%s exit=%d\n' "$done_runs" "$total" "$id" "$mode" "$impl" "$n" \
-        "$func$signal" "${image:+$image-$res}" "$status"
+        "$func$signal" "${image:+$image${res:+-$res}}" "$status"
 done < <(tail -n +2 "$design")
 
 src/sh/capture_metadata.sh "$out/metadata/end"

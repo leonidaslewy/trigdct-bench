@@ -144,3 +144,122 @@ int acc_image(const struct trig_impl *impl, int big_n, const char *image, const 
     *out = r;
     return status;
 }
+
+/* YCbCr of JPEG (JFIF, ITU-R BT.601 weights) without the +128 offset of the chroma planes, which only moves
+ * the DC coefficient. The inverse is the exact algebraic inverse, evaluated in double, so the conversion alone
+ * changes the values only by rounding (color_only_* measures it). */
+#define KR 0.299
+#define KB 0.114
+#define KG 0.587 /* 1 - KR - KB */
+
+static void rgb_to_ycbcr(double r, double g, double b, double *y, double *cb, double *cr)
+{
+    *y = KR * r + KG * g + KB * b;
+    *cb = (b - *y) / (2.0 * (1.0 - KB));
+    *cr = (r - *y) / (2.0 * (1.0 - KR));
+}
+
+static void ycbcr_to_rgb(double y, double cb, double cr, double *r, double *g, double *b)
+{
+    *r = y + 2.0 * (1.0 - KR) * cr;
+    *b = y + 2.0 * (1.0 - KB) * cb;
+    *g = (y - KR * *r - KB * *b) / KG;
+}
+
+static double round_level(double v)
+{
+    return v < 0.0 ? 0.0 : (v > 255.0 ? 255.0 : floor(v + 0.5));
+}
+
+int acc_color(const struct trig_impl *impl, int big_n, const char *image, const char *diff_path,
+              struct acc_color *out)
+{
+    char path[256];
+    snprintf(path, sizeof path, "data/inputs/photos/%s.ppm", image);
+    int width, height;
+    double *rgb = read_ppm(path, &width, &height);
+    if (rgb == NULL) {
+        return -1;
+    }
+    size_t count = (size_t)width * height;
+    double *planes = malloc(sizeof(double) * 6 * count); /* Y, Cb, Cr and their reconstructions */
+    unsigned char *diff = malloc(3 * count);
+    if (planes == NULL || diff == NULL) {
+        fprintf(stderr, "out of memory in acc-color\n");
+        free(rgb);
+        free(planes);
+        free(diff);
+        return -1;
+    }
+    double *y = planes, *cb = planes + count, *cr = planes + 2 * count;
+    double *y_rec = planes + 3 * count, *cb_rec = planes + 4 * count, *cr_rec = planes + 5 * count;
+
+    struct acc_color res = {0};
+    for (size_t i = 0; i < count; i++) {
+        const double *p = rgb + 3 * i;
+        rgb_to_ycbcr(p[0], p[1], p[2], &y[i], &cb[i], &cr[i]);
+        double back[3];
+        ycbcr_to_rgb(y[i], cb[i], cr[i], &back[0], &back[1], &back[2]);
+        int changed = 0;
+        for (int c = 0; c < 3; c++) {
+            res.color_only_max_abs_err = fmax(res.color_only_max_abs_err, fabs(back[c] - p[c]));
+            changed |= round_level(back[c]) != p[c];
+        }
+        res.color_only_changed_pixels += (size_t)changed;
+    }
+
+    if (image_roundtrip(y, y_rec, width, height, big_n, impl->cos) != 0 ||
+        image_roundtrip(cb, cb_rec, width, height, big_n, impl->cos) != 0 ||
+        image_roundtrip(cr, cr_rec, width, height, big_n, impl->cos) != 0) {
+        fprintf(stderr, "out of memory in acc-color\n");
+        free(rgb);
+        free(planes);
+        free(diff);
+        return -1;
+    }
+
+    double sum_sq = 0.0, sum_sq_y = 0.0;
+    for (size_t i = 0; i < count; i++) {
+        const double *p = rgb + 3 * i;
+        double rec[3];
+        ycbcr_to_rgb(y_rec[i], cb_rec[i], cr_rec[i], &rec[0], &rec[1], &rec[2]);
+        double ey = y_rec[i] - y[i];
+        sum_sq_y += ey * ey;
+        int changed = 0;
+        for (int c = 0; c < 3; c++) {
+            double v = rec[c];
+            double q;
+            if (!isfinite(v)) {
+                res.n_nonfinite++;
+                q = 0.0;
+            } else {
+                q = round_level(v);
+            }
+            double e = v - p[c];
+            sum_sq += e * e;
+            res.max_abs_err = fmax(res.max_abs_err, fabs(e));
+            changed |= q != p[c];
+            double d = q - p[c] + 128.0;
+            if (d < 0.0 || d > 255.0) {
+                res.n_diff_clamped++;
+                d = d < 0.0 ? 0.0 : 255.0;
+            }
+            diff[3 * i + c] = (unsigned char)d;
+        }
+        res.n_changed_pixels += (size_t)changed;
+    }
+    double mse = sum_sq / (3.0 * count);
+    double mse_y = sum_sq_y / count;
+    res.psnr_db = mse == 0.0 ? INFINITY : 10.0 * log10(255.0 * 255.0 / mse);
+    res.psnr_y_db = mse_y == 0.0 ? INFINITY : 10.0 * log10(255.0 * 255.0 / mse_y);
+
+    int status = 0;
+    if (diff_path != NULL) {
+        status = write_ppm(diff_path, width, height, diff);
+    }
+    free(rgb);
+    free(planes);
+    free(diff);
+    *out = res;
+    return status;
+}

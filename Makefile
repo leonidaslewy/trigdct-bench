@@ -6,6 +6,9 @@ RESOLUTIONS := 480p 720p
 
 SIGNALS := $(foreach n,$(SIZES),data/inputs/signals_n$(n).csv)
 IMAGE_FILES := $(foreach i,$(IMAGES),$(foreach r,$(RESOLUTIONS),data/inputs/images/$(i)-$(r).pgm))
+PHOTO_DIR := data/inputs/photos
+PHOTO_ORIGINALS := $(wildcard $(PHOTO_DIR)/originals/*.png $(PHOTO_DIR)/originals/*.jpg $(PHOTO_DIR)/originals/*.jpeg)
+PHOTOS := $(PHOTO_DIR)/photos.csv
 REFERENCE := $(foreach n,$(SIZES),data/reference/trig_n$(n).csv data/reference/dct_n$(n).csv)
 
 # C toolchain (skill c-implementation).
@@ -19,19 +22,27 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: inputs reference build check calibrate design run analyze slides print-flags
+.PHONY: inputs kodak reference build check calibrate design run analyze slides print-flags
 
-inputs: $(SIGNALS) $(IMAGE_FILES)
+inputs: $(SIGNALS) $(IMAGE_FILES) $(PHOTOS)
+
+# Downloads the Kodak photos once (they are versioned); photos of the group go next to them, each with a row in
+# $(PHOTO_DIR)/originals/sources.csv.
+kodak:
+	Rscript src/r/fetch-kodak.R
 
 reference: $(REFERENCE)
 
 build: build/bench build/check
 
-check: build/check $(REFERENCE) $(SIGNALS) $(IMAGE_FILES)
+check: build/check $(REFERENCE) $(SIGNALS) $(IMAGE_FILES) $(PHOTOS)
 	build/check
 
 $(SIGNALS) $(IMAGE_FILES) &: src/r/inputs.R
 	Rscript src/r/inputs.R
+
+$(PHOTOS): src/r/photos.R $(PHOTO_DIR)/originals/sources.csv $(PHOTO_ORIGINALS)
+	Rscript src/r/photos.R
 
 $(REFERENCE) &: src/r/reference.R $(SIGNALS)
 	Rscript src/r/reference.R

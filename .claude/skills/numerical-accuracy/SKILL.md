@@ -20,6 +20,17 @@ para N ∈ {8, 64, 256}. A semente 20261107 (`set.seed`) é declarada no topo do
   - disk: v = 255 se (r − (H − 1)/2)² + (c − (W − 1)/2)² ≤ (H/3)² e 0 fora, borda curva.
 
   As imagens dão a métrica visual dos slides: a imagem reconstruída por cada implementação.
+- Fotos coloridas, 8 bits por canal, em `data/inputs/photos/<name>.ppm` (PPM binário, P6), geradas por
+  `src/r/photos.R` a partir dos originais (PNG ou JPEG) em `data/inputs/photos/originals/`:
+  - as 24 do Kodak Lossless True Color Image Suite (`make kodak`, 768 × 512 ou 512 × 768) e as do grupo;
+  - cada original tem uma linha em `originals/sources.csv` (`file, source, url, license`); sem ela, o script
+    para;
+  - o R decodifica (pacotes `png` e `jpeg`, fixados pelo Nix), descarta o canal alfa e recusa imagem sem cor;
+    o C nunca lê PNG nem JPEG;
+  - foto com o lado maior acima de 768 px é reduzida por média de área até 768 px, mantendo a proporção, para
+    limitar o custo da campanha; as Kodak ficam no tamanho original;
+  - `data/inputs/photos/photos.csv` lista as fotos (`name, file, width, height, original_width,
+    original_height, original_md5`) e é a lista que o design usa.
 
 As entradas são geradas uma vez e versionadas; as duas máquinas leem os mesmos valores.
 
@@ -34,7 +45,7 @@ As entradas são geradas uma vez e versionadas; as duas máquinas leem os mesmos
 A referência é gerada uma vez, versionada e nunca recalculada durante campanhas.
 
 ## Métricas
-Calculadas em C nos modos acc-trig, acc-dct e acc-image. Seja y* = hi + lo a referência e ŷ o resultado da implementação.
+Calculadas em C nos modos acc-trig, acc-dct, acc-image e acc-color. Seja y* = hi + lo a referência e ŷ o resultado da implementação.
 - Erro absoluto: e = |(ŷ − hi) − lo|.
 - ulp(y*) = 2^(⌊log2 |hi|⌋ − 52) se |hi| ≥ 2^−1022, e 2^−1074 caso contrário. Erro em ULP: e / ulp(y*).
 - Trigonométricas, sobre os ângulos distintos de cada N: `max_abs_err` = max e; `rms_abs_err` = √(média de e²);
@@ -52,6 +63,17 @@ Calculadas em C nos modos acc-trig, acc-dct e acc-image. Seja y* = hi + lo a ref
   - `n_changed_pixels` = pixels em que round(x̂), limitado a [0, 255], difere de x: o erro que se vê;
   - `n_nonfinite`.
   As imagens não precisam de referência em 256 bits: a original é exata.
+- Fotos coloridas (acc-color), por foto e N. Conversão RGB → YCbCr do JPEG (JFIF, pesos BT.601 Kr = 0,299 e
+  Kb = 0,114), sem o deslocamento de +128 do croma, que só muda o coeficiente DC: Y = Kr·R + Kg·G + Kb·B,
+  Cb = (B − Y) / (2(1 − Kb)), Cr = (R − Y) / (2(1 − Kr)); a volta é a inversa algébrica exata, em double. Cada
+  plano passa por dct3_2d(dct2_2d(·)) em blocos N × N, sem subamostragem do croma nem quantização, e volta para
+  RGB:
+  - `psnr_db`, `max_abs_err` e `n_nonfinite` como nas imagens, sobre os valores R, G e B;
+  - `psnr_y_db`: PSNR do plano Y, antes da volta para RGB;
+  - `n_changed_pixels`: pixels com algum canal de round(x̂), limitado a [0, 255], diferente do original;
+  - `color_only_max_abs_err` e `color_only_changed_pixels`: a mesma conversão sem a DCT, o piso de erro do
+    método (cerca de 1e-13 níveis, nenhum pixel alterado);
+  - `n_diff_clamped`: valores cuja diferença não coube na imagem de diferença (ver skill `c-implementation`).
 - Desfecho de cada ponto: correto (e ≤ `tol_abs`), incorreto (e > `tol_abs`), falha (resultado não finito).
 
 ## Controles numéricos

@@ -32,7 +32,8 @@ machine_labels <- c("x86_64-linux" = "x86-64 (Linux)", "arm64-darwin" = "ARM64 (
 numeric_columns <- c(
   "n", "inner", "warmup", "elapsed_ns", "ops", "ns_per_op", "checksum", "timer_res_ns", "timer_overhead_ns",
   "n_points", "max_abs_err", "rms_abs_err", "max_ulp_err", "n_nonfinite", "n_over_tol", "rel_l2_err",
-  "recon_rel_l2_err", "parseval_rel_err", "psnr_db", "n_changed_pixels", "replicate", "env_pad",
+  "recon_rel_l2_err", "parseval_rel_err", "psnr_db", "n_changed_pixels", "psnr_y_db",
+  "color_only_max_abs_err", "color_only_changed_pixels", "n_diff_clamped", "replicate", "env_pad",
   "load_1m_start", "temp_max_c_start", "freq_mhz_mean_start", "ac_online_start", "temp_max_c_end"
 )
 
@@ -142,4 +143,26 @@ read_pgm <- function(path) {
   w <- as.integer(header[2])
   h <- as.integer(header[3])
   matrix(as.integer(readBin(con, "raw", w * h)), nrow = h, byrow = TRUE)
+}
+
+# 8-bit binary PPM (P6), optionally gzipped, as an integer array height x width x 3 (R, G, B).
+read_ppm <- function(path) {
+  con <- if (grepl("\\.gz$", path)) gzfile(path, "rb") else file(path, "rb")
+  on.exit(close(con))
+  header <- character()
+  while (length(header) < 4) {
+    line <- readLines(con, n = 1)
+    if (!startsWith(line, "#")) header <- c(header, strsplit(trimws(line), "\\s+")[[1]])
+  }
+  if (header[1] != "P6") stop(path, " is not a binary PPM")
+  w <- as.integer(header[2])
+  h <- as.integer(header[3])
+  aperm(array(as.integer(readBin(con, "raw", w * h * 3)), c(3, w, h)), c(3, 2, 1))
+}
+
+# Reconstruction of an acc-color run: original + difference image - 128 (exact when n_diff_clamped = 0).
+read_color_reconstruction <- function(campaign, machine_id, run_order, image) {
+  orig <- read_ppm(repo_path("data/inputs/photos", paste0(image, ".ppm")))
+  diff <- read_ppm(repo_path("data/raw", campaign, machine_id, "runs", sprintf("%04d_diff.ppm.gz", run_order)))
+  orig + diff - 128L
 }

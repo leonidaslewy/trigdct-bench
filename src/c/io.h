@@ -31,4 +31,11 @@ double *read_pgm(const char *path, int *width, int *height);
 /* Writes an 8-bit binary PGM (P5). */
 int write_pgm(const char *path, int width, int height, const unsigned char *pixels);
 
+/* Reads an 8-bit binary PPM (P6); returns a malloc'ed row-major array of width * height * 3 doubles, with the
+ * R, G and B values of each pixel next to each other, or NULL. */
+double *read_ppm(const char *path, int *width, int *height);
+
+/* Writes an 8-bit binary PPM (P6) from width * height * 3 interleaved R, G, B bytes. */
+int write_ppm(const char *path, int width, int height, const unsigned char *pixels);
+
 #endif

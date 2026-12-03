@@ -46,6 +46,8 @@ description: Padrão de gráficos do trigdct-bench em ggplot2 — tema, cores e 
   a original e as demais, uma por implementação, a imagem reconstruída, com o PSNR (dB) e `n_changed_pixels` no
   título do painel. Abaixo de cada uma, os pixels alterados em vermelho sobre a original esmaecida. Nos slides,
   um recorte ampliado de uma borda, onde os erros aparecem primeiro.
+- Fotos coloridas (acc-color): a mesma grade, com `geom_raster` e `fill = rgb(r, g, b, maxColorValue = 255)` e
+  `scale_fill_identity()`; os pixels alterados em vermelho sobre a foto em cinza esmaecida.
 - Barras de contagem ou proporção começam em zero.
 - Proibidos: pizza, 3D, dois eixos y, eixo quebrado, mais de 6 curvas por painel, mais de 10 barras por painel.
 

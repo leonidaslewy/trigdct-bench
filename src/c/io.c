@@ -195,7 +195,8 @@ static int pgm_int(FILE *f, int *out)
     return 0;
 }
 
-double *read_pgm(const char *path, int *width, int *height)
+/* Reads an 8-bit binary PNM with the given magic digit ('5' = PGM, '6' = PPM) and channels per pixel. */
+static double *read_pnm(const char *path, char magic, int channels, int *width, int *height)
 {
     FILE *f = fopen(path, "rb");
     if (f == NULL) {
@@ -203,13 +204,13 @@ double *read_pgm(const char *path, int *width, int *height)
         return NULL;
     }
     int maxval;
-    if (fgetc(f) != 'P' || fgetc(f) != '5' || pgm_int(f, width) != 0 || pgm_int(f, height) != 0 ||
+    if (fgetc(f) != 'P' || fgetc(f) != magic || pgm_int(f, width) != 0 || pgm_int(f, height) != 0 ||
         pgm_int(f, &maxval) != 0 || maxval != 255 || *width <= 0 || *height <= 0) {
-        fprintf(stderr, "%s is not an 8-bit binary PGM\n", path);
+        fprintf(stderr, "%s is not an 8-bit binary %s\n", path, magic == '5' ? "PGM" : "PPM");
         fclose(f);
         return NULL;
     }
-    size_t count = (size_t)*width * *height;
+    size_t count = (size_t)*width * *height * channels;
     unsigned char *raw = malloc(count);
     double *img = malloc(sizeof(double) * count);
     if (raw == NULL || img == NULL || fread(raw, 1, count, f) != count) {
@@ -227,18 +228,39 @@ double *read_pgm(const char *path, int *width, int *height)
     return img;
 }
 
-int write_pgm(const char *path, int width, int height, const unsigned char *pixels)
+static int write_pnm(const char *path, char magic, int channels, int width, int height,
+                     const unsigned char *pixels)
 {
     FILE *f = fopen(path, "wb");
     if (f == NULL) {
         fprintf(stderr, "cannot create %s\n", path);
         return -1;
     }
-    size_t count = (size_t)width * height;
-    int ok = fprintf(f, "P5\n%d %d\n255\n", width, height) > 0 && fwrite(pixels, 1, count, f) == count;
+    size_t count = (size_t)width * height * channels;
+    int ok = fprintf(f, "P%c\n%d %d\n255\n", magic, width, height) > 0 && fwrite(pixels, 1, count, f) == count;
     if (fclose(f) != 0 || !ok) {
         fprintf(stderr, "cannot write %s\n", path);
         return -1;
     }
     return 0;
+}
+
+double *read_pgm(const char *path, int *width, int *height)
+{
+    return read_pnm(path, '5', 1, width, height);
+}
+
+int write_pgm(const char *path, int width, int height, const unsigned char *pixels)
+{
+    return write_pnm(path, '5', 1, width, height, pixels);
+}
+
+double *read_ppm(const char *path, int *width, int *height)
+{
+    return read_pnm(path, '6', 3, width, height);
+}
+
+int write_ppm(const char *path, int width, int height, const unsigned char *pixels)
+{
+    return write_pnm(path, '6', 3, width, height, pixels);
 }

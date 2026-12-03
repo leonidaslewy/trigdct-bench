@@ -50,6 +50,7 @@ As definições exatas dos erros estão na skill `numerical-accuracy`.
 | `func` | sin, cos | timing (micro), accuracy (trig) |
 | `signal` | impulse, sine, noise | timing (dct), accuracy (dct) |
 | `image` | gradient, checker, disk | accuracy (image) |
+| `image` (fotos) | nomes em `data/inputs/photos/photos.csv` | accuracy (color) |
 | `resolution` | 480p, 720p | accuracy (image) |
 
 - A máquina não é coluna do design: o mesmo CSV roda inteiro em cada máquina.

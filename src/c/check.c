@@ -2,6 +2,7 @@
  * Correctness tests that gate every campaign (skill c-implementation). One line per test with PASS or FAIL;
  * exit code 1 if any test fails.
  */
+#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -111,6 +112,63 @@ static void check_image(int big_n, const char *image, const char *resolution)
            r.n_changed_pixels);
 }
 
+static void check_color(int big_n, const char *image)
+{
+    struct acc_color r;
+    if (acc_color(&trig_impl_libm, big_n, image, NULL, &r) != 0) {
+        report(0, "color libm %s n=%d: cannot read the photo", image, big_n);
+        return;
+    }
+    report(r.psnr_db >= 200.0 && r.psnr_y_db >= 200.0 && r.n_changed_pixels == 0 && r.n_nonfinite == 0 &&
+               r.color_only_max_abs_err <= 1e-9 && r.color_only_changed_pixels == 0,
+           "color libm %s n=%d: psnr_db=%.1f psnr_y_db=%.1f n_changed_pixels=%zu color_only_max_abs_err=%.3g", image,
+           big_n, r.psnr_db, r.psnr_y_db, r.n_changed_pixels, r.color_only_max_abs_err);
+}
+
+static int cmp_name(const void *a, const void *b)
+{
+    return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
+/* Photos data/inputs/photos/<name>.ppm, sorted by name. Every photo with N = 8, the first one also with the other
+ * sizes: the full set at every N would take minutes, and the runner calls check before every campaign. */
+static void check_photos(void)
+{
+    enum { MAX_PHOTOS = 256 };
+    char *names[MAX_PHOTOS];
+    size_t count = 0;
+    DIR *dir = opendir("data/inputs/photos");
+    if (dir != NULL) {
+        struct dirent *e;
+        while ((e = readdir(dir)) != NULL && count < MAX_PHOTOS) {
+            size_t len = strlen(e->d_name);
+            if (len > 4 && strcmp(e->d_name + len - 4, ".ppm") == 0) {
+                names[count] = malloc(len - 3);
+                if (names[count] == NULL) {
+                    break;
+                }
+                memcpy(names[count], e->d_name, len - 4);
+                names[count][len - 4] = '\0';
+                count++;
+            }
+        }
+        closedir(dir);
+    }
+    if (count == 0) {
+        report(0, "color: no photo in data/inputs/photos (run make inputs)");
+        return;
+    }
+    qsort(names, count, sizeof names[0], cmp_name);
+    for (size_t s = 0; s < COUNT(SIZES); s++) {
+        for (size_t i = 0; i < (SIZES[s] == 8 ? count : 1); i++) {
+            check_color(SIZES[s], names[i]);
+        }
+    }
+    for (size_t i = 0; i < count; i++) {
+        free(names[i]);
+    }
+}
+
 int main(void)
 {
     for (size_t s = 0; s < COUNT(SIZES); s++) {
@@ -135,6 +193,7 @@ int main(void)
             }
         }
     }
+    check_photos();
     printf("%d failure(s)\n", failures);
     return failures == 0 ? 0 : 1;
 }

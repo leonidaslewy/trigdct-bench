@@ -29,7 +29,8 @@ As duas máquinas rodam o mesmo commit e o mesmo CSV.
   - `design.csv`: cópia exata do design;
   - `metadata/start/` e `metadata/end/`: captura completa da plataforma, um arquivo por comando;
   - `runs/<run_order com 4 dígitos>.csv` (stdout do bench), `.err` (stderr) e `.meta` (metadados da execução);
-    no modo acc-image, também `_image.pgm.gz` (imagem reconstruída).
+    no modo acc-image, também `_image.pgm.gz` (imagem reconstruída); no acc-color, `_diff.ppm.gz` (diferença
+    entre a reconstrução e a foto, mais 128).
 - Cada linha do design vira uma execução do binário, na ordem do CSV, a partir da raiz do repositório e com
   ambiente mínimo:
   `env -i PATH=/usr/bin:/bin TRIG_PAD=<env_pad espaços> build/bench <argumentos da linha>`.

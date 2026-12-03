@@ -36,6 +36,8 @@
             Rmpfr
             patchwork
             ggrepel
+            png
+            jpeg
             knitr
             rmarkdown
           ];

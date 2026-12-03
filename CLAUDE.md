@@ -45,7 +45,7 @@ trigdct-bench/
 ├── src/c/                               implementações, DCT, driver bench, testes check
 ├── src/r/                               entradas, referência, designs, funções comuns da análise
 ├── src/sh/                              runner e captura de metadados
-├── data/inputs/                         sinais de entrada
+├── data/inputs/                         sinais, imagens e fotos de entrada (fotos originais em photos/originals/)
 ├── data/reference/                      verdade de referência em 256 bits
 ├── data/designs/                        CSVs de design
 ├── data/raw/<campanha>/<machine_id>/    saída bruta do runner (imutável)
@@ -73,6 +73,7 @@ Todo código fica em `src/`.
 |---|---|
 | `make build` | compila `build/bench` e `build/check` |
 | `make check` | valida as implementações contra a referência; nenhuma campanha roda se falhar |
+| `make kodak` | baixa as fotos Kodak para `data/inputs/photos/originals/` (uma vez; versionadas) |
 | `make inputs` | gera `data/inputs/` |
 | `make reference` | gera `data/reference/` |
 | `make design TYPE=<tipo> R=<R>` | gera `data/designs/<AAAA-MM-DD>_<tipo>-r<R>.csv` |
@@ -91,7 +92,9 @@ Todo código fica em `src/`.
 - `data/derived/`, `results/figures/` e `report/generated/` só mudam por `make analyze`; os arquivos regerados
   são commitados junto com o código que os mudou.
 - CSV com cabeçalho, UTF-8, vírgula como separador, ponto decimal e reais com `%.17g`. Imagens em PGM binário
-  (P5) de 8 bits; as reconstruídas pelo runner, comprimidas com gzip.
+  (P5) de 8 bits e fotos coloridas em PPM binário (P6) de 8 bits; as que o runner grava (reconstrução em tons de
+  cinza, diferença nas fotos), comprimidas com gzip. Toda foto original tem fonte e licença em
+  `data/inputs/photos/originals/sources.csv`.
 - Em R, arquivos com reais de precisão total (entradas, referência, erros) são lidos com `utils::read.csv`, nunca
   com readr: o parser do readr erra o último bit de parte dos valores escritos com `%.17g`.
 - Nenhum dado é digitado à mão. Nenhuma medição é descartada sem um `filter()` no código com o critério

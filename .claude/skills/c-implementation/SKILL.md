@@ -18,8 +18,9 @@ description: Padrão do código C11 do trigdct-bench — layout de src/c, as sei
   lut, bhaskara, minimax, e `trig_find()`.
 - `src/c/dct.c`: `dct_angle()`, `dct2()` (DCT-II ortonormal), `dct3()` (inversa ortonormal), `dct2_2d()`,
   `dct3_2d()` (um bloco N × N) e `image_roundtrip()` (a imagem em blocos).
-- `src/c/io.c`: leitura de `data/inputs/` e `data/reference/` (números com `strtod`, exato) e PGM.
-- `src/c/accuracy.c`: métricas dos modos acc-trig, acc-dct e acc-image, usadas pelo driver e pelo check.
+- `src/c/io.c`: leitura de `data/inputs/` e `data/reference/` (números com `strtod`, exato), PGM e PPM.
+- `src/c/accuracy.c`: métricas dos modos acc-trig, acc-dct, acc-image e acc-color (com a conversão RGB ↔ YCbCr),
+  usadas pelo driver e pelo check.
 - `src/c/bench.c`: driver. `src/c/check.c`: testes de correção.
 
 ## Compilação
@@ -60,8 +61,8 @@ description: Padrão do código C11 do trigdct-bench — layout de src/c, as sei
   entre implementações.
 
 ## Driver `build/bench`
-- Argumentos: `--mode <micro|dct|acc-trig|acc-dct|acc-image> --impl <impl> [--func <sin|cos>]
-  --n <N> [--signal <sinal>] [--image <imagem> --resolution <480p|720p> --image-out <arquivo>]
+- Argumentos: `--mode <micro|dct|acc-trig|acc-dct|acc-image|acc-color> --impl <impl> [--func <sin|cos>]
+  --n <N> [--signal <sinal>] [--image <imagem> [--resolution <480p|720p>] --image-out <arquivo>]
   [--inner <K>] [--warmup <W>]`. Executado a partir da raiz do repositório.
 - micro: a região cronometrada percorre `inner` vezes o multiconjunto de ângulos da DCT de tamanho N, gerado
   com `dct_angle()` em um vetor antes da medição. dct: a região executa `inner` DCTs sobre o sinal pedido.
@@ -75,9 +76,16 @@ description: Padrão do código C11 do trigdct-bench — layout de src/c, as sei
     (ops = inner·N² em micro, inner em dct);
   - acc-trig: `mode,impl,func,n,n_points,max_abs_err,rms_abs_err,max_ulp_err,n_nonfinite,n_over_tol`;
   - acc-dct: `mode,impl,n,signal,rel_l2_err,max_abs_err,recon_rel_l2_err,parseval_rel_err,n_nonfinite`.
-  - acc-image: `mode,impl,n,image,resolution,psnr_db,max_abs_err,n_changed_pixels,n_nonfinite`.
+  - acc-image: `mode,impl,n,image,resolution,psnr_db,max_abs_err,n_changed_pixels,n_nonfinite`;
+  - acc-color: `mode,impl,n,image,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,
+    color_only_max_abs_err,color_only_changed_pixels,n_diff_clamped` (sem `--resolution`: a foto tem o próprio
+    tamanho).
 - Em acc-image, o driver grava a imagem reconstruída, round(x̂) limitado a [0, 255], em `--image-out`, como PGM
   binário de 8 bits; o runner passa `runs/<run_order>_image.pgm` e a comprime com gzip depois da execução.
+- Em acc-color, o driver grava a diferença round(x̂) − x + 128, limitada a [0, 255], como PPM binário em
+  `--image-out` (o runner passa `runs/<run_order>_diff.ppm` e a comprime). Quase todas as implementações não
+  mudam nenhum pixel, então a diferença comprime para cerca de 1 KB, enquanto a reconstrução de uma foto teria
+  quase 1 MB. A reconstrução é x + diferença − 128, exata quando `n_diff_clamped` = 0.
 - Fórmulas dos erros: skill `numerical-accuracy`.
 - Erro de uso ou de leitura vai para o stderr com código de saída diferente de 0; nunca se imprime resultado
   parcial no stdout.
@@ -89,4 +97,7 @@ Bloqueia campanhas: o runner o executa antes de tudo.
 - DCT com libm, para todo sinal e N: `rel_l2_err ≤ 1e-11`, `parseval_rel_err ≤ 1e-11` e
   `recon_rel_l2_err ≤ 1e-11`.
 - DCT 2D com libm, para toda imagem, resolução e N: `psnr_db ≥ 200` e `n_changed_pixels = 0`.
+- Fotos com libm (todas com N = 8; a primeira em ordem alfabética também com N = 64 e 256, porque todas em
+  todo N levariam minutos): `psnr_db ≥ 200`, `psnr_y_db ≥ 200`, `n_changed_pixels = 0`,
+  `color_only_max_abs_err ≤ 1e-9` e `color_only_changed_pixels = 0`.
 - Saída: uma linha por teste com PASS ou FAIL; código de saída diferente de 0 se algum falhar.

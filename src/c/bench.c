@@ -1,7 +1,7 @@
 /*
  * Driver: one measurement per invocation (skill c-implementation).
- *   bench --mode <micro|dct|acc-trig|acc-dct|acc-image> --impl <impl> [--func <sin|cos>] --n <N>
- *         [--signal <signal>] [--image <image> --resolution <480p|720p> --image-out <file>]
+ *   bench --mode <micro|dct|acc-trig|acc-dct|acc-image|acc-color> --impl <impl> [--func <sin|cos>] --n <N>
+ *         [--signal <signal>] [--image <image> [--resolution <480p|720p>] --image-out <file>]
  *         [--inner <K>] [--warmup <W>]
  * Prints one CSV header line and one data line on stdout; errors go to stderr with a non-zero exit code.
  */
@@ -32,8 +32,9 @@ struct options {
 static int usage(const char *msg)
 {
     fprintf(stderr, "bench: %s\n", msg);
-    fprintf(stderr, "usage: bench --mode <micro|dct|acc-trig|acc-dct|acc-image> --impl <impl> [--func <sin|cos>]\n"
-                    "             --n <N> [--signal <s>] [--image <i> --resolution <r> --image-out <f>]\n"
+    fprintf(stderr, "usage: bench --mode <micro|dct|acc-trig|acc-dct|acc-image|acc-color> --impl <impl>\n"
+                    "             [--func <sin|cos>] --n <N> [--signal <s>] [--image <i> [--resolution <r>]\n"
+                    "             --image-out <f>]\n"
                     "             [--inner <K>] [--warmup <W>]\n");
     return 2;
 }
@@ -274,6 +275,21 @@ int main(int argc, char **argv)
         printf("mode,impl,n,image,resolution,psnr_db,max_abs_err,n_changed_pixels,n_nonfinite\n");
         printf("acc-image,%s,%d,%s,%s,%.17g,%.17g,%zu,%zu\n", impl->name, o.n, o.image, o.resolution, r.psnr_db,
                r.max_abs_err, r.n_changed_pixels, r.n_nonfinite);
+        return 0;
+    }
+    if (strcmp(o.mode, "acc-color") == 0) {
+        if (o.image == NULL) {
+            return usage("acc-color needs --image");
+        }
+        struct acc_color r;
+        if (acc_color(impl, o.n, o.image, o.image_out, &r) != 0) {
+            return 1;
+        }
+        printf("mode,impl,n,image,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,"
+               "color_only_max_abs_err,color_only_changed_pixels,n_diff_clamped\n");
+        printf("acc-color,%s,%d,%s,%.17g,%.17g,%.17g,%zu,%zu,%.17g,%zu,%zu\n", impl->name, o.n, o.image, r.psnr_db,
+               r.psnr_y_db, r.max_abs_err, r.n_changed_pixels, r.n_nonfinite, r.color_only_max_abs_err,
+               r.color_only_changed_pixels, r.n_diff_clamped);
         return 0;
     }
     return usage("unknown --mode");
