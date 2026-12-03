@@ -1,0 +1,9 @@
+"mode","impl","n_strata","all_faster","all_slower","geomean_speedup"
+"dct","taylor",9,TRUE,FALSE,1.18153872609425
+"dct","lut",9,TRUE,FALSE,1.34539381129788
+"dct","bhaskara",9,TRUE,FALSE,1.91323359181689
+"dct","minimax",9,TRUE,FALSE,1.24406332523528
+"micro","taylor",6,TRUE,FALSE,1.34043147921176
+"micro","lut",6,FALSE,FALSE,NA
+"micro","bhaskara",6,TRUE,FALSE,2.10477365628638
+"micro","minimax",6,TRUE,FALSE,1.4108391240442

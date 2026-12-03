@@ -1,0 +1,47 @@
+"machine_id","mode","stratum","n","diff","diff_low","diff_high","a","b","claim","opposite","confirmed"
+"x86_64-linux","micro","cos",8,-5.87943417241415,-5.931979883162,-5.82688846166631,"bhaskara","libm","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-6.89126465557611,-6.90217743168513,-6.8803518794671,"bhaskara","libm","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-7.21907062877308,-7.24309495149812,-7.19504630604805,"bhaskara","libm","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",8,-3.57215390215951,-3.60173668506542,-3.54257111925361,"bhaskara","libm","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-7.09968989857456,-7.14042135800716,-7.05895843914197,"bhaskara","libm","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-6.86353978243741,-6.87980306462696,-6.84727650024786,"bhaskara","libm","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",8,-5.10674058235381,-5.12253356898721,-5.0909475957204,"bhaskara","taylor","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-3.01752597028052,-3.02840925909199,-3.00664268146904,"bhaskara","taylor","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-3.18556565024636,-3.19680845152651,-3.17432284896621,"bhaskara","taylor","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",8,-2.07357084656307,-2.11008998788924,-2.0370517052369,"bhaskara","taylor","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-3.02003782038103,-3.05381613283706,-2.98625950792501,"bhaskara","taylor","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-2.8556977150657,-2.87294960891018,-2.83844582122121,"bhaskara","taylor","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",8,-5.95530378677166,-5.9782098924301,-5.93239768111323,"bhaskara","lut","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-2.86997516475923,-2.89476422786123,-2.84518610165723,"bhaskara","lut","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-3.17324579412287,-3.18156228975996,-3.16492929848578,"bhaskara","lut","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",8,-2.63425603749185,-2.6649603821207,-2.603551692863,"bhaskara","lut","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-2.84224876359192,-2.86079056426555,-2.82370696291829,"bhaskara","lut","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-2.80313579906117,-2.81865634398712,-2.78761525413521,"bhaskara","lut","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",8,-4.21985566662111,-4.22908337171719,-4.21062796152502,"bhaskara","minimax","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-2.44336779142681,-2.45494927588588,-2.43178630696774,"bhaskara","minimax","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-2.63521305431019,-2.64135620725097,-2.62906990136942,"bhaskara","minimax","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",8,-2.30754923039721,-2.3528119476057,-2.26228651318872,"bhaskara","minimax","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-2.57126997384412,-2.60870783471429,-2.53383211297394,"bhaskara","minimax","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-2.43948826876554,-2.45512839518451,-2.42384814234657,"bhaskara","minimax","bhaskara mais rápida",FALSE,TRUE
+"x86_64-linux","micro","cos",8,-0.886884915732701,-0.902649955257748,-0.871119876207653,"minimax","taylor","minimax mais rápida que taylor",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-0.574158178853709,-0.58681911947168,-0.561497238235738,"minimax","taylor","minimax mais rápida que taylor",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-0.550352595936169,-0.562318868322597,-0.538386323549741,"minimax","taylor","minimax mais rápida que taylor",FALSE,TRUE
+"x86_64-linux","micro","sin",8,0.233978383834136,0.190099612830752,0.277857154837521,"minimax","taylor","minimax mais rápida que taylor",TRUE,FALSE
+"x86_64-linux","micro","sin",64,-0.448767846536915,-0.493450355164156,-0.404085337909675,"minimax","taylor","minimax mais rápida que taylor",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-0.41620944630016,-0.428766021248627,-0.403652871351693,"minimax","taylor","minimax mais rápida que taylor",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-3.8737386852956,-3.88579667059472,-3.86168069999648,"taylor","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-4.03350497852672,-4.05949421619678,-4.00751574085667,"taylor","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-4.07965207819353,-4.12709080014696,-4.0322133562401,"taylor","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-4.00784206737171,-4.02118028887876,-3.99450384586467,"taylor","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-4.02128949081689,-4.04658802155874,-3.99599096007503,"lut","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-4.04582483465021,-4.07077307173096,-4.02087659756947,"lut","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-4.25744113498264,-4.29598300374705,-4.21889926621823,"lut","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-4.06040398337624,-4.07133874547656,-4.04946922127592,"lut","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-6.89126465557611,-6.90217743168513,-6.8803518794671,"bhaskara","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-7.21907062877308,-7.24309495149812,-7.19504630604805,"bhaskara","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-7.09968989857456,-7.14042135800716,-7.05895843914197,"bhaskara","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-6.86353978243741,-6.87980306462696,-6.84727650024786,"bhaskara","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",64,-4.44789686414931,-4.46058278509531,-4.4352109432033,"minimax","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","cos",256,-4.58385757446289,-4.60822124431889,-4.55949390460689,"minimax","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",64,-4.52841992473045,-4.57845497757214,-4.47838487188876,"minimax","libm","libm a mais lenta (N >= 64)",FALSE,TRUE
+"x86_64-linux","micro","sin",256,-4.42405151367187,-4.43516033242964,-4.4129426949141,"minimax","libm","libm a mais lenta (N >= 64)",FALSE,TRUE

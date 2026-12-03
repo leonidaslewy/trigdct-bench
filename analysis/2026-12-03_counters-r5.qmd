@@ -1,0 +1,310 @@
+---
+title: "Campanha counters: 2026-12-03_counters-r5"
+---
+
+```{r}
+#| label: setup
+#| include: false
+# works from analysis/ (quarto render) and from the repository root (interactive R)
+source(file.path(Find(\(d) file.exists(file.path(d, "flake.nix")), c(".", "..")), "src/r/common.R"))
+campaign <- "2026-12-03_counters-r5"
+timing_campaign <- "2026-12-03_timing-r50"
+boot_seed <- 20261204 # bootstrap of the slopes
+n_boot <- 2000
+```
+
+## 1. Objetivo e hipóteses
+
+Contadores de hardware (ciclos, instruções, erros de previsão de desvio, leituras e falhas na L1 de dados) por
+operação, nos modos micro e dct, com as cinco implementações, R = 5 e `inner` em dois níveis. Hipóteses a priori,
+copiadas da entrada de plano (`notebook/days/2026-12-03/07_counters-plan.qmd`), que também lista os números vistos
+antes delas:
+
+- **H17 (libm e N):** as instruções por chamada da libm crescem pelo menos 10% de N = 8 para N = 256, e o IPC muda
+  menos de 5%. Refuta: IC da razão das instruções todo abaixo de 1,10, ou IC da razão do IPC todo fora de
+  [0,95; 1,05].
+- **H18 (desvios e N):** em todas as implementações e nas duas funções, os erros de previsão de desvio por chamada
+  são menores com N = 8 que com N = 256. Refuta: um estrato com IC da diferença (N = 256 menos N = 8) todo abaixo
+  de 0 ou contendo o 0.
+- **H19 (Taylor, minimax e LUT mais rápidas com N):** nessas três, as instruções por chamada com N = 8 são pelo
+  menos 5% maiores que com N = 256. Refuta: IC da razão (N = 8 sobre N = 256) todo abaixo de 1,05.
+- **H20 (micro → DCT):** com N ≥ 64, a razão de ciclos DCT / (N² × ciclos por chamada de cos) reproduz a razão de
+  tempo da timing dentro de 5%; em Taylor, minimax e Bhaskara, a razão de instruções fica abaixo de 1,15 e a de
+  ciclos passa de 1,20. Refuta: razão de ciclos com IC todo fora de ±5% da razão de tempo, ou, numa das três, IC
+  da razão de instruções todo acima de 1,15 ou IC da razão de ciclos todo abaixo de 1,20.
+
+## 2. Execução
+
+```{bash}
+#| eval: false
+make design TYPE=counters R=5
+make run CAMPAIGN=2026-12-03_counters-r5
+```
+
+```{r}
+#| label: commits
+meta <- \(m, f) readLines(repo_path("data/raw", campaign, m, "metadata/start", f))[1]
+tibble(machine_id = list.files(repo_path("data/raw", campaign))) |>
+  mutate(commit = map_chr(machine_id, meta, "git_head.txt"), perf = map_chr(machine_id, meta, "perf_version.txt"),
+         paranoid = map_chr(machine_id, meta, "perf_event_paranoid.txt"),
+         nmi_watchdog = map_chr(machine_id, meta, "nmi_watchdog.txt")) |>
+  knitr::kable()
+```
+
+## 3. Leitura
+
+```{r}
+#| label: read
+counters <- c("cycles", "instructions", "branch_misses", "l1d_loads", "l1d_load_misses")
+runs <- read_campaign(campaign) |>
+  mutate(stratum = if_else(mode == "micro", func, signal), total_ops = (warmup + 1) * ops)
+runs |> count(machine_id, mode, ok) |> knitr::kable()
+runs |> filter(!ok) |> select(run_order, mode, impl, stratum, n, inner, exit_status) |> knitr::kable()
+runs |> summarise(min_running_pct = min(perf_running_pct), runs_below_100 = sum(perf_running_pct < 100)) |> knitr::kable()
+```
+
+## 4. Verificação
+
+Cada contador contra o número de operações executadas, por estrato: esperado, dois grupos de cinco pontos
+alinhados com a origem deslocada pelo custo fixo do processo.
+
+```{r}
+#| label: fig-linearity
+#| fig-cap: "Instruções contra operações executadas ((warmup + 1) × ops), um ponto por execução, por modo; cada estrato tem dois níveis de inner."
+ok_runs <- filter(runs, ok)
+ggplot(ok_runs, aes(total_ops, instructions, color = impl, shape = impl)) +
+  geom_point(alpha = 0.6, size = 0.8) +
+  scale_impl() +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~mode, scales = "free") +
+  labs(x = "Operações executadas", y = "Instruções") +
+  theme_project()
+```
+
+## 5. Pré-processamento
+
+Nenhuma medição é excluída. Só entram as execuções com código de saída 0, uma linha de dados e os cinco contadores
+contados durante 100% do tempo.
+
+```{r}
+#| label: preprocess
+used <- ok_runs |> filter(perf_running_pct == 100)
+tibble(excluded = nrow(runs) - nrow(used), kept = nrow(used)) |> knitr::kable()
+```
+
+## 6. Custo por operação
+
+Por estrato, a inclinação da reta de cada contador contra as operações executadas (mínimos quadrados) é o custo
+por operação, e o intercepto, o custo fixo do processo. IC 95% por bootstrap das execuções, reamostradas dentro de
+cada nível de `inner` (`r n_boot` reamostras, semente fixa).
+
+```{r}
+#| label: slopes
+slope <- function(x, y) sum((x - mean(x)) * (y - mean(y))) / sum((x - mean(x))^2)
+strata <- used |> group_by(machine_id, mode, impl, stratum, n) |> group_split()
+set.seed(boot_seed)
+draws <- map_dfr(strata, \(d) {
+  key <- d[1, c("machine_id", "mode", "impl", "stratum", "n")]
+  idx_by_level <- split(seq_len(nrow(d)), d$inner)
+  point <- map_dbl(counters, \(c) slope(d$total_ops, d[[c]]))
+  boot <- map_dfr(seq_len(n_boot), \(b) {
+    i <- unlist(map(idx_by_level, \(ix) ix[sample.int(length(ix), length(ix), replace = TRUE)]))
+    as_tibble(setNames(as.list(map_dbl(counters, \(c) slope(d$total_ops[i], d[[c]][i]))), counters)) |> mutate(b = b)
+  })
+  bind_rows(as_tibble(setNames(as.list(point), counters)) |> mutate(b = 0L), boot) |>
+    bind_cols(key[rep(1, n_boot + 1), ])
+}) |>
+  mutate(ipc = instructions / cycles)
+q <- \(x) tibble(est = x[1], low = quantile(x[-1], 0.025, names = FALSE), high = quantile(x[-1], 0.975, names = FALSE))
+per_op <- draws |>
+  pivot_longer(c(all_of(counters), ipc), names_to = "counter") |>
+  arrange(b) |>
+  group_by(machine_id, mode, impl, stratum, n, counter) |>
+  summarise(q(value), .groups = "drop")
+write_derived(per_op, campaign, "per-op")
+per_op |> filter(mode == "micro") |> select(-machine_id, -mode) |> knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: intercepts
+fixed <- used |>
+  group_by(mode, impl, stratum, n) |>
+  summarise(fixed_instructions = coef(lm(instructions ~ total_ops))[1],
+            fixed_fraction = fixed_instructions / mean(instructions), .groups = "drop")
+fixed |> summarise(max_fixed_fraction = max(fixed_fraction), median_fixed_fraction = median(fixed_fraction)) |>
+  knitr::kable(digits = 4)
+```
+
+```{r}
+#| label: fig-micro-counters
+#| fig-cap: "Instruções, ciclos, instruções por ciclo (IPC) e erros de previsão de desvio por chamada de cos (inclinação da regressão sobre 10 execuções, IC 95% por bootstrap), por implementação e N, na x86-64 (Linux)."
+lab <- c(instructions = "Instruções", cycles = "Ciclos", ipc = "IPC", branch_misses = "Erros de desvio")
+fig_c <- per_op |>
+  filter(mode == "micro", stratum == "cos", counter %in% names(lab)) |>
+  mutate(counter = factor(lab[counter], levels = lab)) |>
+  ggplot(aes(impl, est, color = impl, shape = impl)) +
+  geom_pointrange(aes(ymin = low, ymax = high), size = 0.3) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  expand_limits(y = 0) +
+  facet_grid(counter ~ n, scales = "free_y", labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = NULL) +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_c, paste0("fig-", campaign, "-micro-counters"), 5.48, 5)
+fig_c
+```
+
+## 7. Validação das hipóteses
+
+```{r}
+#| label: ratio-helper
+# ratio of a per-op quantity between two strata, with the bootstrap draws paired by index (independent samples)
+ratio_ci <- function(num, den, counter) {
+  x <- num[[counter]]
+  y <- den[[counter]]
+  r <- x / y
+  q(r)
+}
+get_draws <- \(m, i, s, nn) draws |> filter(mode == m, impl == i, stratum == s, n == nn) |> arrange(b)
+```
+
+### H17 (libm e N)
+
+```{r}
+#| label: h17
+h17 <- map_dfr(c("sin", "cos"), \(s) {
+  a <- get_draws("micro", "libm", s, 256)
+  b <- get_draws("micro", "libm", s, 8)
+  bind_rows(ratio_ci(a, b, "instructions") |> mutate(quantity = "instructions"),
+            ratio_ci(a, b, "ipc") |> mutate(quantity = "ipc")) |>
+    mutate(func = s)
+}) |>
+  mutate(refutes = if_else(quantity == "instructions", high < 1.10, high < 0.95 | low > 1.05))
+write_derived(h17, campaign, "h17")
+h17 |> knitr::kable(digits = 3)
+```
+
+### H18 (desvios e N)
+
+```{r}
+#| label: h18
+h18 <- expand_grid(impl = levels(used$impl), func = c("sin", "cos")) |>
+  pmap_dfr(\(impl, func) {
+    a <- get_draws("micro", impl, func, 256)
+    b <- get_draws("micro", impl, func, 8)
+    q(a$branch_misses - b$branch_misses) |> mutate(impl = impl, func = func)
+  }) |>
+  mutate(refutes = low <= 0)
+write_derived(h18, campaign, "h18")
+h18 |> knitr::kable(digits = 4)
+```
+
+### H19 (instruções e N)
+
+```{r}
+#| label: h19
+h19 <- expand_grid(impl = c("taylor", "minimax", "lut"), func = c("sin", "cos")) |>
+  pmap_dfr(\(impl, func) {
+    ratio_ci(get_draws("micro", impl, func, 8), get_draws("micro", impl, func, 256), "instructions") |>
+      mutate(impl = impl, func = func)
+  }) |>
+  mutate(refutes = high < 1.05)
+write_derived(h19, campaign, "h19")
+h19 |> knitr::kable(digits = 3)
+```
+
+### H20 (micro → DCT)
+
+```{r}
+#| label: h20
+time_ratio <- utils::read.csv(repo_path("data/derived", timing_campaign, "micro-to-dct.csv")) |>
+  select(impl, n, time_ratio = ratio)
+h20 <- expand_grid(impl = levels(used$impl), n = c(8, 64, 256)) |>
+  pmap_dfr(\(impl, n) {
+    d <- get_draws("dct", impl, "noise", n)
+    m <- get_draws("micro", impl, "cos", n)
+    bind_rows(
+      q(d$cycles / (n^2 * m$cycles)) |> mutate(quantity = "cycles"),
+      q(d$instructions / (n^2 * m$instructions)) |> mutate(quantity = "instructions")
+    ) |>
+      mutate(impl = impl, n = n)
+  }) |>
+  left_join(time_ratio, by = c("impl", "n")) |>
+  mutate(
+    polynomial = impl %in% c("taylor", "minimax", "bhaskara"),
+    refutes = n >= 64 & case_when(
+      quantity == "cycles" & (high < 0.95 * time_ratio | low > 1.05 * time_ratio) ~ TRUE,
+      quantity == "instructions" & polynomial & low > 1.15 ~ TRUE,
+      quantity == "cycles" & polynomial & high < 1.20 ~ TRUE,
+      .default = FALSE
+    )
+  )
+write_derived(h20, campaign, "h20")
+h20 |> knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: fig-h20
+#| fig-cap: "Razões DCT / (N² × chamada de cos) em ciclos e em instruções (IC 95% por bootstrap), por implementação e N; losangos vazios: razão de tempo da campanha timing."
+fig_h20 <- h20 |>
+  mutate(quantity = recode(quantity, cycles = "Ciclos", instructions = "Instruções")) |>
+  ggplot(aes(impl, est, color = impl, shape = impl)) +
+  geom_hline(yintercept = 1, color = "grey50") +
+  geom_pointrange(aes(ymin = low, ymax = high), size = 0.3) +
+  geom_point(aes(y = time_ratio), shape = 5, color = "grey30", size = 1.5) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  facet_grid(quantity ~ n, labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "DCT / (N² × chamada de cos)") +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_h20, paste0("fig-", campaign, "-micro-ratio"), 5.48, 3.2)
+fig_h20
+```
+
+### Desfechos
+
+```{r}
+#| label: outcomes
+outcomes <- tibble(
+  hypothesis = c("H17", "H18", "H19", "H20"),
+  survives = c(!any(h17$refutes), !any(h18$refutes), !any(h19$refutes), !any(h20$refutes)),
+  detail = c(
+    sprintf("%d de %d testes refutam", sum(h17$refutes), nrow(h17)),
+    sprintf("%d de %d estratos refutam", sum(h18$refutes), nrow(h18)),
+    sprintf("%d de %d estratos refutam", sum(h19$refutes), nrow(h19)),
+    sprintf("%d de %d testes com N >= 64 refutam", sum(h20$refutes), sum(h20$n >= 64))
+  )
+)
+write_derived(outcomes, campaign, "hypotheses")
+outcomes |> knitr::kable()
+```
+
+## 8. Números para o relatório
+
+```{r}
+#| label: values
+fmt <- function(x, d = 2) {
+  if (length(x) == 0 || is.na(x[1])) return("\\textendash{}")
+  formatC(x, format = "f", digits = d, decimal.mark = "{,}")
+}
+po <- \(i, c, nn, s = "cos", m = "micro") per_op |> filter(mode == m, impl == i, counter == c, n == nn, stratum == s) |> pull(est)
+values <- list(
+  countersRuns = nrow(runs),
+  countersFailed = sum(!runs$ok),
+  countersInstrLibmEight = fmt(po("libm", "instructions", 8), 1),
+  countersInstrLibmTwoFiftySix = fmt(po("libm", "instructions", 256), 1),
+  countersIpcLibmEight = fmt(po("libm", "ipc", 8)),
+  countersIpcLibmTwoFiftySix = fmt(po("libm", "ipc", 256)),
+  countersInstrBhaskaraTwoFiftySix = fmt(po("bhaskara", "instructions", 256), 1),
+  countersInstrLutTwoFiftySix = fmt(po("lut", "instructions", 256), 1)
+)
+write_values_tex(values, campaign)
+tibble(name = names(values), value = unlist(values)) |> knitr::kable()
+```
+
+## 9. Interpretação
+
+A ser escrita por um membro do grupo. O que for formulado depois de ver os dados é marcado como pós-hoc.

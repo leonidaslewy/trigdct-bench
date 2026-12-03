@@ -1,0 +1,7 @@
+"hypothesis","survives","detail"
+"H11",FALSE,"1 de 46 comparações no sentido oposto; 45 confirmadas com IC sem o 0"
+"H12",FALSE,"1 de 8 estratos refutam"
+"H13",TRUE,"0 de 10 estratos com N >= 64 refutam"
+"H14",TRUE,"0 de 45 comparações refutam"
+"H15",TRUE,"0 de 8 pares no sentido oposto; 8 confirmados"
+"H16",TRUE,"75 de 75 estratos com meia largura <= 2%"

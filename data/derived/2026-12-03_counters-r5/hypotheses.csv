@@ -1,0 +1,5 @@
+"hypothesis","survives","detail"
+"H17",TRUE,"0 de 4 testes refutam"
+"H18",FALSE,"7 de 10 estratos refutam"
+"H19",FALSE,"6 de 6 estratos refutam"
+"H20",TRUE,"0 de 20 testes com N >= 64 refutam"

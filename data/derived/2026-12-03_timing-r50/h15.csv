@@ -1,0 +1,9 @@
+"machine_id","mode","stratum","n","diff","diff_low","diff_high","a","b","opposite","confirmed"
+"x86_64-linux","dct","noise",64,-9055.44428,-9129.58717576351,-8981.30138423649,"bhaskara","lut",FALSE,TRUE
+"x86_64-linux","dct","noise",256,-179255.155882353,-180637.83189063,-177872.479874076,"bhaskara","lut",FALSE,TRUE
+"x86_64-linux","dct","noise",64,-5464.91516,-5534.84393527453,-5394.98638472547,"lut","minimax",FALSE,TRUE
+"x86_64-linux","dct","noise",256,-76013.3588235294,-76889.5636207211,-75137.1540263378,"lut","minimax",FALSE,TRUE
+"x86_64-linux","dct","noise",64,-2706.7182,-2764.98773567069,-2648.4486643293,"minimax","taylor",FALSE,TRUE
+"x86_64-linux","dct","noise",256,-42935.5835294117,-43888.0029524338,-41983.1641063896,"minimax","taylor",FALSE,TRUE
+"x86_64-linux","dct","noise",64,-10421.63476,-10495.424554669,-10347.844965331,"taylor","libm",FALSE,TRUE
+"x86_64-linux","dct","noise",256,-157920.130588235,-158606.173227803,-157234.087948667,"taylor","libm",FALSE,TRUE
