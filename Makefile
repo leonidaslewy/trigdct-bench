@@ -8,7 +8,8 @@ SIGNALS := $(foreach n,$(SIZES),data/inputs/signals_n$(n).csv)
 IMAGE_FILES := $(foreach i,$(IMAGES),$(foreach r,$(RESOLUTIONS),data/inputs/images/$(i)-$(r).pgm))
 PHOTO_DIR := data/inputs/photos
 PHOTO_ORIGINALS := $(wildcard $(PHOTO_DIR)/originals/*.png $(PHOTO_DIR)/originals/*.jpg $(PHOTO_DIR)/originals/*.jpeg)
-PHOTOS := $(PHOTO_DIR)/photos.csv
+# The photo PPM files are not versioned: the stamp (ignored by git) makes a fresh clone convert them.
+PHOTOS := $(PHOTO_DIR)/.ppm-stamp
 REFERENCE := $(foreach n,$(SIZES),data/reference/trig_n$(n).csv data/reference/dct_n$(n).csv)
 
 # C toolchain (skill c-implementation).
@@ -43,6 +44,7 @@ $(SIGNALS) $(IMAGE_FILES) &: src/r/inputs.R
 
 $(PHOTOS): src/r/photos.R $(PHOTO_DIR)/originals/sources.csv $(PHOTO_ORIGINALS)
 	Rscript src/r/photos.R
+	touch $@
 
 $(REFERENCE) &: src/r/reference.R $(SIGNALS)
 	Rscript src/r/reference.R

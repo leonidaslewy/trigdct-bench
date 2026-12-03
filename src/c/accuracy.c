@@ -195,6 +195,7 @@ int acc_color(const struct trig_impl *impl, int big_n, const char *image, const 
     double *y_rec = planes + 3 * count, *cb_rec = planes + 4 * count, *cr_rec = planes + 5 * count;
 
     struct acc_color res = {0};
+    res.n_pixels = count;
     for (size_t i = 0; i < count; i++) {
         const double *p = rgb + 3 * i;
         rgb_to_ycbcr(p[0], p[1], p[2], &y[i], &cb[i], &cr[i]);

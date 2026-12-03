@@ -109,7 +109,8 @@ Todo código fica em `src/`.
 - No Linux, o clang do Nix liga com a glibc do Nix, então a libm também fica fixada; no macOS, a libm é a do
   sistema. Cada campanha registra a revisão do nixpkgs, o compilador, a versão e as flags.
 - Versionado: tudo, inclusive `.claude/` (settings, hook e skills), exceto `build/`, `notas/`,
-  `.claude/sessions/` (transcrições, que podem conter credenciais) e `.claude/settings.local.json` (pessoal).
+  `.claude/sessions/` (transcrições, que podem conter credenciais), `.claude/settings.local.json` (pessoal) e os
+  PPM das fotos (`data/inputs/photos/*.ppm`, gerados por `make inputs` e conferidos pelo md5 em `photos.csv`).
 - Termos: repetibilidade (mesmo time, mesma configuração), replicabilidade (outro time, mesma configuração),
   reprodutibilidade (outro time, outra configuração).
 

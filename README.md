@@ -20,7 +20,7 @@ nix develop
 
 ```bash
 make kodak                         # fotos Kodak em data/inputs/photos/originals (uma vez; já versionadas)
-make inputs reference              # sinais, imagens, fotos em PPM e referência em 256 bits (já versionados)
+make inputs reference              # sinais, imagens, fotos em PPM e referência em 256 bits (versionados, exceto os PPM)
 make build && make check           # compila e valida as implementações contra a referência
 make calibrate                     # inner por modo e N (data/designs/inner.csv)
 make design TYPE=micro R=10        # design de uma campanha (data/designs/)

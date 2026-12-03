@@ -79,7 +79,7 @@ description: Padrão do código C11 do trigdct-bench — layout de src/c, as sei
   - acc-trig: `mode,impl,func,n,n_points,max_abs_err,rms_abs_err,max_ulp_err,n_nonfinite,n_over_tol`;
   - acc-dct: `mode,impl,n,signal,rel_l2_err,max_abs_err,recon_rel_l2_err,parseval_rel_err,n_nonfinite`.
   - acc-image: `mode,impl,n,image,resolution,psnr_db,max_abs_err,n_changed_pixels,n_nonfinite`;
-  - acc-color: `mode,impl,n,image,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,
+  - acc-color: `mode,impl,n,image,n_pixels,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,
     color_only_max_abs_err,color_only_changed_pixels,n_diff_clamped` (sem `--resolution`: a foto tem o próprio
     tamanho).
 - Em acc-image, o driver grava a imagem reconstruída, round(x̂) limitado a [0, 255], em `--image-out`, como PGM

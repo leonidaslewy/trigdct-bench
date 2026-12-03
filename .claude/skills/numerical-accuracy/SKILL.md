@@ -27,10 +27,13 @@ para N ∈ {8, 64, 256}. A semente 20261107 (`set.seed`) é declarada no topo do
     para;
   - o R decodifica (pacotes `png` e `jpeg`, fixados pelo Nix), descarta o canal alfa e recusa imagem sem cor;
     o C nunca lê PNG nem JPEG;
-  - foto com o lado maior acima de 768 px é reduzida por média de área até 768 px, mantendo a proporção, para
-    limitar o custo da campanha; as Kodak ficam no tamanho original;
-  - `data/inputs/photos/photos.csv` lista as fotos (`name, file, width, height, original_width,
-    original_height, original_md5`) e é a lista que o design usa.
+  - as fotos ficam no tamanho original (o custo cresce com o número de pixels: cerca de 75 s por foto de
+    768 × 512 somando implementações e N);
+  - os PPM não são versionados, porque uma foto grande passa de 100 MB; `make inputs` os gera de novo a partir
+    dos originais, que são versionados;
+  - `data/inputs/photos/photos.csv`, versionado, lista as fotos (`name, file, width, height, original_md5,
+    ppm_md5`) e é a lista que o design usa. Se um PPM gerado de novo tiver md5 diferente do versionado para o
+    mesmo original, o script para: o decodificador mudou.
 
 As entradas são geradas uma vez e versionadas; as duas máquinas leem os mesmos valores.
 
@@ -71,6 +74,8 @@ Calculadas em C nos modos acc-trig, acc-dct, acc-image e acc-color. Seja y* = hi
   - `psnr_db`, `max_abs_err` e `n_nonfinite` como nas imagens, sobre os valores R, G e B;
   - `psnr_y_db`: PSNR do plano Y, antes da volta para RGB;
   - `n_changed_pixels`: pixels com algum canal de round(x̂), limitado a [0, 255], diferente do original;
+    `n_pixels` = largura × altura. As fotos têm tamanhos diferentes, então a comparação entre fotos usa a fração
+    `n_changed_pixels / n_pixels`; `max_abs_err` tende a crescer com o número de pixels (é um máximo);
   - `color_only_max_abs_err` e `color_only_changed_pixels`: a mesma conversão sem a DCT, o piso de erro do
     método (cerca de 1e-13 níveis, nenhum pixel alterado);
   - `n_diff_clamped`: valores cuja diferença não coube na imagem de diferença (ver skill `c-implementation`).

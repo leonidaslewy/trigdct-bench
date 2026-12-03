@@ -39,3 +39,7 @@ venv/
 # Pré-visualizações renderizadas fora de build/ (Quarto)
 *.html
 *_files/
+
+# Fotos convertidas em PPM: geradas por make inputs a partir dos originais (o md5 fica em photos.csv)
+data/inputs/photos/*.ppm
+data/inputs/photos/.ppm-stamp

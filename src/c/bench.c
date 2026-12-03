@@ -285,11 +285,11 @@ int main(int argc, char **argv)
         if (acc_color(impl, o.n, o.image, o.image_out, &r) != 0) {
             return 1;
         }
-        printf("mode,impl,n,image,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,"
+        printf("mode,impl,n,image,n_pixels,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,"
                "color_only_max_abs_err,color_only_changed_pixels,n_diff_clamped\n");
-        printf("acc-color,%s,%d,%s,%.17g,%.17g,%.17g,%zu,%zu,%.17g,%zu,%zu\n", impl->name, o.n, o.image, r.psnr_db,
-               r.psnr_y_db, r.max_abs_err, r.n_changed_pixels, r.n_nonfinite, r.color_only_max_abs_err,
-               r.color_only_changed_pixels, r.n_diff_clamped);
+        printf("acc-color,%s,%d,%s,%zu,%.17g,%.17g,%.17g,%zu,%zu,%.17g,%zu,%zu\n", impl->name, o.n, o.image,
+               r.n_pixels, r.psnr_db, r.psnr_y_db, r.max_abs_err, r.n_changed_pixels, r.n_nonfinite,
+               r.color_only_max_abs_err, r.color_only_changed_pixels, r.n_diff_clamped);
         return 0;
     }
     return usage("unknown --mode");

@@ -32,7 +32,7 @@ machine_labels <- c("x86_64-linux" = "x86-64 (Linux)", "arm64-darwin" = "ARM64 (
 numeric_columns <- c(
   "n", "inner", "warmup", "elapsed_ns", "ops", "ns_per_op", "checksum", "timer_res_ns", "timer_overhead_ns",
   "n_points", "max_abs_err", "rms_abs_err", "max_ulp_err", "n_nonfinite", "n_over_tol", "rel_l2_err",
-  "recon_rel_l2_err", "parseval_rel_err", "psnr_db", "n_changed_pixels", "psnr_y_db",
+  "recon_rel_l2_err", "parseval_rel_err", "psnr_db", "n_changed_pixels", "psnr_y_db", "n_pixels",
   "color_only_max_abs_err", "color_only_changed_pixels", "n_diff_clamped", "replicate", "env_pad",
   "load_1m_start", "temp_max_c_start", "freq_mhz_mean_start", "ac_online_start", "temp_max_c_end"
 )

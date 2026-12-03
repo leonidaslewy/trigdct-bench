@@ -42,6 +42,7 @@ int acc_image(const struct trig_impl *impl, int big_n, const char *image, const 
               const char *out_path, struct acc_image *out);
 
 struct acc_color {
+    size_t n_pixels;                  /* width * height */
     double psnr_db;                   /* over the R, G and B values of the real pixels */
     double psnr_y_db;                 /* over the luma plane, before the conversion back to RGB */
     double max_abs_err;               /* largest |rec - orig| over R, G and B, in levels */
