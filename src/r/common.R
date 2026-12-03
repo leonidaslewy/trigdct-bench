@@ -69,7 +69,7 @@ read_campaign <- function(campaign) {
       } else {
         data.frame()
       }
-      measured <- if (nrow(out) == 1) select(out, -any_of(c("mode", "impl", "func", "n", "signal", "inner", "warmup")))
+      measured <- if (nrow(out) == 1) select(out, -any_of(c("mode", "impl", "func", "n", "signal", "image", "resolution", "inner", "warmup")))
       else data.frame(row.names = 1)
       bind_cols(select(meta, -run_order), measured, read_perf(paste0(base, ".perf")))
     })
