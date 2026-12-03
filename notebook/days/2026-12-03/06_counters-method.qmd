@@ -1,0 +1,24 @@
+### Como a campanha counters mede
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** counters, perf, runner
+
+**Contexto.** O Leônidas instalou o `perf` (7.3.7) e pediu uma campanha de contadores de hardware, para entender
+mais a fundo as diferenças de tempo dos pilotos.
+
+**O que foi feito.**
+
+- Eventos: `cycles`, `instructions`, `branch-misses`, `L1-dcache-loads` e `L1-dcache-load-misses`, contados em
+  grupo. Com seis eventos o perf multiplexava (83% do tempo contado), porque o processador tem seis contadores
+  programáveis e o watchdog NMI ocupa um; com cinco em grupo, os cinco contam 100% do tempo. `branches` ficou de
+  fora. Com `perf_event_paranoid` = 2, só o espaço de usuário é contado.
+- O runner envolve cada execução com `perf stat` quando o nome do design tem `_counters-r`, grava
+  `runs/<id>.perf` e captura a versão do perf, o `perf_event_paranoid` e o `nmi_watchdog`. Testado com um design
+  de quatro linhas em `build/runner-test/`.
+- O perf conta o processo inteiro, então `inner` tem dois níveis no design, o calibrado e o dobro. O custo por
+  operação é a inclinação da reta do contador contra o número de operações executadas, (warmup + 1) × `ops`, e o
+  intercepto é o custo fixo do processo.
+- `src/r/design-counters.R`, semente 20261105, R = 5 (skill `experiment-design`): micro com impl × func × N ×
+  `inner` e dct com impl × N × `inner`, só com o sinal noise (H6), embaralhados juntos dentro de cada réplica.
+  São 90 combinações e 450 execuções, uns 3 min.
+- `read_campaign()` lê os `.perf` em colunas próprias.

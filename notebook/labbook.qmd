@@ -87,3 +87,7 @@ Por enquanto o `Makefile` tem `inputs`, `reference`, `build` e `check`; os outro
 {{< include days/2026-12-03/04_drop-cordic.qmd >}}
 
 {{< include days/2026-12-03/05_photos-any-size.qmd >}}
+
+{{< include days/2026-12-03/06_counters-method.qmd >}}
+
+{{< include days/2026-12-03/07_counters-plan.qmd >}}

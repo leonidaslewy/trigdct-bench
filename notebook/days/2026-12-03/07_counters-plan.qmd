@@ -1,0 +1,52 @@
+### Plano da campanha counters
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** 2026-12-03_counters-r5, counters
+
+**Contexto.** Os pilotos deixaram efeitos sem explicação (`15_pilot-micro-analysis.qmd` e
+`16_pilot-dct-analysis.qmd`): a libm fica mais lenta com N, Taylor, minimax e LUT ficam mais rápidas, e o custo
+de uma chamada dentro da DCT é maior que no micro para as implementações polinomiais. A campanha counters
+(`06_counters-method.qmd`) mede instruções, ciclos, erros de previsão de desvio e acessos à cache L1 por
+operação, na x86_64-linux, com as cinco implementações. Design: `data/designs/2026-12-03_counters-r5.csv`.
+
+**Dados vistos antes das hipóteses.** Ao testar o perf e o runner, o Claude viu seis execuções isoladas, fora de
+campanha, com o custo fixo do processo incluído: LUT cos N = 256 no micro (63 instruções por chamada, IPC 1,87,
+0,24 erro de desvio e 0,13 falha de L1 por chamada); Taylor cos N = 256 no micro (64,5 instruções, IPC 1,91,
+0,20 erro de desvio e 0,13 falha de L1 por chamada); Bhaskara sin N = 64 no micro (47,6 instruções, IPC 2,1, 0,17
+erro de desvio); minimax sin N = 256 no micro (63,5 instruções, IPC 1,98, 0,21 erro de desvio); minimax N = 64
+na dct (285,7 mil instruções por DCT, cerca de 70 por termo, IPC 1,61); libm N = 256 na dct (cerca de 127
+instruções por termo, IPC 2,31). Nenhuma execução com N = 8 nem da libm no micro foi vista. As hipóteses abaixo
+evitam o que esses números já mostram, e H20 declara o que eles sugerem.
+
+**Hipóteses e previsões.** "Por operação" é a inclinação do plano de análise; "IC" é o IC 95%.
+
+- H17 (libm e N): as instruções por chamada da libm crescem pelo menos 10% de N = 8 para N = 256, e o IPC muda
+  menos de 5%. Motivo previsto: com N = 8, uma fração maior dos ângulos é pequena e cai no caminho curto da libm,
+  sem redução de argumento. Refuta: IC da razão das instruções (N = 256 sobre N = 8) todo abaixo de 1,10, ou IC
+  da razão do IPC todo fora de [0,95; 1,05].
+- H18 (desvios e N): em todas as implementações e nas duas funções, os erros de previsão de desvio por chamada são
+  menores com N = 8 que com N = 256, porque com N = 8 a sequência de 64 ângulos se repete e o preditor a aprende.
+  Refuta: um estrato com IC da diferença (N = 256 menos N = 8) todo abaixo de 0 ou contendo o 0.
+- H19 (Taylor, minimax e LUT mais rápidas com N): nessas três, as instruções por chamada com N = 8 são pelo
+  menos 5% maiores que com N = 256, porque o laço externo da região (reiniciar a passada a cada 64 ângulos) é
+  amortizado em menos chamadas. Refuta: IC da razão (N = 8 sobre N = 256) todo abaixo de 1,05.
+- H20 (micro → DCT): com N ≥ 64, a razão de ciclos DCT / (N² × ciclos por chamada de cos) reproduz a razão de
+  tempo da timing (H13) dentro de 5%; em Taylor, minimax e Bhaskara, a razão de instruções fica abaixo de 1,15
+  enquanto a de ciclos passa de 1,20, isto é, o excesso de tempo na DCT vem de IPC menor, não de mais instruções.
+  Os números vistos de minimax (cerca de 70 instruções por termo na DCT contra 63,5 por chamada de sin no micro,
+  em outro N) já sugerem uma razão de instruções perto de 1,1. Refuta: razão de ciclos com IC todo fora de ±5% da
+  razão de tempo, ou, numa das três, IC da razão de instruções todo acima de 1,15 ou IC da razão de ciclos todo
+  abaixo de 1,20.
+
+**Plano de análise.** Documento `analysis/2026-12-03_counters-r5.qmd` (skill `data-analysis`):
+
+- verificar que `perf_running_pct` = 100 em todas as execuções e listar falhas;
+- por estrato (modo × impl × N × func), regressão linear de cada contador contra o número de operações executadas,
+  (warmup + 1) × `ops`, com os 10 pontos (2 níveis de `inner` × 5 réplicas): a inclinação, com IC, é o custo por
+  operação; o intercepto, o custo fixo do processo. Resíduos contra ajustados para conferir a linearidade;
+- IPC = inclinação das instruções / inclinação dos ciclos; erros de desvio e falhas de L1 por operação; IC das
+  razões por bootstrap das execuções (10 000 reamostras, semente fixa);
+- razões entre N (H17, H18, H19) e entre modos (H20), comparando com `data/derived/` da timing;
+- frequência efetiva (ciclos / tempo decorrido) por execução, só descritiva;
+- figuras: instruções e ciclos por chamada por impl (colunas com IC, painel por N); IPC por impl e N (pontos com
+  IC); erros de desvio e falhas de L1 por chamada (pontos com IC).

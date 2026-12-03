@@ -75,7 +75,9 @@ fica "pendente" até um membro do grupo preenchê-la.
   fotos Kodak, conversão para PPM, modo `acc-color` no C, testes no `make check`, runner, design da accuracy e
   funções de leitura na análise; tirar o CORDIC dos designs novos (o código e os pilotos ficam), gerar de novo o
   design timing e rever o plano antes dos dados; fotos sem limite de tamanho e PPM fora do git, com md5 em
-  `photos.csv`; `n_pixels` no `acc-color`
+  `photos.csv`; `n_pixels` no `acc-color`; campanha counters: perf no runner e nos metadados,
+  `src/r/design-counters.R`, leitura dos contadores no `common.R`, design `2026-12-03_counters-r5` e plano (H17 a
+  H20)
 - **Arquivos criados ou alterados:** `src/r/design-timing.R`, `data/designs/2026-12-03_timing-r50.csv`,
   `Makefile`, `CLAUDE.md`, `.claude/skills/experiment-design/SKILL.md`, `notebook/campaign-ideas.md`,
   `notebook/labbook.qmd`, `notebook/days/2026-12-03/`; `flake.nix`, `src/r/fetch-kodak.R`, `src/r/photos.R`,
@@ -86,6 +88,6 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Critério de aceitação:** o design tem as 90 combinações com 50 réplicas cada, cada réplica com todas as
   combinações dos dois modos misturadas; hipóteses escritas antes dos dados; PPM idênticos aos PNG, `make check`
   passando com as fotos, reconstrução pela diferença conferida no R
-- **Validação humana:** pendente (conferir as hipóteses H11 a H16 e o R = 50 antes de rodar; revisar o código de
+- **Validação humana:** pendente (conferir as hipóteses H11 a H16 e H17 a H20 antes de rodar; revisar o código de
   `acc-color` e a conversão de cor)
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
