@@ -1,0 +1,27 @@
+### Fotos em qualquer tamanho, PPM fora do git
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** accuracy, entradas, fotos
+
+**Contexto.** `03_color-photos.qmd` reduzia as fotos com o lado maior acima de 768 px, por causa do custo, que
+o CORDIC dominava. Sem o CORDIC (`04_drop-cordic.qmd`), uma foto de 768 × 512 custa uns 75 s somando as cinco
+implementações e os três N; uma de 12 MP, uns 40 min. O limite não tem motivo técnico: o C aceita qualquer
+tamanho e completa os blocos parciais como o JPEG. O problema passa a ser o repositório: o PPM de uma foto de
+12 MP tem 36 MB, e o de 48 MP passa dos 100 MB que o GitHub aceita.
+
+**O que foi feito.** O Leônidas aceitou a proposta do Claude:
+
+- `src/r/photos.R` não reduz mais nenhuma foto;
+- os PPM saem do git (`.gitignore`); os originais e `photos.csv` continuam versionados. `photos.csv` ganha o md5
+  de cada PPM (`ppm_md5`) e perde as colunas do tamanho original, que agora é o mesmo. Se o PPM gerado de novo
+  tiver md5 diferente do versionado para o mesmo original, o script para. Testado: com o md5 certo passa, com um
+  md5 alterado à mão (e restaurado em seguida) para;
+- o Makefile usa um arquivo de marca ignorado (`data/inputs/photos/.ppm-stamp`), para um clone novo gerar os PPM
+  com `make inputs`;
+- o driver passa a imprimir `n_pixels` no modo `acc-color`. A comparação entre fotos usa a fração
+  `n_changed_pixels / n_pixels`, porque as fotos têm tamanhos diferentes. Diferença entre fotos mistura conteúdo
+  e tamanho, porque o tamanho não é variado de forma controlada.
+
+**Interpretação.** Os 24 PPM das Kodak continuam iguais aos originais (o md5 do PNG não mudou e o `make check`
+passa). Uma foto de celular deitada pode aparecer girada nas figuras, porque o leitor de JPEG ignora a orientação
+gravada pela câmera; a medição não muda.

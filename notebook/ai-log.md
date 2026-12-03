@@ -74,13 +74,14 @@ fica "pendente" até um membro do grupo preenchê-la.
   decisão e o plano da campanha (H11 a H16) no caderno; fotos coloridas na accuracy (opção A): baixar as 24
   fotos Kodak, conversão para PPM, modo `acc-color` no C, testes no `make check`, runner, design da accuracy e
   funções de leitura na análise; tirar o CORDIC dos designs novos (o código e os pilotos ficam), gerar de novo o
-  design timing e rever o plano antes dos dados
+  design timing e rever o plano antes dos dados; fotos sem limite de tamanho e PPM fora do git, com md5 em
+  `photos.csv`; `n_pixels` no `acc-color`
 - **Arquivos criados ou alterados:** `src/r/design-timing.R`, `data/designs/2026-12-03_timing-r50.csv`,
   `Makefile`, `CLAUDE.md`, `.claude/skills/experiment-design/SKILL.md`, `notebook/campaign-ideas.md`,
   `notebook/labbook.qmd`, `notebook/days/2026-12-03/`; `flake.nix`, `src/r/fetch-kodak.R`, `src/r/photos.R`,
   `src/r/design-accuracy.R`, `src/r/design-common.R`, `src/r/design-micro.R`, `src/r/design-dct.R`,
   `src/r/common.R`, `src/c/io.[ch]`, `src/c/accuracy.[ch]`, `src/c/bench.c`,
-  `src/c/check.c`, `src/sh/run_campaign.sh`, `data/inputs/photos/`, `README.md` e as skills
+  `src/c/check.c`, `src/sh/run_campaign.sh`, `data/inputs/photos/`, `.gitignore`, `README.md` e as skills
   `numerical-accuracy`, `c-implementation`, `run-campaign`, `data-analysis` e `figures`
 - **Critério de aceitação:** o design tem as 90 combinações com 50 réplicas cada, cada réplica com todas as
   combinações dos dois modos misturadas; hipóteses escritas antes dos dados; PPM idênticos aos PNG, `make check`
