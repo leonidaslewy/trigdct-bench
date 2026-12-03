@@ -1,0 +1,55 @@
+### Plano da campanha timing definitiva
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** 2026-12-03_timing-r50, timing
+
+**Contexto.** Campanha definitiva de tempo na x86_64-linux, com o design único de `01_timing-campaign-type.qmd`.
+O número de réplicas segue a regra da skill `experiment-design`: R = máximo dos r_nec dos pilotos, limitado a
+[10, 50]. O maior r_nec foi 141 no micro (run 312, `15_pilot-micro-analysis.qmd`) e 19 na dct
+(`16_pilot-dct-analysis.qmd`), então R = 50. O run 312 não é tirado da conta: tirá-lo depois de ver os dados
+seria uma exclusão pós-hoc. Sem o CORDIC (`04_drop-cordic.qmd`), o design
+`data/designs/2026-12-03_timing-r50.csv` tem cinco implementações, 75 combinações e 3750 execuções (1500 micro e
+2250 dct). Pelo tempo médio das execuções das cinco implementações nos pilotos (0,09 a 0,17 s, mais cerca de
+0,07 s do runner), a campanha leva uns 15 min. Os dados dos pilotos não são juntados aos desta campanha.
+
+Este plano foi revisto no mesmo dia, antes de existir qualquer dado da campanha, para tirar o CORDIC das
+hipóteses; a versão anterior previa 4500 execuções e incluía o CORDIC em H11, H12, H13 e H15.
+
+**Hipóteses e previsões.** Escritas antes dos dados. Elas vêm dos padrões observados nos pilotos; a campanha
+testa se esses padrões se repetem com outro design, R = 50 e os dois modos intercalados. "IC" é o IC 95%.
+
+- H11 (ordem no micro): em todo estrato func × N, Bhaskara é a mais rápida e minimax é mais rápida que Taylor;
+  com N ≥ 64, a libm é a mais lenta. Refuta: um estrato com alguma dessas comparações no sentido oposto e IC da
+  diferença sem o 0.
+- H12 (N no micro): de N = 8 para N = 256, o tempo por chamada cresce pelo menos 10% na libm e cai pelo menos
+  10% em Taylor, minimax e LUT, em sin e em cos. Refuta: IC da razão (N = 256 sobre N = 8) todo abaixo de 1,10
+  na libm, ou todo acima de 0,90 em Taylor, minimax ou LUT.
+- H13 (micro → DCT): com N ≥ 64, a razão entre o tempo da DCT (sinal noise) e N² × o tempo por chamada de cos
+  fica em [1,00; 1,15] na libm e na LUT, e passa de 1,20 em Taylor, minimax e Bhaskara. Refuta: IC da razão todo
+  fora da faixa prevista em algum estrato. N = 8 não tem previsão (no piloto, a LUT ficou abaixo de
+  1 e Taylor e minimax perto de 1,07).
+- H14 (sinal): o sinal muda o tempo da DCT em menos de 2% em toda impl × N. Refuta: diferença relativa entre
+  dois sinais maior que 2% com IC sem o 0.
+- H15 (ordem na DCT): com N ≥ 64 e sinal noise, Bhaskara < LUT < minimax < Taylor < libm. Refuta: um
+  par vizinho nessa ordem no sentido oposto, com IC da diferença sem o 0.
+- H16 (precisão): com R = 50, a meia largura do IC da média fica em até 2% da média em pelo menos 95% dos 75
+  estratos.
+
+**Plano de análise.** Documento `analysis/2026-12-03_timing-r50.qmd` (skill `data-analysis`):
+
+- leitura com `read_campaign()`; falhas listadas e contadas; nenhuma exclusão por padrão;
+- verificação das réplicas por estrato (sequência, lag, densidade, QQ) e deriva ao longo da campanha
+  (`ns_per_op` e temperatura contra `run_order`);
+- sumário por estrato (média, sd, CV, IC 95%) e meia largura relativa do IC (H16);
+- diferenças contra a libm (Welch) e speedup sobre a libm (bootstrap percentil, 10 000 reamostras, semente fixa),
+  por estrato; média geométrica dos speedups entre estratos só quando a direção é a mesma em todos (H11, H15);
+- razão N = 256 sobre N = 8 por impl e func, com IC por bootstrap (H12);
+- razão micro → DCT por impl e N, com IC por bootstrap, agora com os dois modos da mesma campanha (H13);
+- diferença relativa entre sinais por impl × N, com IC por Welch (H14);
+- modelo linear por modo, em log(`ns_per_op`): micro ~ impl × N × func e dct ~ impl × N × signal, com fatores
+  categóricos; ANOVA, alocação de variação (fração da soma de quadrados de cada termo) e diagnóstico dos resíduos
+  (resíduos contra ajustados e QQ). O log entra porque os tempos cobrem quatro ordens de grandeza e o efeito das
+  implementações é multiplicativo. Detalhes que mudarem depois das aulas de regressão e modelos lineares serão
+  marcados como pós-hoc;
+- figuras: ns por chamada por impl (colunas com IC, painel por func × N); tempo por DCT por impl (colunas com IC,
+  painel por N); razão micro → DCT por impl e N (pontos com IC).

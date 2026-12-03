@@ -1,0 +1,22 @@
+### Campanha timing: micro e dct num só design
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** timing, design
+
+**Contexto.** Nos pilotos, `micro` e `dct` rodaram uma depois da outra (`12_pilot-micro-plan.qmd` e
+`13_pilot-dct-plan.qmd`). A validação micro → DCT compara as duas campanhas, então qualquer mudança no estado da
+máquina entre elas (temperatura, carga, frequência) entra na comparação. A ideia de juntar as duas estava em
+`notebook/campaign-ideas.md` desde 2026-11-08.
+
+**O que foi feito.** O Leônidas decidiu juntar as duas. As campanhas definitivas de tempo passam a ser do tipo
+`timing`, gerado por `src/r/design-timing.R` (`make design TYPE=timing R=<R>`, semente 20261104):
+
+- um `fac.design` por modo, com os mesmos fatores dos pilotos (micro: impl × func × N; dct: impl × N × signal),
+  90 combinações no total;
+- o `fac.design` não aceita um fator único que junte os dois modos, então as execuções dos dois modos são
+  embaralhadas juntas dentro de cada réplica, com a mesma semente; cada réplica tem as 90 combinações;
+- o driver já recebe `--mode` por execução, então o runner não muda.
+
+Os tipos `micro` e `dct` ficam só para os pilotos de 2026-11-08, que continuam reproduzíveis pelos scripts
+`design-micro.R` e `design-dct.R`. `accuracy` e `counters` não mudam. `CLAUDE.md`, a skill
+`experiment-design` e `notebook/campaign-ideas.md` foram atualizados.

@@ -1,0 +1,53 @@
+### Fotos coloridas na campanha accuracy
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** accuracy, entradas, fotos
+
+**Contexto.** As imagens da accuracy são três figuras sintéticas em tons de cinza (`06_images-720p-480p.qmd`).
+O Leônidas quer trabalhar também com fotos coloridas. Havia duas opções: (A) ida e volta colorida sem compressão,
+que continua medindo só o erro que vem das funções trigonométricas; (B) JPEG completo, com subamostragem do
+croma e quantização. O Leônidas escolheu a A, com as 24 fotos do Kodak Lossless True Color Image Suite e mais
+algumas que ele vai acrescentar. A B continua em `notebook/campaign-ideas.md`.
+
+**O que foi feito.**
+
+- Fotos: `make kodak` (`src/r/fetch-kodak.R`) baixa as 24 PNG (768 × 512 ou 512 × 768) de
+  https://r0k.us/graphics/kodak/ para `data/inputs/photos/originals/`. Segundo o site, a Kodak liberou as fotos
+  para uso irrestrito. Cada original tem fonte e licença em `originals/sources.csv`. `src/r/photos.R` (dentro de
+  `make inputs`) decodifica PNG ou JPEG com os pacotes `png` e `jpeg` (acrescentados ao `flake.nix`) e grava
+  `data/inputs/photos/<name>.ppm` (PPM P6) e `photos.csv`. Fotos com o lado maior acima de 768 px são reduzidas
+  por média de área até 768 px, para limitar o custo; as Kodak não mudam.
+- C: modo `acc-color`. RGB → YCbCr do JPEG (pesos BT.601, sem o +128 do croma), ida e volta da DCT 2D em blocos
+  N × N em cada plano com `image_roundtrip()`, volta para RGB pela inversa algébrica exata. Métricas na skill
+  `numerical-accuracy`, inclusive o piso da conversão sem DCT.
+- Saída: em vez da reconstrução, o driver grava a diferença round(x̂) − x + 128 em PPM. Com cinco das seis
+  implementações sem nenhum pixel alterado, a diferença comprimida tem cerca de 1 KB; a reconstrução teria quase
+  1 MB por execução.
+- `make check`: todas as fotos com libm e N = 8, e a primeira também com N = 64 e 256.
+- Design: `src/r/design-accuracy.R` ganha o modo `acc-color` (impl × N × foto), com as fotos de `photos.csv`.
+  O design ainda não foi gerado, porque faltam as fotos do Leônidas.
+
+**Esperado × obtido.** Verificações feitas:
+
+- os 24 PPM são idênticos, pixel a pixel, aos PNG originais;
+- os pesos da redução por média de área somam 1 em cada pixel de saída (testado de 4000 para 768 px);
+- `make check` passa: com libm, PSNR entre 296 e 304 dB com N = 8 e nenhum pixel alterado; o piso da conversão
+  de cor é de 8,5e-14 a 1,1e-13 níveis;
+- a reconstrução refeita no R a partir da diferença (`read_color_reconstruction()`) altera o mesmo número de
+  pixels que o driver informa.
+
+Para medir o custo e o tamanho da saída, o Claude rodou o modo na kodim23 com algumas combinações fora de qualquer
+campanha. **Esses números foram vistos antes de as hipóteses de cor existirem**, e as hipóteses que vierem
+depois têm de declarar isso: Bhaskara alterou 24 pixels com N = 8 (PSNR de 77 dB) e 4078 com N = 256 (65 dB);
+LUT (N = 64), libm (N = 256) e CORDIC (N = 64) não alteraram nenhum pixel.
+
+**Interpretação.** Custo: o CORDIC com N = 256 leva 288 s por foto e a libm, 17 s. Somando as implementações e
+os três N, são cerca de 7 min por foto, ou umas 3 h para as 24 Kodak, mais as fotos do grupo. Como a accuracy é
+determinística (R = 1), cabe numa execução noturna. Tamanho: as fotos acrescentam 42 MB a `data/inputs/` (15 MB
+de PNG e 28 MB de PPM).
+
+**Próximos passos.**
+- [ ] Leônidas: acrescentar as fotos em `data/inputs/photos/originals/`, com uma linha cada em `sources.csv`,
+  e rodar `make inputs`.
+- [ ] Escrever o plano novo da accuracy, que substitui `18_accuracy-rerun-plan.qmd`: H8 a H10 e hipóteses para
+  as fotos.

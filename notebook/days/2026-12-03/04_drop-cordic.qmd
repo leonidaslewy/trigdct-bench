@@ -1,0 +1,27 @@
+### CORDIC fora das campanhas seguintes
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** impl, cordic, design
+
+**Contexto.** Nos pilotos, o CORDIC levou de 13 a 20 vezes o tempo da libm por chamada e cerca de 14 vezes por
+DCT (`15_pilot-micro-analysis.qmd` e `16_pilot-dct-analysis.qmd`). Na accuracy com fotos, ele sozinho leva 288 s
+por foto com N = 256, contra 57 s das outras cinco juntas (`03_color-photos.qmd`).
+
+**O que foi feito.** O Leônidas decidiu tirar o CORDIC das campanhas a partir de agora. Motivo: a distância para
+as outras implementações é tão grande que ele não disputa com elas e só aumenta o custo das campanhas. Fica assim:
+
+- os dados já coletados com o CORDIC (pilotos `2026-11-08_micro-r10` e `2026-11-08_dct-r10`) continuam no
+  repositório e na análise dos pilotos, e o relatório os apresenta, com o motivo da exclusão;
+- o código do CORDIC e o seu teste no `make check` ficam, para os pilotos continuarem reproduzíveis;
+- `src/r/design-common.R` separa `impls_pilot` (seis, usadas por `design-micro.R` e `design-dct.R`) de `impls`
+  (cinco, usadas pelos designs novos). Os designs dos pilotos gerados de novo são idênticos aos versionados
+  (conferido coluna a coluna);
+- o design `2026-12-03_timing-r50`, que ainda não tinha sido commitado nem executado, foi apagado e gerado de
+  novo: 75 combinações e 3750 execuções. O plano `02_timing-plan.qmd` foi revisto antes de qualquer dado;
+- a accuracy nova também fica sem o CORDIC.
+
+**Interpretação.** A exclusão vem do custo e do papel do CORDIC na comparação, observados nos pilotos, e não de
+uma hipótese que ele refutaria. Consequências: as conclusões das campanhas definitivas valem para cinco
+implementações; o que se sabe do CORDIC vem só dos pilotos (R = 10, uma máquina) e não tem dados de precisão
+numa campanha completa. Custo: a timing cai de cerca de 35 para 15 min, e a accuracy com fotos, de cerca de 7 min
+para pouco mais de 1 min por foto (uns 30 min para as 24 Kodak).

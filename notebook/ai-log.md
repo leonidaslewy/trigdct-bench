@@ -64,3 +64,27 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Critério de aceitação:** células das análises rodam no VS Code com os pacotes do `flake.nix`
 - **Validação humana:** pendente
 - **Transcrição:** `.claude/sessions/400dad1c-8bca-44cd-bf53-567818706d00.jsonl`
+
+## 2026-12-03 — sessão 9ae428ac
+- **Agente:** Claude Code, modelo claude-opus-5-5
+- **Modo:** modo automático, com commits pedidos pelo usuário
+- **Dados fornecidos:** o repositório; nenhum dado novo
+- **Tarefas:** levantar o que falta para a E3; organizar em commits o trabalho pendente da E2; juntar micro e dct
+  no tipo de campanha `timing` (`src/r/design-timing.R`), gerar o design `2026-12-03_timing-r50` e escrever a
+  decisão e o plano da campanha (H11 a H16) no caderno; fotos coloridas na accuracy (opção A): baixar as 24
+  fotos Kodak, conversão para PPM, modo `acc-color` no C, testes no `make check`, runner, design da accuracy e
+  funções de leitura na análise; tirar o CORDIC dos designs novos (o código e os pilotos ficam), gerar de novo o
+  design timing e rever o plano antes dos dados
+- **Arquivos criados ou alterados:** `src/r/design-timing.R`, `data/designs/2026-12-03_timing-r50.csv`,
+  `Makefile`, `CLAUDE.md`, `.claude/skills/experiment-design/SKILL.md`, `notebook/campaign-ideas.md`,
+  `notebook/labbook.qmd`, `notebook/days/2026-12-03/`; `flake.nix`, `src/r/fetch-kodak.R`, `src/r/photos.R`,
+  `src/r/design-accuracy.R`, `src/r/design-common.R`, `src/r/design-micro.R`, `src/r/design-dct.R`,
+  `src/r/common.R`, `src/c/io.[ch]`, `src/c/accuracy.[ch]`, `src/c/bench.c`,
+  `src/c/check.c`, `src/sh/run_campaign.sh`, `data/inputs/photos/`, `README.md` e as skills
+  `numerical-accuracy`, `c-implementation`, `run-campaign`, `data-analysis` e `figures`
+- **Critério de aceitação:** o design tem as 90 combinações com 50 réplicas cada, cada réplica com todas as
+  combinações dos dois modos misturadas; hipóteses escritas antes dos dados; PPM idênticos aos PNG, `make check`
+  passando com as fotos, reconstrução pela diferença conferida no R
+- **Validação humana:** pendente (conferir as hipóteses H11 a H16 e o R = 50 antes de rodar; revisar o código de
+  `acc-color` e a conversão de cor)
+- **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
