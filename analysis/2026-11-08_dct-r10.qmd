@@ -246,6 +246,17 @@ tibble(
 ) |> knitr::kable()
 ```
 
+## Números para o relatório
+
+```{r}
+#| label: values
+cordic <- comparisons |> filter(impl == "cordic")
+write_values_tex(list(
+  pilotDctCordicSlowMin = formatC(min(1 / cordic$speedup), format = "f", digits = 0),
+  pilotDctCordicSlowMax = formatC(max(1 / cordic$speedup), format = "f", digits = 0)
+), campaign)
+```
+
 ## 9. Interpretação
 
 A ser escrita por um membro do grupo, a partir das seções 6 a 8. O que for formulado depois de ver os dados é

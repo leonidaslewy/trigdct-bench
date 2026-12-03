@@ -299,7 +299,19 @@ values <- list(
   countersIpcLibmEight = fmt(po("libm", "ipc", 8)),
   countersIpcLibmTwoFiftySix = fmt(po("libm", "ipc", 256)),
   countersInstrBhaskaraTwoFiftySix = fmt(po("bhaskara", "instructions", 256), 1),
-  countersInstrLutTwoFiftySix = fmt(po("lut", "instructions", 256), 1)
+  countersInstrLutTwoFiftySix = fmt(po("lut", "instructions", 256), 1),
+  countersBranchRedEightMin = fmt(min(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "branch_misses", 8)))),
+  countersBranchRedEightMax = fmt(max(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "branch_misses", 8)))),
+  countersBranchRedLargeMin = fmt(min(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "branch_misses", 256)))),
+  countersBranchRedLargeMax = fmt(max(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "branch_misses", 256)))),
+  countersIpcRedEightMin = fmt(min(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "ipc", 8)))),
+  countersIpcRedEightMax = fmt(max(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "ipc", 8)))),
+  countersIpcRedLargeMin = fmt(min(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "ipc", 256)))),
+  countersIpcRedLargeMax = fmt(max(map_dbl(c("taylor", "lut", "minimax"), \(i) po(i, "ipc", 256)))),
+  countersInstrRatioPolyMin = fmt(min(h20$est[h20$n >= 64 & h20$polynomial & h20$quantity == "instructions"])),
+  countersInstrRatioPolyMax = fmt(max(h20$est[h20$n >= 64 & h20$polynomial & h20$quantity == "instructions"])),
+  countersCycleRatioPolyMin = fmt(min(h20$est[h20$n >= 64 & h20$polynomial & h20$quantity == "cycles"])),
+  countersCycleRatioPolyMax = fmt(max(h20$est[h20$n >= 64 & h20$polynomial & h20$quantity == "cycles"]))
 )
 write_values_tex(values, campaign)
 tibble(name = names(values), value = unlist(values)) |> knitr::kable()

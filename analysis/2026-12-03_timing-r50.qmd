@@ -281,13 +281,13 @@ geomean |> knitr::kable(digits = 3)
 
 ```{r}
 #| label: fig-speedup
-#| fig-cap: "Speedup em relação à libm (média da libm / média da implementação; IC 95% por bootstrap), por implementação e N; acima de 1, mais rápida que a libm. Micro: média de sin e cos mostrada separadamente por forma; DCT: sinal noise."
+#| fig-cap: "Speedup em relação à libm (média da libm / média da implementação, 50 execuções de cada; IC 95% por bootstrap, menores que os pontos), por implementação e N, na x86-64 (Linux); acima de 1, mais rápida que a libm. Chamada: dois pontos por implementação, cos à esquerda e sin à direita. DCT: sinal noise."
 fig_speed <- comparisons |>
   filter(mode == "micro" | stratum == "noise") |>
   mutate(mode = recode(mode, micro = "Chamada (micro)", dct = "DCT")) |>
-  ggplot(aes(impl, speedup, color = impl, shape = impl)) +
+  ggplot(aes(impl, speedup, color = impl, shape = impl, group = stratum)) +
   geom_hline(yintercept = 1, color = "grey50") +
-  geom_pointrange(aes(ymin = speedup_low, ymax = speedup_high), position = position_dodge2(width = 0.5)) +
+  geom_pointrange(aes(ymin = speedup_low, ymax = speedup_high), position = position_dodge(width = 0.5)) +
   scale_impl() +
   scale_x_discrete(labels = impl_labels) +
   facet_grid(mode ~ n, labeller = labeller(n = \(x) paste("N =", x))) +
@@ -527,7 +527,20 @@ values <- list(
   timingSpeedupMicroMinimax = fmt(g("micro", "minimax")),
   timingImplFractionMicroPct = fmt(100 * sum(variation$fraction[variation$mode == "micro" & variation$term == "impl"]), 1),
   timingImplFractionDctPct = fmt(100 * sum(variation$fraction[variation$mode == "dct" & variation$term == "impl"]), 1),
-  timingNFractionDctPct = fmt(100 * sum(variation$fraction[variation$mode == "dct" & variation$term == "n"]), 1)
+  timingNFractionDctPct = fmt(100 * sum(variation$fraction[variation$mode == "dct" & variation$term == "n"]), 1),
+  timingResidualFractionMicroPct = fmt(100 * variation$fraction[variation$mode == "micro" & variation$term == "Residuals"], 2),
+  timingRatioPolyMin = fmt(min(h13$ratio[h13$n >= 64 & h13$impl %in% c("taylor", "minimax", "bhaskara")])),
+  timingRatioPolyMax = fmt(max(h13$ratio[h13$n >= 64 & h13$impl %in% c("taylor", "minimax", "bhaskara")])),
+  timingRatioLibmLutMin = fmt(min(h13$ratio[h13$n >= 64 & h13$impl %in% c("libm", "lut")])),
+  timingRatioLibmLutMax = fmt(max(h13$ratio[h13$n >= 64 & h13$impl %in% c("libm", "lut")])),
+  timingHElevenOppositeDiff = fmt(h11$diff[h11$opposite][1]),
+  timingHTwelveRefutingRatio = fmt(h12$ratio[h12$refutes][1]),
+  timingLibmGrowthPctMin = fmt(100 * (min(h12$ratio[h12$impl == "libm"]) - 1), 0),
+  timingLibmGrowthPctMax = fmt(100 * (max(h12$ratio[h12$impl == "libm"]) - 1), 0),
+  timingSpeedupDctBhaskaraTwoFiftySix = fmt(comparisons |> filter(mode == "dct", stratum == "noise", n == 256, impl == "bhaskara") |> pull(speedup)),
+  timingSpeedupDctLutTwoFiftySix = fmt(comparisons |> filter(mode == "dct", stratum == "noise", n == 256, impl == "lut") |> pull(speedup)),
+  timingSpeedupDctMinimaxTwoFiftySix = fmt(comparisons |> filter(mode == "dct", stratum == "noise", n == 256, impl == "minimax") |> pull(speedup)),
+  timingSpeedupDctTaylorTwoFiftySix = fmt(comparisons |> filter(mode == "dct", stratum == "noise", n == 256, impl == "taylor") |> pull(speedup))
 )
 values <- map(values, \(v) if (length(v) == 0 || is.na(v[1])) "\\textendash{}" else v)
 write_values_tex(values, campaign)

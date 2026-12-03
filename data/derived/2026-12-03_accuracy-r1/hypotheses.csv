@@ -1,0 +1,6 @@
+"hypothesis","survives","detail"
+"H8",TRUE,"30 de 30 estratos corretos"
+"H9",FALSE,"max pixels alterados (não Bhaskara) = 0; PSNR da Bhaskara cai com N em 6 de 6"
+"H10",FALSE,"erro cresce com N em 9 de 15 pares impl × sinal"
+"H21",FALSE,"max pixels alterados (não Bhaskara) = 0; fração da Bhaskara cresce com N em 24 de 24 fotos"
+"H22",TRUE,"piso máximo = 1.1e-13; pixels alterados pela conversão = 0; valores cortados = 0"

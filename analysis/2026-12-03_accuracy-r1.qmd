@@ -1,0 +1,383 @@
+---
+title: "Campanha accuracy: 2026-12-03_accuracy-r1"
+---
+
+```{r}
+#| label: setup
+#| include: false
+# works from analysis/ (quarto render) and from the repository root (interactive R)
+source(file.path(Find(\(d) file.exists(file.path(d, "flake.nix")), c(".", "..")), "src/r/common.R"))
+campaign <- "2026-12-03_accuracy-r1"
+timing_campaign <- "2026-12-03_timing-r50"
+tol_abs <- c(libm = 2.3e-16, taylor = 4.5e-16, lut = 1.9e-8, bhaskara = 1.7e-3, minimax = 4.5e-16) # src/c/trig/*.c
+```
+
+## 1. Objetivo e hipóteses
+
+Erros de sin e cos, da DCT, da ida e volta das imagens em tons de cinza e das 24 fotos Kodak, com as cinco
+implementações, R = 1 (respostas determinísticas). Hipóteses copiadas da entrada de plano
+(`notebook/days/2026-12-03/08_accuracy-plan.qmd`), que lista o que já tinha sido visto (H9, H21 e H22 são
+confirmatórias):
+
+- **H8:** cada implementação fica abaixo do seu `tol_abs` em sin e cos, em todo N, sem saída não finita.
+- **H9:** nas imagens em tons de cinza, libm, Taylor, minimax e LUT não alteram nenhum pixel (PSNR acima de
+  200 dB); Bhaskara altera pixels, e o PSNR dela cai quando N cresce.
+- **H10:** o erro relativo da DCT (`rel_l2_err`) cresce com N em todas as implementações e sinais.
+- **H21:** em todas as fotos e N, libm, Taylor, minimax e LUT não alteram nenhum pixel (PSNR acima de 200 dB);
+  Bhaskara altera pixels em todas as fotos e N, e a fração de pixels alterados cresce com N.
+- **H22:** em todas as fotos, `color_only_max_abs_err` ≤ 1e-12 níveis e `color_only_changed_pixels` = 0, e
+  `n_diff_clamped` = 0 em todas as execuções.
+
+## 2. Execução
+
+```{bash}
+#| eval: false
+make design TYPE=accuracy R=1
+make run CAMPAIGN=2026-12-03_accuracy-r1
+```
+
+```{r}
+#| label: commits
+tibble(machine_id = list.files(repo_path("data/raw", campaign))) |>
+  mutate(commit = map_chr(machine_id, \(m) readLines(repo_path("data/raw", campaign, m, "metadata/start/git_head.txt"))[1])) |>
+  knitr::kable()
+```
+
+## 3. Leitura
+
+```{r}
+#| label: read
+runs <- read_campaign(campaign)
+runs |> count(machine_id, mode, ok) |> knitr::kable()
+runs |> filter(!ok) |> select(run_order, mode, impl, n, func, signal, image, resolution, exit_status) |> knitr::kable()
+ok_runs <- filter(runs, ok)
+```
+
+Nenhuma medição é excluída; as respostas são determinísticas (uma execução por combinação), então não há IC.
+
+## 4. Funções (acc-trig) — H8
+
+```{r}
+#| label: trig
+trig <- ok_runs |>
+  filter(mode == "acc-trig") |>
+  mutate(tol_abs = tol_abs[as.character(impl)], outcome = case_when(
+    n_nonfinite > 0 ~ "falha", max_abs_err > tol_abs ~ "incorreto", .default = "correto"))
+write_derived(select(trig, impl, func, n, n_points, max_abs_err, rms_abs_err, max_ulp_err, n_nonfinite, n_over_tol,
+                     tol_abs, outcome), campaign, "trig")
+trig |> select(impl, func, n, max_abs_err, max_ulp_err, tol_abs, n_over_tol, n_nonfinite, outcome) |>
+  arrange(impl, func, n) |> knitr::kable(digits = 20)
+```
+
+```{r}
+#| label: fig-trig
+#| fig-cap: "Erro absoluto máximo de sin e cos sobre os ângulos distintos da DCT, por implementação e N, na x86-64 (Linux); traços: tol_abs de cada implementação. Escala log10, porque os erros cobrem 13 ordens de grandeza; uma execução por ponto (resposta determinística)."
+fig_trig <- ggplot(trig, aes(impl, max_abs_err, color = impl, shape = impl)) +
+  geom_point(aes(y = tol_abs), shape = 95, size = 6, color = "grey50") +
+  geom_point(size = 2) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  scale_y_log10() +
+  facet_grid(func ~ n, labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "Erro absoluto máximo") +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_trig, paste0("fig-", campaign, "-trig-error"), 5.48, 3.2)
+fig_trig
+```
+
+## 5. DCT (acc-dct) — H10 e limite teórico
+
+```{r}
+#| label: dct
+dct <- ok_runs |> filter(mode == "acc-dct")
+write_derived(select(dct, impl, n, signal, rel_l2_err, max_abs_err, recon_rel_l2_err, parseval_rel_err, n_nonfinite),
+              campaign, "dct")
+dct |> select(impl, signal, n, rel_l2_err, max_abs_err, recon_rel_l2_err, parseval_rel_err) |>
+  arrange(impl, signal, n) |> knitr::kable(digits = 20)
+```
+
+Limite teórico (skill `numerical-accuracy`): |X̂_k − X*_k| ≤ α_k · Σ|x_n| · max_abs_err(cos, N) + |X̂_k(libm) − X*_k|.
+Como só o máximo sobre k é medido, o limite usa α_k ≤ √(2/N) e o erro máximo da libm.
+
+```{r}
+#| label: bound
+sum_abs <- map_dfr(c(8, 64, 256), \(nn) {
+  utils::read.csv(repo_path("data/inputs", sprintf("signals_n%d.csv", nn))) |>
+    group_by(signal) |> summarise(sum_abs_x = sum(abs(value)), .groups = "drop") |> mutate(n = nn)
+})
+cos_err <- trig |> filter(func == "cos") |> select(impl, n, cos_max_abs_err = max_abs_err)
+libm_dct <- dct |> filter(impl == "libm") |> select(n, signal, libm_max_abs_err = max_abs_err)
+bound <- dct |>
+  select(impl, n, signal, max_abs_err) |>
+  left_join(sum_abs, by = c("n", "signal")) |>
+  left_join(cos_err, by = c("impl", "n")) |>
+  left_join(libm_dct, by = c("n", "signal")) |>
+  mutate(bound = sqrt(2 / n) * sum_abs_x * cos_max_abs_err + libm_max_abs_err, within = max_abs_err <= bound)
+write_derived(bound, campaign, "dct-bound")
+bound |> summarise(n_cases = n(), within_bound = sum(within)) |> knitr::kable()
+bound |> filter(!within) |> knitr::kable(digits = 20)
+```
+
+```{r}
+#| label: h10
+h10 <- dct |>
+  arrange(impl, signal, n) |>
+  group_by(impl, signal) |>
+  summarise(increasing = all(diff(rel_l2_err) > 0), errors = paste(signif(rel_l2_err, 3), collapse = " < "),
+            .groups = "drop")
+h10 |> knitr::kable()
+```
+
+```{r}
+#| label: fig-dct-error
+#| fig-cap: "Erro relativo da DCT (norma L2, contra a DCT das mesmas amostras em 256 bits), por implementação, sinal e N, na x86-64 (Linux). Escala log10, porque os erros cobrem 13 ordens de grandeza; uma execução por ponto."
+fig_dct <- ggplot(dct, aes(impl, rel_l2_err, color = impl, shape = impl)) +
+  geom_point(size = 2) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  scale_y_log10() +
+  facet_grid(signal ~ n, labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "Erro relativo da DCT") +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_dct, paste0("fig-", campaign, "-dct-error"), 5.48, 3.4)
+fig_dct
+```
+
+## 6. Imagens em tons de cinza (acc-image) — H9
+
+```{r}
+#| label: image
+img <- ok_runs |> filter(mode == "acc-image")
+write_derived(select(img, impl, n, image, resolution, psnr_db, max_abs_err, n_changed_pixels, n_nonfinite), campaign, "image")
+img |> select(impl, image, resolution, n, psnr_db, max_abs_err, n_changed_pixels) |> arrange(impl, image, resolution, n) |>
+  knitr::kable(digits = 4)
+h9 <- list(
+  exact = img |> filter(impl != "bhaskara") |> summarise(max_changed = max(n_changed_pixels), min_psnr = min(psnr_db)),
+  bhaskara = img |> filter(impl == "bhaskara") |> arrange(image, resolution, n) |> group_by(image, resolution) |>
+    summarise(psnr_falls = all(diff(psnr_db) < 0), min_changed = min(n_changed_pixels), .groups = "drop")
+)
+h9
+```
+
+## 7. Fotos coloridas (acc-color) — H21 e H22
+
+```{r}
+#| label: color
+color <- ok_runs |> filter(mode == "acc-color") |> mutate(changed_fraction = n_changed_pixels / n_pixels)
+write_derived(select(color, impl, n, image, n_pixels, psnr_db, psnr_y_db, max_abs_err, n_changed_pixels, changed_fraction,
+                     n_nonfinite, color_only_max_abs_err, color_only_changed_pixels, n_diff_clamped), campaign, "color")
+color |> group_by(impl, n) |>
+  summarise(min_psnr = min(psnr_db), median_psnr = median(psnr_db), max_changed_fraction = max(changed_fraction),
+            median_changed_fraction = median(changed_fraction), .groups = "drop") |>
+  knitr::kable(digits = 5)
+h21 <- list(
+  exact = color |> filter(impl != "bhaskara") |> summarise(max_changed = max(n_changed_pixels), min_psnr = min(psnr_db)),
+  bhaskara = color |> filter(impl == "bhaskara") |> arrange(image, n) |> group_by(image) |>
+    summarise(all_changed = all(n_changed_pixels > 0), fraction_grows = all(diff(changed_fraction) > 0), .groups = "drop")
+)
+h21$exact
+h21$bhaskara |> summarise(photos = n(), all_changed = sum(all_changed), fraction_grows = sum(fraction_grows))
+h22 <- color |> summarise(max_color_only = max(color_only_max_abs_err), color_only_changed = sum(color_only_changed_pixels),
+                          diff_clamped = sum(n_diff_clamped))
+h22
+```
+
+```{r}
+#| label: fig-color
+#| fig-cap: "PSNR da ida e volta colorida (RGB) nas 24 fotos Kodak, por implementação e N, na x86-64 (Linux); um ponto por foto. PSNR acima de 250 dB: nenhum pixel muda depois do arredondamento para 8 bits."
+fig_color <- ggplot(color, aes(impl, psnr_db, color = impl, shape = impl)) +
+  geom_point(alpha = 0.6, position = position_jitter(width = 0.15, height = 0, seed = 1)) +
+  scale_impl() +
+  scale_x_discrete(labels = impl_labels) +
+  facet_wrap(~n, labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "PSNR (dB)") +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_color, paste0("fig-", campaign, "-color-psnr"), 5.48, 2.6)
+fig_color
+```
+
+### Grade de fotos reconstruídas
+
+Foto kodim23, escolhida por ser a usada nos testes de `03_color-photos.qmd`; a figura ilustra, não testa. Para
+cada N, a original e, por implementação, os pixels alterados (vermelho) sobre a foto em cinza esmaecida.
+
+```{r}
+#| label: fig-color-grid
+#| fig-cap: "Pixels alterados (vermelho) pela ida e volta colorida da foto kodim23 do conjunto Kodak, por implementação (colunas) e N (linhas), sobre a foto em cinza esmaecida; acima de cada painel, o PSNR (dB) e o número de pixels alterados. Primeira coluna: a foto original."
+photo <- "kodim23"
+orig <- read_ppm(repo_path("data/inputs/photos", paste0(photo, ".ppm")))
+h <- dim(orig)[1]
+w <- dim(orig)[2]
+grid_px <- expand_grid(row = seq_len(h), col = seq_len(w))
+to_df <- function(a) grid_px |> mutate(r = a[cbind(row, col, 1)], g = a[cbind(row, col, 2)], b = a[cbind(row, col, 3)])
+step <- 2 # every second pixel: enough for the figure, 4 times lighter
+luma <- (0.299 * orig[, , 1] + 0.587 * orig[, , 2] + 0.114 * orig[, , 3])
+panels <- color |> filter(image == photo) |> arrange(n, impl)
+original_tiles <- to_df(orig) |> mutate(fill = rgb(r, g, b, maxColorValue = 255))
+tiles <- bind_rows(
+  map_dfr(sort(unique(panels$n)), \(nn) original_tiles |> mutate(n = nn, label = "Original")),
+  pmap_dfr(panels, \(run_order, machine_id, impl, n, psnr_db, n_changed_pixels, ...) {
+    rec <- read_color_reconstruction(campaign, machine_id, run_order, photo)
+    changed <- apply(rec != orig, c(1, 2), any)
+    grid_px |>
+      mutate(fill = if_else(changed[cbind(row, col)], "#FF0000",
+                            grDevices::gray(pmin(1, 0.55 + 0.45 * luma[cbind(row, col)] / 255))),
+             label = sprintf("%s: %.0f dB, %d px", impl_labels[as.character(impl)], psnr_db, as.integer(n_changed_pixels)),
+             n = n)
+  })
+) |>
+  filter(row %% step == 0, col %% step == 0) |>
+  mutate(column = if_else(label == "Original", "Original", sub(":.*", "", label)))
+column_levels <- c("Original", unname(impl_labels[levels(panels$impl)]))
+labels_df <- tiles |> filter(column != "Original") |> distinct(n, column, label) |>
+  mutate(column = factor(column, levels = column_levels))
+fig_grid <- ggplot(mutate(tiles, column = factor(column, levels = column_levels)), aes(col, -row, fill = fill)) +
+  geom_raster() +
+  geom_text(data = labels_df, aes(x = w / 2, y = 12, label = sub("^[^:]*: ", "", label)), inherit.aes = FALSE,
+            size = 2.4, vjust = 0) +
+  scale_fill_identity() +
+  scale_y_continuous(limits = c(-h, 40)) +
+  coord_equal() +
+  facet_grid(n ~ column, labeller = labeller(n = \(x) paste("N =", x)), switch = "y") +
+  theme_void(base_size = 8) +
+  theme(plot.background = element_rect(fill = "white", colour = NA),
+        strip.text = element_text(margin = margin(2, 2, 2, 2)), strip.text.y.left = element_text(angle = 90))
+save_fig(fig_grid, paste0("fig-", campaign, "-color-grid"), 10, 5.6)
+fig_grid
+```
+
+## 8. Tempo × erro
+
+```{r}
+#| label: fig-tradeoff
+#| fig-cap: "Tempo por DCT (média, sinal noise, campanha timing, 50 execuções) contra o erro relativo da DCT (sinal noise, campanha accuracy), por implementação, um painel por N, na x86-64 (Linux). Erro em escala log10 (13 ordens de grandeza); as barras de IC do tempo são menores que os pontos."
+timing_summary <- utils::read.csv(repo_path("data/derived", timing_campaign, "summary.csv")) |>
+  filter(mode == "dct", stratum == "noise") |> select(impl, n, mean, ci_low, ci_high)
+tradeoff <- dct |> filter(signal == "noise") |> select(impl, n, rel_l2_err) |>
+  mutate(impl = as.character(impl)) |> left_join(timing_summary, by = c("impl", "n")) |>
+  mutate(impl = factor(impl, levels = intersect(impl_levels, unique(impl))))
+write_derived(tradeoff, campaign, "tradeoff")
+fig_trade <- ggplot(tradeoff, aes(mean / 1000, rel_l2_err, color = impl, shape = impl)) +
+  geom_errorbarh(aes(xmin = ci_low / 1000, xmax = ci_high / 1000), height = 0) +
+  geom_point(size = 2) +
+  ggrepel::geom_text_repel(aes(label = impl_labels[as.character(impl)]), size = 2.6, show.legend = FALSE) +
+  scale_impl() +
+  scale_y_log10() +
+  expand_limits(x = 0) +
+  facet_wrap(~n, scales = "free_x", labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = "Tempo por DCT (µs)", y = "Erro relativo da DCT") +
+  theme_project() +
+  theme(legend.position = "none")
+save_fig(fig_trade, paste0("fig-", campaign, "-tradeoff"), 5.48, 2.6)
+fig_trade
+```
+
+## 9. Desfechos
+
+```{r}
+#| label: outcomes
+outcomes <- tibble(
+  hypothesis = c("H8", "H9", "H10", "H21", "H22"),
+  survives = c(
+    all(trig$outcome == "correto"),
+    h9$exact$max_changed == 0 && h9$exact$min_psnr > 200 && all(h9$bhaskara$psnr_falls) && all(h9$bhaskara$min_changed > 0),
+    all(h10$increasing),
+    h21$exact$max_changed == 0 && h21$exact$min_psnr > 200 && all(h21$bhaskara$all_changed) && all(h21$bhaskara$fraction_grows),
+    h22$max_color_only <= 1e-12 && h22$color_only_changed == 0 && h22$diff_clamped == 0
+  ),
+  detail = c(
+    sprintf("%d de %d estratos corretos", sum(trig$outcome == "correto"), nrow(trig)),
+    sprintf("max pixels alterados (não Bhaskara) = %d; PSNR da Bhaskara cai com N em %d de %d", h9$exact$max_changed,
+            sum(h9$bhaskara$psnr_falls), nrow(h9$bhaskara)),
+    sprintf("erro cresce com N em %d de %d pares impl × sinal", sum(h10$increasing), nrow(h10)),
+    sprintf("max pixels alterados (não Bhaskara) = %d; fração da Bhaskara cresce com N em %d de %d fotos",
+            h21$exact$max_changed, sum(h21$bhaskara$fraction_grows), nrow(h21$bhaskara)),
+    sprintf("piso máximo = %.2g; pixels alterados pela conversão = %d; valores cortados = %d", h22$max_color_only,
+            h22$color_only_changed, h22$diff_clamped)
+  )
+)
+write_derived(outcomes, campaign, "hypotheses")
+outcomes |> knitr::kable()
+```
+
+## 10. Tabela das hipóteses (todas as campanhas definitivas)
+
+```{r}
+#| label: hypotheses-table
+statements <- c(
+  H8 = "Cada implementação fica abaixo do seu tol\\_abs",
+  H9 = "Imagens: só Bhaskara altera pixels, e seu PSNR cai com N",
+  H10 = "O erro relativo da DCT cresce com N",
+  H11 = "Ordem por chamada: Bhaskara a mais rápida; minimax < Taylor; libm a mais lenta ($N \\ge 64$)",
+  H12 = "De $N = 8$ a 256: libm $\\ge 10\\%$ mais lenta; Taylor, minimax e LUT $\\ge 10\\%$ mais rápidas",
+  H13 = "DCT / ($N^2 \\times$ chamada): [1,00; 1,15] em libm e LUT; $> 1{,}20$ nos polinômios",
+  H14 = "O sinal não muda o tempo da DCT ($< 2\\%$)",
+  H15 = "Ordem na DCT ($N \\ge 64$): Bhaskara < LUT < minimax < Taylor < libm",
+  H16 = "IC 95\\% com meia largura $\\le 2\\%$ em $\\ge 95\\%$ dos estratos",
+  H17 = "libm: $\\ge 10\\%$ mais instruções com $N = 256$, IPC estável",
+  H18 = "Menos erros de desvio com $N = 8$",
+  H19 = "Taylor, minimax e LUT: $\\ge 5\\%$ mais instruções com $N = 8$",
+  H20 = "Custo extra na DCT dos polinômios vem de IPC, não de instruções",
+  H21 = "Fotos: só Bhaskara altera pixels, em toda foto, e a fração cresce com N",
+  H22 = "Piso da conversão de cor $\\le 10^{-12}$, sem pixel alterado"
+)
+all_hyp <- bind_rows(
+  utils::read.csv(repo_path("data/derived", timing_campaign, "hypotheses.csv")) |> mutate(campaign = "timing"),
+  utils::read.csv(repo_path("data/derived", "2026-12-03_counters-r5", "hypotheses.csv")) |> mutate(campaign = "counters"),
+  outcomes |> mutate(campaign = "accuracy")
+) |>
+  mutate(order = as.integer(sub("H", "", hypothesis))) |>
+  arrange(order)
+writeLines(c(
+  "% Generated by analysis/2026-12-03_accuracy-r1.qmd from data/derived/*/hypotheses.csv. Do not edit.",
+  "\\begin{tabular}{llp{0.62\\linewidth}l}", "\\toprule",
+  "Hip. & Campanha & Previsão & Desfecho \\\\", "\\midrule",
+  sprintf("%s & %s & %s & %s \\\\", all_hyp$hypothesis, all_hyp$campaign, statements[all_hyp$hypothesis],
+          if_else(all_hyp$survives, "sobreviveu", "refutada")),
+  "\\bottomrule", "\\end{tabular}"
+), repo_path("report/generated", "tab-hypotheses.tex"))
+all_hyp |> select(hypothesis, campaign, survives, detail) |> knitr::kable()
+```
+
+## 11. Números para o relatório
+
+```{r}
+#| label: values
+fmt_sci <- function(x) {
+  e <- floor(log10(x))
+  sprintf("\\ensuremath{%s \\times 10^{%d}}", formatC(x / 10^e, format = "f", digits = 1, decimal.mark = "{,}"), e)
+}
+bh <- color |> filter(impl == "bhaskara")
+values <- list(
+  accuracyRuns = nrow(runs),
+  accuracyFailed = sum(!runs$ok),
+  accuracyPhotos = n_distinct(color$image),
+  accuracyBhaskaraDctErrTwoFiftySix = fmt_sci(dct |> filter(impl == "bhaskara", signal == "noise", n == 256) |> pull(rel_l2_err)),
+  accuracyLibmDctErrTwoFiftySix = fmt_sci(dct |> filter(impl == "libm", signal == "noise", n == 256) |> pull(rel_l2_err)),
+  accuracyBhaskaraMedianPsnrEight = formatC(median(bh$psnr_db[bh$n == 8]), format = "f", digits = 1, decimal.mark = "{,}"),
+  accuracyBhaskaraMedianPsnrTwoFiftySix = formatC(median(bh$psnr_db[bh$n == 256]), format = "f", digits = 1, decimal.mark = "{,}"),
+  accuracyBhaskaraMaxChangedPct = formatC(100 * max(bh$changed_fraction), format = "f", digits = 2, decimal.mark = "{,}"),
+  accuracyLutTrigErrMax = fmt_sci(max(trig$max_abs_err[trig$impl == "lut"])),
+  accuracyBhaskaraTrigErrMax = fmt_sci(max(trig$max_abs_err[trig$impl == "bhaskara"])),
+  accuracyLibmUlpMax = formatC(max(trig$max_ulp_err[trig$impl == "libm"]), format = "f", digits = 2, decimal.mark = "{,}"),
+  accuracyPolyUlpMax = formatC(max(trig$max_ulp_err[trig$impl %in% c("taylor", "minimax")]), format = "f", digits = 2, decimal.mark = "{,}"),
+  accuracyExactPsnrMin = formatC(min(c(img$psnr_db[img$impl != "bhaskara"], color$psnr_db[color$impl != "bhaskara"])),
+                                 format = "f", digits = 0),
+  accuracyBhaskaraGrayChangedMax = gsub(",", "\\\\,", format(max(img$n_changed_pixels[img$impl == "bhaskara"]), big.mark = ",")),
+  accuracyBhaskaraColorPsnrMin = formatC(min(bh$psnr_db), format = "f", digits = 0),
+  accuracyBhaskaraColorPsnrMax = formatC(max(bh$psnr_db), format = "f", digits = 0),
+  accuracyPhotosRefutingHTwentyOne = paste(unique(bh$image[bh$n_changed_pixels == 0]), collapse = ", "),
+  accuracyHTenIncreasing = sum(h10$increasing),
+  accuracyHTenPairs = nrow(h10),
+  accuracyColorFloorMax = fmt_sci(max(color$color_only_max_abs_err))
+)
+write_values_tex(values, campaign)
+tibble(name = names(values), value = unlist(values)) |> knitr::kable()
+```
+
+## 12. Interpretação
+
+A ser escrita por um membro do grupo. O que for formulado depois de ver os dados é marcado como pós-hoc.
