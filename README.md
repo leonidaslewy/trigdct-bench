@@ -23,11 +23,15 @@ make kodak                         # fotos Kodak em data/inputs/photos/originals
 make inputs reference              # sinais, imagens, fotos em PPM e referência em 256 bits (versionados, exceto os PPM)
 make build && make check           # compila e valida as implementações contra a referência
 make calibrate                     # inner por modo e N (data/designs/inner.csv)
-make design TYPE=micro R=10        # design de uma campanha (data/designs/)
+make design TYPE=timing R=50       # design de uma campanha (timing, accuracy ou counters) em data/designs/
 make run CAMPAIGN=<campanha>       # executa o design nesta máquina (data/raw/)
 make analyze                       # análises em build/analysis, tabelas em data/derived, figuras em results/figures
-make slides STAGE=e2               # slides/e2.pdf
+make report                        # relatório em build/report/main.pdf
+make slides STAGE=e3               # slides/e3.pdf
 ```
+
+`make` sozinho (alvo `all`) vai das entradas ao relatório sobre os dados brutos já versionados; as campanhas
+medem a máquina e rodam à parte, com `make run`.
 
 ## Estrutura
 

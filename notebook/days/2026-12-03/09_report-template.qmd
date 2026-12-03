@@ -1,0 +1,15 @@
+### Relatório com a classe acmart do Nix
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** relatório, acmart
+
+**Contexto.** A skill `report-writing` previa o pacote ACM Primary Article Template 2.14 em `report/template/`.
+O site da ACM bloqueia o download automático (página de bloqueio do Cloudflare), e o CTAN tem a acmart 2.22, mais
+nova que a 2.16 fixada pelo Nix.
+
+**O que foi feito.** O relatório usa a classe acmart 2.16 e o `ACM-Reference-Format.bst` do TeX Live fixado pelo
+`flake.nix`, sem cópia do template no repositório: assim a versão da classe é a mesma em qualquer máquina com o
+mesmo `flake.lock`. `report/main.tex` foi escrito do zero com `\documentclass[acmsmall,nonacm]{acmart}` e
+`babel` em português, na estrutura da skill. `make report` compila com latexmk em `build/report/main.pdf`; `make
+all` vai das entradas ao relatório. As referências de `report/references.bib` foram conferidas uma a uma no
+registro do editor ou na página dos autores (busca na web, 2026-12-03); o Leônidas valida a lista.

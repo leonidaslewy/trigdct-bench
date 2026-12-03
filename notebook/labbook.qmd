@@ -96,3 +96,7 @@ make                             # das entradas ao relatório
 {{< include days/2026-12-03/08_accuracy-plan.qmd >}}
 
 {{< include days/2026-12-03/09_report-template.qmd >}}
+
+{{< include days/2026-12-03/10_timing-analysis.qmd >}}
+
+{{< include days/2026-12-03/11_counters-analysis.qmd >}}

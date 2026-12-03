@@ -1,0 +1,37 @@
+### Análise da campanha timing
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-12-03_timing-r50, timing
+
+**O que foi feito.** `make run CAMPAIGN=2026-12-03_timing-r50` no commit 22edbcf, lançado desacoplado do
+terminal, com o carregador ligado e o computador parado (dados em `../../../data/raw/2026-12-03_timing-r50/`,
+análise em `../../../analysis/2026-12-03_timing-r50.qmd`). As 3750 execuções terminaram com código 0. Durante a
+campanha foram commitados o `Makefile` (alvos `all` e `report`) e o relatório, para a counters, que vinha em
+seguida, não encontrar a árvore suja; por isso o commit do fim (780cfe7) difere do início. O md5 do `build/bench`
+é o mesmo no início e no fim (28aad2ed…).
+
+**Esperado × obtido.**
+
+| impl | speedup sobre a libm por DCT (noise; N = 8 / 64 / 256) | média geométrica (DCT, 9 estratos) |
+|---|---|---|
+| Taylor | 1,11 / 1,22 / 1,21 | 1,18 |
+| LUT | 1,14 / 1,48 / 1,44 | 1,35 |
+| Bhaskara | 1,80 / 1,92 / 2,02 | 1,91 |
+| Minimax | 1,15 / 1,30 / 1,29 | 1,24 |
+
+- H11 refutada por um estrato: com sin e N = 8, minimax é 0,23 ns mais lenta que Taylor (IC 0,19 a 0,28). As
+  outras 45 comparações confirmam a previsão com IC sem o 0.
+- H12 refutada por um estrato: Taylor sin cai só 8,4% de N = 8 para 256 (razão 0,916, IC 0,913 a 0,918). A libm
+  cresce 15–16% e as outras quedas ficam entre 14% e 23%.
+- H13 sobrevive: libm 1,10–1,12 e LUT 1,12–1,13 com N ≥ 64; Taylor, minimax e Bhaskara 1,30–1,36.
+- H14 sobrevive: o sinal não muda o tempo além de 2% em nenhuma das 45 comparações.
+- H15 sobrevive: com N ≥ 64, Bhaskara < LUT < minimax < Taylor < libm, os 8 pares com IC sem o 0.
+- H16 sobrevive: os 75 estratos têm meia largura do IC abaixo de 2% da média (máximo 0,48%); CV mediano 0,37%.
+- Modelo linear em log(tempo): no micro, a implementação responde por 88% da variação, as interações com N por
+  7%; na DCT, N responde por 99,4% (o tempo cresce com N²) e a implementação por 0,6%; resíduos ≤ 0,1% da
+  variação nos dois modos.
+
+**Interpretação.** Rascunho do Claude, a revisar. Os padrões dos pilotos se repetiram com R = 50 e os dois modos
+intercalados: só dois estratos de N = 8 contrariaram as previsões. A razão micro → DCT maior nas implementações
+polinomiais aparece também com os dois modos na mesma ordem aleatória, então não vem do estado da máquina entre
+campanhas (era a dúvida que motivou o tipo timing). A explicação está na counters (`11_counters-analysis.qmd`).

@@ -1,0 +1,36 @@
+### Análise da campanha counters
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-12-03_counters-r5, counters
+
+**O que foi feito.** `make run CAMPAIGN=2026-12-03_counters-r5` logo depois da timing, no commit 780cfe7 (dados
+em `../../../data/raw/2026-12-03_counters-r5/`, análise em `../../../analysis/2026-12-03_counters-r5.qmd`). As 450
+execuções terminaram com código 0, e os cinco contadores contaram 100% do tempo em todas.
+
+**Esperado × obtido.** Por chamada de cos (inclinação da regressão; N = 8 / 64 / 256):
+
+| impl | instruções | ciclos | IPC | erros de desvio |
+|---|---|---|---|---|
+| libm | 109 / 119 / 121 | 43 / 50 / 50 | 2,55 / 2,39 / 2,40 | 0,00 / 0,18 / 0,11 |
+| Taylor | 64 / 64 / 64 | 40 / 34 / 34 | 1,61 / 1,86 / 1,92 | 0,36 / 0,22 / 0,20 |
+| LUT | 63 / 62 / 62 | 43 / 34 / 34 | 1,45 / 1,84 / 1,86 | 0,42 / 0,25 / 0,24 |
+| Bhaskara | 50 / 49 / 49 | 20 / 22 / 21 | 2,53 / 2,21 / 2,37 | 0,00 / 0,11 / 0,05 |
+| Minimax | 64 / 63 / 63 | 36 / 32 / 31 | 1,75 / 1,97 / 2,02 | 0,33 / 0,22 / 0,20 |
+
+- H17 sobrevive: as instruções por chamada da libm crescem 10,6% (sin) e 10,9% (cos) de N = 8 para 256; a razão
+  do IPC fica em 0,95 (IC 0,947 a 0,952) e 0,94 (IC 0,912 a 0,960), por pouco dentro do critério.
+- H18 refutada em 7 de 10 estratos: em Taylor, LUT e minimax (sin e cos) e em Bhaskara sin, há **mais** erros de
+  desvio com N = 8 que com N = 256, o contrário do previsto. Só a libm (sin e cos) e Bhaskara cos seguem a
+  previsão.
+- H19 refutada nos 6 estratos: Taylor, minimax e LUT executam o mesmo número de instruções por chamada em todo N
+  (razões de 0,996 a 1,005).
+- H20 sobrevive nos 20 testes: a razão de ciclos reproduz a razão de tempo da timing em todo estrato, e nas
+  implementações polinomiais a razão de instruções fica em 1,09–1,13 enquanto a de ciclos fica em 1,30–1,36.
+
+**Interpretação.** Rascunho do Claude, a revisar. **Pós-hoc:** a queda do tempo de Taylor, minimax e LUT com N
+não vem de menos instruções (H19 refutada), e sim de IPC maior com N grande, junto com menos erros de previsão de
+desvio. A primeira explicação que o Claude levantou (com N = 8 os quadrantes alternariam mais entre chamadas
+vizinhas) foi conferida nos próprios ângulos, sem medição nova, e não se sustenta: a fração de chamadas em que o
+quadrante da redução muda é 0,66 com N = 8, 0,74 com N = 64 e 0,75 com N = 256. A causa dos erros de desvio a
+mais com N = 8 fica em aberto. Na libm, o tempo maior com N vem de mais instruções (H17), como previsto; que a causa seja o caminho curto da glibc para ângulos
+pequenos não foi verificado no código. Na DCT, o custo extra por termo das implementações polinomiais é de IPC (H20).
