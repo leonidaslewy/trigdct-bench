@@ -77,7 +77,10 @@ fica "pendente" até um membro do grupo preenchê-la.
   design timing e rever o plano antes dos dados; fotos sem limite de tamanho e PPM fora do git, com md5 em
   `photos.csv`; `n_pixels` no `acc-color`; campanha counters: perf no runner e nos metadados,
   `src/r/design-counters.R`, leitura dos contadores no `common.R`, design `2026-12-03_counters-r5` e plano (H17 a
-  H20)
+  H20); com o computador livre para medir, por pedido do usuário: rodar as campanhas timing, counters e accuracy,
+  plano da accuracy (H8 a H10, H21, H22), análises das três campanhas com modelo linear, figuras e macros, busca e
+  conferência das referências, relatório completo (menos a interpretação, a URL e a validação), slides da E3,
+  alvos `make all` e `make report`
 - **Arquivos criados ou alterados:** `src/r/design-timing.R`, `data/designs/2026-12-03_timing-r50.csv`,
   `Makefile`, `CLAUDE.md`, `.claude/skills/experiment-design/SKILL.md`, `notebook/campaign-ideas.md`,
   `notebook/labbook.qmd`, `notebook/days/2026-12-03/`; `flake.nix`, `src/r/fetch-kodak.R`, `src/r/photos.R`,
@@ -88,6 +91,7 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Critério de aceitação:** o design tem as 90 combinações com 50 réplicas cada, cada réplica com todas as
   combinações dos dois modos misturadas; hipóteses escritas antes dos dados; PPM idênticos aos PNG, `make check`
   passando com as fotos, reconstrução pela diferença conferida no R
-- **Validação humana:** pendente (conferir as hipóteses H11 a H16 e H17 a H20 antes de rodar; revisar o código de
-  `acc-color` e a conversão de cor)
+- **Validação humana:** pendente. Conferir: hipóteses H11 a H22 (o usuário autorizou rodar as campanhas sem
+  revisar antes); código de `acc-color` e a conversão de cor; as 17 referências de `report/references.bib`; todo o
+  texto do relatório e dos slides; as interpretações marcadas como rascunho nas entradas 10 a 12 do caderno
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`

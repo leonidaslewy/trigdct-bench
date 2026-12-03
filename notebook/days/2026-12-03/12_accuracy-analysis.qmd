@@ -1,0 +1,30 @@
+### Análise da campanha accuracy
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-12-03_accuracy-r1, accuracy, fotos
+
+**O que foi feito.** `make run CAMPAIGN=2026-12-03_accuracy-r1` no commit 36be2c5, depois da timing e da counters
+(dados em `../../../data/raw/2026-12-03_accuracy-r1/`, análise em `../../../analysis/2026-12-03_accuracy-r1.qmd`).
+As 525 execuções terminaram com código 0. A primeira renderização falhou porque `read_campaign()` duplicava as
+colunas `image` e `resolution` (vinham do design e da saída do driver); corrigido em `src/r/common.R`. A grade de
+fotos saiu com fundo preto e sem títulos na primeira versão e foi refeita.
+
+**Esperado × obtido.**
+
+- H8 sobrevive: os 30 estratos ficam abaixo do `tol_abs`. libm até 0,51 ulp; Taylor e minimax até 1,47 ulp; LUT até
+  9,1e-14 (nos ângulos da DCT, só o arredondamento da redução); Bhaskara até 1,6e-3.
+- H9 refutada: Bhaskara não altera nenhum pixel no gradient (todo N e resolução) nem no checker com N = 8, onde o
+  PSNR fica em 296 dB. A parte do PSNR que cai com N vale nas 6 combinações imagem × resolução; libm, Taylor,
+  minimax e LUT não alteram nenhum pixel.
+- H10 refutada: o erro cresce com N em 9 de 15 pares. Com o impulso, as quatro implementações exatas têm erro
+  menor com N = 256 que com 64; com Bhaskara (noise e sine), o erro de N = 64 é maior que o de 256.
+- H21 refutada por uma combinação: Bhaskara não altera pixel na kodim16 com N = 8. Nas outras, a fração de pixels
+  alterados cresce com N nas 24 fotos; as quatro exatas não alteram nenhum pixel.
+- H22 sobrevive: piso da conversão de cor de até 1,1e-13 níveis, nenhum pixel alterado por ela, nenhuma diferença
+  cortada.
+- O erro de toda DCT ficou abaixo do limite teórico (45 de 45).
+
+**Interpretação.** Rascunho do Claude, a revisar. **Pós-hoc:** Bhaskara não altera pixels onde o bloco tem pouca
+variação (o checker tem casas de 40 px, então quase todo bloco de 8 × 8 é constante, e o gradient é suave); o erro
+dela aparece nas bordas e nas regiões claras das fotos. Com libm, Taylor, minimax e LUT, o erro da DCT é o da
+soma em precisão dupla, e não o do cosseno: as quatro têm praticamente o mesmo erro relativo.
