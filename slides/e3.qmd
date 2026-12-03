@@ -1,0 +1,208 @@
+---
+title: "Seno e cosseno dentro da DCT"
+subtitle: "Etapa 3: resultados finais"
+author: "Leônidas Lewy"
+institute: "Análise de Desempenho (INF01146/CMP223), UFRGS, 2026/2 · dezembro de 2026"
+lang: pt-BR
+format:
+  beamer:
+    aspectratio: 169
+    fontsize: 10pt
+    navigation: empty
+    section-titles: false
+    header-includes:
+      - \renewcommand{\arraystretch}{1.25}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+root <- ".."
+der <- \(c, f) read.csv(file.path(root, "data/derived", c, f))
+fig <- \(name) file.path(root, "results/figures", paste0(name, ".pdf"))
+num <- \(x, d = 2) formatC(x, format = "f", digits = d, decimal.mark = ",")
+timing <- "2026-12-03_timing-r50"
+counters <- "2026-12-03_counters-r5"
+accuracy <- "2026-12-03_accuracy-r1"
+geo <- der(timing, "geomean-speedup.csv")
+g <- \(m, i) num(geo$geomean_speedup[geo$mode == m & geo$impl == i])
+hyp <- bind_rows(
+  der(timing, "hypotheses.csv") |> mutate(campaign = "timing"),
+  der(counters, "hypotheses.csv") |> mutate(campaign = "counters"),
+  der(accuracy, "hypotheses.csv") |> mutate(campaign = "accuracy")
+)
+pilot <- bind_rows(der("2026-11-08_micro-r10", "comparisons.csv"), der("2026-11-08_dct-r10", "comparisons.csv")) |>
+  filter(impl == "cordic")
+cordic_range <- sprintf("%.0f a %.0f", min(1 / pilot$speedup), max(1 / pilot$speedup))
+summ <- der(timing, "summary.csv")
+max_hw <- num(100 * max(summ$rel_half_width))
+ratio <- der(timing, "micro-to-dct.csv") |> filter(n >= 64)
+rng <- \(x) sprintf("%s a %s", num(min(x)), num(max(x)))
+ratio_ll <- rng(ratio$ratio[ratio$impl %in% c("libm", "lut")])
+ratio_poly <- rng(ratio$ratio[ratio$impl %in% c("taylor", "minimax", "bhaskara")])
+h20 <- der(counters, "h20.csv") |> filter(n >= 64, polynomial)
+instr_poly <- rng(h20$est[h20$quantity == "instructions"])
+cyc_poly <- rng(h20$est[h20$quantity == "cycles"])
+h17 <- der(counters, "h17.csv") |> filter(quantity == "instructions")
+libm_more <- sprintf("%.0f%%", 100 * (mean(h17$est) - 1))
+acc_dct <- der(accuracy, "dct.csv") |> filter(signal == "noise", n == 256)
+sci <- \(x) sub("e-0?", "e-", formatC(x, format = "e", digits = 1))
+err_libm <- sci(acc_dct$rel_l2_err[acc_dct$impl == "libm"])
+err_bh <- sci(acc_dct$rel_l2_err[acc_dct$impl == "bhaskara"])
+comp <- der(timing, "comparisons.csv") |> filter(mode == "dct", stratum == "noise", n == 256)
+sp256 <- \(i) num(comp$speedup[comp$impl == i])
+n_runs <- c(timing = nrow(read.csv(file.path(root, "data/designs", paste0(timing, ".csv")))),
+            counters = nrow(read.csv(file.path(root, "data/designs", paste0(counters, ".csv")))),
+            accuracy = nrow(read.csv(file.path(root, "data/designs", paste0(accuracy, ".csv")))))
+```
+
+## Objeto e pergunta
+
+- **Macro:** DCT-II ortonormal por somatório direto, N = 8, 64 e 256 (o bloco do JPEG é N = 8).
+- **Micro:** a implementação de seno e cosseno chamada a cada termo.
+
+| | Método |
+|---|---|
+| libm | a do sistema (glibc, referência) |
+| Taylor | série de Maclaurin, grau 17/16 |
+| LUT | tabela de 4096 pontos por quadrante |
+| Bhaskara | aproximação racional do século VII |
+| Minimax | polinômios minimax do fdlibm |
+
+**Pergunta:** quanto a escolha do seno e do cosseno muda o tempo e o erro da DCT, e qual usar para cada orçamento
+de erro e de tempo?
+
+## O que mudou desde a etapa 2
+
+- **CORDIC fora:** nos pilotos, `r cordic_range` vezes o tempo da libm; não disputava com as outras e dominava o custo.
+  Os dados dele ficam nos pilotos.
+- **Tempo numa campanha só (timing):** chamada isolada e DCT na mesma ordem aleatória, R = 50.
+- **Contadores de hardware (perf):** para explicar as diferenças de tempo.
+- **Fotos coloridas:** as 24 do conjunto Kodak, ida e volta RGB → YCbCr → DCT 2D → RGB.
+
+## Projeto experimental
+
+| Campanha | Fatores | R | Execuções |
+|---|---|---|---|
+| timing | impl × N × (função ou sinal) | 50 | `r n_runs[["timing"]]` |
+| counters | impl × N × função; 2 níveis de `inner` | 5 | `r n_runs[["counters"]]` |
+| accuracy | impl × N × (função, sinal, imagem, foto) | 1 | `r n_runs[["accuracy"]]` |
+
+- Fatorial completo gerado por código (`DoE.base`), semente fixa, ordem aleatória; cada réplica é um processo
+  novo.
+- Hipóteses e plano de análise no caderno **antes** dos dados de cada campanha.
+- Coleta e análise separadas (duas fases); dados brutos imutáveis; ambiente fixado pelo Nix.
+
+## Tempo por DCT
+
+:::: {.columns}
+::: {.column width="60%"}
+![](`r fig("fig-2026-12-03_timing-r50-dct-time")`)
+:::
+::: {.column width="40%"}
+Speedup sobre a libm (média geométrica dos 9 estratos):
+
+- Bhaskara: `r g("dct", "bhaskara")`
+- LUT: `r g("dct", "lut")`
+- Minimax: `r g("dct", "minimax")`
+- Taylor: `r g("dct", "taylor")`
+
+IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estratos.
+:::
+::::
+
+## Uma chamada custa diferente dentro da DCT
+
+:::: {.columns}
+::: {.column width="55%"}
+![](`r fig("fig-2026-12-03_timing-r50-micro-ratio")`)
+:::
+::: {.column width="45%"}
+- Tempo da DCT / (N² × tempo de uma chamada de cos), na mesma campanha.
+- Com N ≥ 64: libm e LUT, `r ratio_ll`; polinômios, `r ratio_poly`.
+- Por isso a LUT, mais lenta que minimax isolada, ganha dele na DCT.
+:::
+::::
+
+## Por quê: contadores de hardware
+
+:::: {.columns}
+::: {.column width="55%"}
+![](`r fig("fig-2026-12-03_counters-r5-micro-ratio")`)
+:::
+::: {.column width="45%"}
+- Na DCT, os polinômios executam `r instr_poly` vezes as instruções de N² chamadas, mas gastam `r cyc_poly`
+  vezes os ciclos: o custo extra é IPC menor, não mais instruções.
+- A libm fica mais lenta com N porque executa `r libm_more` mais instruções por chamada com N = 256.
+- Taylor, minimax e LUT ficam mais rápidas com N com as mesmas instruções: IPC maior e menos erros de desvio
+  (causa em aberto).
+:::
+::::
+
+## Precisão × tempo
+
+:::: {.columns}
+::: {.column width="60%"}
+![](`r fig("fig-2026-12-03_accuracy-r1-tradeoff")`)
+:::
+::: {.column width="40%"}
+- Todas ficam abaixo do erro máximo previsto (`tol_abs`).
+- libm, Taylor, minimax e LUT: erro relativo da DCT de `r err_libm` com N = 256, dominado pela soma em
+  precisão dupla, não pelo cosseno.
+- Bhaskara: a mais rápida, com erro relativo de `r err_bh`.
+:::
+::::
+
+## Fotos: onde o erro aparece
+
+![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=80%}
+
+Pixels alterados (vermelho) na ida e volta da kodim23; só a Bhaskara altera pixels.
+
+## Hipóteses
+
+```{r}
+#| label: hypotheses
+hyp |>
+  arrange(as.integer(sub("H", "", hypothesis))) |>
+  transmute(Hipótese = hypothesis, Campanha = campaign, Desfecho = if_else(survives, "sobreviveu", "refutada")) |>
+  knitr::kable()
+```
+
+## Recomendações
+
+- **Erro da DCT igual ao da libm:** LUT (`r sp256("lut")` vez a libm com N = 256), se N divide o tamanho da
+  tabela; para ângulos quaisquer, minimax (`r sp256("minimax")` vez).
+- **Erro relativo de até 1e-3 aceitável** (pré-visualização, estimativas): Bhaskara (`r sp256("bhaskara")` vezes);
+  altera pixels visíveis, então não serve para compressão.
+- Medir a função isolada superestima o ganho dos polinômios dentro da DCT.
+- **Referência e portabilidade:** libm.
+- Validade: esta máquina (AMD Ryzen 5 5500U, glibc 2.42, clang 21); outra arquitetura exige nova medição.
+
+## Limitações
+
+- Uma máquina; nenhuma configuração de CPU controlada (frequência, turbo, SMT), só registrada.
+- A LUT não interpola nos ângulos da DCT (4096 é múltiplo de todo N): em ângulos quaisquer o erro seria 1,8e-8.
+- CORDIC só nos pilotos.
+- Hipóteses de imagens e fotos confirmatórias: parte dos resultados já tinha sido vista antes do plano.
+
+## Reprodutibilidade
+
+- `nix develop` e depois `make`: das entradas ao relatório, sobre os dados brutos versionados.
+- `make design` e `make run` geram e executam cada campanha; o runner recusa árvore suja e dados existentes.
+- Caderno de laboratório com plano (antes) e análise (depois) de cada campanha; tentativas que falharam
+  registradas.
+
+## Uso de IA (seção 5.3)
+
+- **Agente:** Claude Code, modelo claude-opus-5-5; ações aprovadas pelo autor, em partes no modo automático.
+- **Dados fornecidos:** especificação, aulas, plano, repositório e dados medidos.
+- **Fluxo:** pedido → proposta do agente → decisão do autor → ajuste → commit; registro por sessão em
+  `notebook/ai-log.md`, transcrições guardadas.
+- **Critérios:** `make check` contra 256 bits; hipóteses antes dos dados; referências conferidas no editor.
+- **Com ajuda de IA:** código C e R, runner, análises, figuras, rascunho do relatório e destes slides.
+- **Decisões do autor:** implementações, fatores, exclusão do CORDIC, fotos.
