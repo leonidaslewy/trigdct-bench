@@ -1,0 +1,193 @@
+%% Final report of trigdct-bench (skill report-writing). Built by `make report` into build/report/main.pdf.
+%% Class: acmart 2.16, pinned by the Nix flake (the ACM site blocks automated downloads of the template
+%% package; lab notebook, 2026-12-03).
+\documentclass[acmsmall,nonacm]{acmart}
+\usepackage[brazilian]{babel}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\setcopyright{none}
+
+% Numbers of the results: one file per campaign, written by analysis/<campaign>.qmd (never edited by hand).
+\InputIfFileExists{generated/values-2026-11-08_micro-r10.tex}{}{}
+\InputIfFileExists{generated/values-2026-11-08_dct-r10.tex}{}{}
+\InputIfFileExists{generated/values-2026-12-03_timing-r50.tex}{}{}
+\InputIfFileExists{generated/values-2026-12-03_counters-r5.tex}{}{}
+\InputIfFileExists{generated/values-2026-12-03_accuracy-r1.tex}{}{}
+
+% Text still to be written or validated by the group: printed in red so that nothing slips into the final PDF.
+\newcommand{\pendente}[1]{\textcolor{red}{[#1]}}
+
+\graphicspath{{../results/figures/}}
+
+\begin{document}
+
+\title{Custo e precisão de implementações de seno e cosseno numa DCT-II por somatório direto}
+
+\author{Leônidas Lewy}
+\affiliation{%
+  \institution{Instituto de Informática, Universidade Federal do Rio Grande do Sul}
+  \city{Porto Alegre}
+  \country{Brasil}}
+
+\begin{abstract}
+  \pendente{Resumo: pergunta, método e principais resultados com números (macros da análise). Escrever por
+  último.}
+\end{abstract}
+
+\maketitle
+
+\section{Introdução}
+
+A transformada discreta do cosseno (DCT) é a base da compressão de imagens com perdas desde a sua proposta por
+\citet{ahmed1974dct}; o JPEG a aplica em blocos de $8 \times 8$ pixels \cite{wallace1991jpeg}. Implementações de
+produção usam algoritmos rápidos com os cossenos pré-calculados \cite{loeffler1989fastdct}. Este trabalho estuda o
+outro extremo: a DCT-II ortonormal por somatório direto, em que cada termo chama uma função de cosseno. Nessa forma,
+o custo e o erro da DCT dependem diretamente de como o cosseno é calculado, o que a torna uma carga de trabalho
+controlada para comparar implementações de funções trigonométricas.
+
+Funções elementares podem ser calculadas por polinômios, tabelas ou algoritmos de deslocamento e soma, sempre
+precedidos de uma redução de argumento \cite{muller2016elementary, cody1980elefunt}. A libm do sistema é o caso de
+referência: a da glibc erra no máximo uma unidade na última casa (ulp) em seno e cosseno de precisão dupla
+\cite{gladman2025accuracy}. As alternativas trocam precisão por tempo: polinômios de Taylor e de aproximação minimax
+\cite{chevillard2010sollya}, tabelas com interpolação, a aproximação racional de Bhaskara~I, com erro da ordem de
+$10^{-3}$ \cite{stroethoff2014bhaskara}, e o CORDIC \cite{volder1959cordic}.
+
+\paragraph{Pergunta de pesquisa.} Como a implementação de seno e cosseno afeta o tempo e o erro numérico de uma
+DCT-II ortonormal por somatório direto, e qual implementação escolher para cada orçamento de erro e de tempo?
+
+\paragraph{Hipóteses.} As hipóteses foram registradas no caderno de laboratório antes da coleta de cada campanha
+(H1 a H22); a Seção~\ref{sec:discussao} dá o desfecho de cada uma. \pendente{Listar as hipóteses principais em uma
+frase cada.}
+
+\paragraph{Medição de desempenho.} O método segue \citet{jain1991art}: definição do sistema e das métricas, projeto
+experimental fatorial e réplicas independentes. A ordem das execuções é aleatorizada, e o tamanho do ambiente do
+processo também, porque ele muda o alinhamento da pilha e pode inverter conclusões \cite{mytkowicz2009wrongdata}.
+Os resultados são relatados com intervalos de confiança, como recomendam \citet{hoefler2015benchmarking}. Contadores
+de hardware explicam diferenças de tempo, mas variam entre execuções e entre ferramentas
+\cite{weaver2008counters}; por isso só são comparados dentro da mesma máquina. Coleta e análise seguem a
+metodologia em duas fases e o fluxo reprodutível com controle de versão e caderno de laboratório de
+\citet{stanisic2015workflow}.
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+\subsection{Sistema sob teste}
+
+O sistema é a DCT-II ortonormal por somatório direto,
+\[
+  X_k = \alpha_k \sum_{n=0}^{N-1} x_n \cos\theta(n,k), \qquad \theta(n,k) = \frac{\pi (2n+1) k}{2N},
+\]
+com $\alpha_0 = \sqrt{1/N}$ e $\alpha_k = \sqrt{2/N}$ para $k > 0$, chamando uma implementação de seno e cosseno a
+cada termo, por um ponteiro de função comum a todas. A inversa (DCT-III) usa a mesma implementação e serve para
+medir o erro de reconstrução. Nas imagens, a DCT 2D é aplicada em blocos $N \times N$, como no JPEG.
+
+\paragraph{Implementações.} Todas, menos a libm, fazem a própria redução de argumento, que faz parte do algoritmo
+medido:
+\begin{itemize}
+  \item \textbf{libm}: \texttt{sin} e \texttt{cos} da biblioteca do sistema (glibc no Linux);
+  \item \textbf{Taylor}: polinômios de Maclaurin de grau 17 (seno) e 16 (cosseno), regra de Horner, redução de
+        Cody--Waite por $\pi/2$ \cite{cody1980elefunt};
+  \item \textbf{minimax}: polinômios minimax de grau 13 e 14 com os coeficientes do fdlibm, mesma redução;
+  \item \textbf{LUT}: tabela de seno com 4096 intervalos por quadrante (32~KiB) e interpolação linear;
+  \item \textbf{Bhaskara}: $\sin r \approx 16r(\pi-r)/(5\pi^2 - 4r(\pi-r))$ em $[0,\pi]$ \cite{stroethoff2014bhaskara};
+  \item \textbf{CORDIC}: modo de rotação em ponto flutuante, 56 iterações \cite{volder1959cordic}; só nos pilotos
+        (Seção~\ref{sec:pilotos}).
+\end{itemize}
+
+\subsection{Plataforma}
+
+\pendente{Tabela da plataforma gerada a partir dos metadados da campanha (CPU, SO, núcleo, compilador, libm,
+flags), em \texttt{report/generated/}.} O código é C11 compilado com o clang fixado pelo Nix, com
+\texttt{-std=c11 -O2 -ffp-contract=off}; a última flag impede o compilador de fundir multiplicação e soma de modo
+diferente em cada arquitetura. Nenhuma configuração de CPU (frequência, turbo, SMT, afinidade) foi alterada; o
+estado da máquina é registrado no início e no fim de cada campanha e a cada execução.
+
+\subsection{Métricas}
+
+\begin{itemize}
+  \item Tempo: nanossegundos por chamada de seno ou cosseno (modo micro) e por DCT (modo dct), medidos com
+        \texttt{CLOCK\_MONOTONIC\_RAW} numa região que dura pelo menos 10~ms, depois de três repetições de
+        aquecimento.
+  \item Erro das funções: erro absoluto e em ulp contra uma referência de 256 bits calculada com MPFR
+        \cite{fousse2007mpfr}, nos ângulos exatos da DCT.
+  \item Erro da DCT: erro relativo na norma $L_2$ contra a DCT da mesma entrada em 256 bits, erro de reconstrução e
+        erro de Parseval.
+  \item Imagens: PSNR e número de pixels alterados depois do arredondamento para 8 bits, em três imagens sintéticas
+        em tons de cinza e nas 24 fotos coloridas do conjunto Kodak \cite{franzen2013kodak}, convertidas para YCbCr.
+  \item Contadores de hardware: ciclos, instruções, erros de previsão de desvio e acessos e falhas na cache L1 de
+        dados, por operação.
+\end{itemize}
+
+\subsection{Projeto experimental}
+
+Os fatores são a implementação, $N \in \{8, 64, 256\}$, a função (seno ou cosseno, no micro) e o sinal de entrada
+(impulso, senoide ou ruído, na DCT). Cada campanha é um fatorial completo gerado por código com DoE.base
+\cite{gromping2018doebase} e semente fixa; cada réplica é um processo novo, e as execuções dos dois modos ficam
+misturadas numa única ordem aleatória. O número de réplicas da campanha de tempo (R = 50) vem dos pilotos, para
+um IC 95\% de $\pm 2\%$ da média. \pendente{Tabela das campanhas: tipo, fatores, réplicas e execuções.}
+
+\subsection{Plano de análise}
+
+Médias com IC 95\% (t de Student) por estrato; diferenças contra a libm por Welch; speedup sobre a libm com IC por
+bootstrap; modelo linear em $\log(\text{tempo})$ com ANOVA e diagnóstico dos resíduos. Toda análise é feita
+primeiro por estrato, e só se agrega quando o efeito tem a mesma direção em todos.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Pilotos}
+\label{sec:pilotos}
+
+\pendente{Resultados dos pilotos com o CORDIC e o motivo da exclusão.}
+
+\subsection{Tempo}
+
+\pendente{Figuras da campanha timing: ns por chamada e tempo por DCT por implementação e N, com IC; speedups;
+razão micro $\to$ DCT; modelo linear.}
+
+\subsection{Contadores de hardware}
+
+\pendente{Instruções, ciclos, IPC, desvios e cache por chamada.}
+
+\subsection{Precisão}
+
+\pendente{Erros das funções contra o \texttt{tol\_abs}; erro da DCT por N; imagens e fotos; grade de imagens
+reconstruídas.}
+
+\subsection{Tempo $\times$ erro}
+
+\pendente{Dispersão tempo por DCT contra erro relativo, por implementação e N.}
+
+\section{Discussão}
+\label{sec:discussao}
+
+\pendente{Interpretação; desfecho de cada hipótese (refutada ou sobrevivente).}
+
+\paragraph{Limitações.} Os resultados valem para as máquinas e versões usadas. Há uma máquina por arquitetura, com
+a arquitetura confundida com o sistema operacional, o compilador e a libm; diferenças entre máquinas são
+associações, não efeitos causais. Nenhuma configuração de CPU foi controlada. A LUT tem 4096 intervalos por
+quadrante, múltiplo de todo N usado, então nos ângulos da DCT ela não interpola: o erro medido é o arredondamento
+da redução, não o do método em ângulos quaisquer ($1{,}8 \times 10^{-8}$), e o tempo inclui a interpolação. O
+CORDIC só foi medido nos pilotos. \pendente{Completar com o que a análise mostrar.}
+
+\section{Conclusões e recomendações}
+
+\pendente{Qual implementação usar para cada orçamento de erro e de tempo, por N e por máquina.}
+
+\section{Reprodutibilidade}
+
+Código, dados brutos, designs, análises e caderno de laboratório estão no repositório do projeto
+\pendente{URL e commit}. O ambiente é fixado por um flake do Nix; dentro de \texttt{nix develop}, \texttt{make}
+reproduz da compilação a este PDF. \pendente{Sequência de comandos.}
+
+\section{Uso de ferramentas de IA}
+
+\pendente{Os seis itens da seção 5.3 da especificação, a partir de \texttt{notebook/ai-log.md}: agente, modo de
+uso, dados fornecidos, fluxo de trabalho, critérios de aceitação, validação humana e o que foi feito com ajuda de
+IA.}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
