@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+dct,minimax,,8,noise,35990,3,23588613,35990,655.42131147540988,4700.2110176845526,1,1396

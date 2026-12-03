@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+dct,bhaskara,,64,noise,500,3,14964262,500,29928.524000000001,37.84495769547587,1,1396

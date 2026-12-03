@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+micro,libm,sin,8,,47557,3,32649750,3043648,10.727176730029228,435054.49267349934,1,978

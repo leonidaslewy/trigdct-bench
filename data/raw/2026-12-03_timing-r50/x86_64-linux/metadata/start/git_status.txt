@@ -1,0 +1,3 @@
+ M notebook/labbook.qmd
+?? data/raw/2026-12-03_timing-r50/
+?? notebook/days/2026-12-03/08_accuracy-plan.qmd

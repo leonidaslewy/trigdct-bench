@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+dct,bhaskara,,64,impulse,500,3,15002954,500,30005.907999999999,57.558610104574328,1,1396

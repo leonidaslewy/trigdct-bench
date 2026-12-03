@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+dct,libm,,8,impulse,35990,3,26991629,35990,749.97579883300921,11885.376210864652,1,978

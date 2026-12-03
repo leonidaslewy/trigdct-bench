@@ -1,0 +1,2 @@
+run_order,start_utc,end_utc,exit_status,load_1m_start,temp_max_c_start,freq_mhz_mean_start,ac_online_start,cpu_speed_limit_start,temp_max_c_end
+1482,2026-12-03T13:09:50.159Z,2026-12-03T13:09:50.283Z,0,1.24,64.6,2561,1,NA,64.8

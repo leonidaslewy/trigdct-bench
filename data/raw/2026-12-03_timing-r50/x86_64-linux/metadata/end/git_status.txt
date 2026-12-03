@@ -1,0 +1,10 @@
+ M .claude/skills/report-writing/SKILL.md
+ M CLAUDE.md
+ M README.md
+ M notebook/labbook.qmd
+?? analysis/2026-12-03_accuracy-r1.qmd
+?? analysis/2026-12-03_counters-r5.qmd
+?? analysis/2026-12-03_timing-r50.qmd
+?? data/raw/2026-12-03_timing-r50/
+?? notebook/days/2026-12-03/08_accuracy-plan.qmd
+?? notebook/days/2026-12-03/09_report-template.qmd
