@@ -23,7 +23,11 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: inputs kodak reference build check calibrate design run analyze slides print-flags
+.PHONY: all inputs kodak reference build check calibrate design run analyze report slides print-flags
+
+# Default target: from the inputs to the report, over the raw data already in data/raw (campaigns are run
+# separately with make run, because they measure this machine).
+all: inputs reference build check analyze report
 
 inputs: $(SIGNALS) $(IMAGE_FILES) $(PHOTOS)
 
@@ -78,6 +82,11 @@ run: build/bench build/check
 # results/figures/ and report/generated/.
 analyze:
 	cd analysis && quarto render
+
+# Report (skill report-writing): build/report/main.pdf.
+report:
+	mkdir -p build/report
+	cd report && BIBINPUTS=.: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/report main.tex
 
 # Stage slides (skill stage-delivery): slides/<stage>.pdf, next to the source.
 slides:
