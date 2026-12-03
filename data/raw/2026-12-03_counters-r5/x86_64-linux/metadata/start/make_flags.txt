@@ -1,0 +1,4 @@
+CC=clang
+CPPFLAGS=-D_DEFAULT_SOURCE
+CFLAGS=-std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror
+LDLIBS=-lm

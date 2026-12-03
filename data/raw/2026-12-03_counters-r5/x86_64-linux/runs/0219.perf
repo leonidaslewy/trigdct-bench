@@ -1,0 +1,7 @@
+# started on Thu Dec  3 10:19:54 2026
+
+238619998,,cycles:u,63053730,100.00,,
+458435564,,instructions:u,63053730,100.00,,
+879766,,branch-misses:u,63053730,100.00,,
+262089623,,L1-dcache-loads:u,63053730,100.00,,
+4128,,L1-dcache-load-misses:u,63053730,100.00,,

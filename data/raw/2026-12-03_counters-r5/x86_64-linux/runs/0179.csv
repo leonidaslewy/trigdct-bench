@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+micro,taylor,cos,64,,1368,3,48473829,5603328,8.65089978669819,87551.999999979555,1,1396
