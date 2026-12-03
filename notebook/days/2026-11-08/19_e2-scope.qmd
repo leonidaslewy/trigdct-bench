@@ -1,0 +1,14 @@
+### Escopo da apresentação da etapa 2
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** e2, slides
+
+**O que foi feito.** O Leônidas decidiu apresentar a etapa 2 sem a campanha accuracy e com pouco sobre
+resultados: o foco é a estrutura do projeto e o começo das medições, e os resultados ficam para a etapa 3.
+Slides em `slides/e2.qmd` (`make slides STAGE=e2`), na ordem da skill `stage-delivery`: objeto e pergunta,
+mudanças desde a proposta, ambiente, métricas, projeto experimental, medição em duas fases, reprodutibilidade e
+caderno, um slide de resultados do piloto, dificuldades, uso de IA e próximos passos. Os números do ambiente e
+dos resultados são lidos dos metadados e de `data/derived/` no momento da renderização.
+
+**Próximos passos.**
+- [ ] Repetir a campanha accuracy (`18_accuracy-rerun-plan.qmd`) antes da etapa 3.
