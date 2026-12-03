@@ -1,0 +1,53 @@
+### Plano da campanha accuracy com fotos
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** 2026-12-03_accuracy-r1, accuracy, fotos
+
+**Contexto.** Substitui `18_accuracy-rerun-plan.qmd`. A accuracy muda em relação ao plano de 2026-11-08
+(`14_accuracy-plan.qmd`): sem o CORDIC (`04_drop-cordic.qmd`) e com o modo `acc-color` nas 24 fotos Kodak
+(`03_color-photos.qmd` e `05_photos-any-size.qmd`). O Leônidas decidiu rodar agora só com as Kodak; as fotos dele
+entram depois numa campanha accuracy própria, só com o modo `acc-color`. Design:
+`data/designs/2026-12-03_accuracy-r1.csv`, com acc-trig (5 × 2 × 3 = 30), acc-dct (5 × 3 × 3 = 45), acc-image
+(5 × 3 × 3 × 2 = 90) e acc-color (5 × 3 × 24 = 360), 525 execuções, R = 1. A campanha roda depois da timing e da
+counters, nunca junto com elas.
+
+**Dados vistos antes deste plano.** Esta campanha não é um teste cego:
+
+- os erros de sin, cos e da DCT com libm aparecem no `make check` (`08_c-code.qmd`);
+- hoje o Claude imprimiu 25 linhas do modo acc-image da tentativa interrompida
+  (`17_accuracy-interrupted.qmd`), que não era para ser analisada: Bhaskara com PSNR de 55 a 105 dB e 263 390
+  pixels alterados no checker 720p com N = 256; LUT, minimax, Taylor e libm de 274 a 302 dB, sem pixel alterado;
+- nas fotos, a kodim23 com Bhaskara (24 pixels alterados com N = 8, 4078 com N = 256) e com LUT, libm e minimax
+  sem pixel alterado (`03_color-photos.qmd`), e o piso da conversão de cor, 8,5e-14 a 1,1e-13 níveis, no
+  `make check`.
+
+H9, H21 e H22 são, por isso, confirmatórias. H8 e H10 não dependem do que foi visto.
+
+**Hipóteses e previsões.**
+
+- H8 (mantida): cada implementação fica abaixo do seu `tol_abs` em sin e cos, em todo N, sem saída não finita.
+  Refuta: `max_abs_err` > `tol_abs` ou `n_nonfinite` > 0 em algum estrato.
+- H9 (revista, sem o CORDIC): nas imagens em tons de cinza, libm, Taylor, minimax e LUT não alteram nenhum pixel
+  (PSNR acima de 200 dB); Bhaskara altera pixels, e o PSNR dela cai quando N cresce, porque cada coeficiente
+  soma mais termos com erro. Refuta: um pixel alterado nas quatro primeiras, ou PSNR da Bhaskara que não cai de
+  N = 8 para 64 e de 64 para 256 em alguma imagem e resolução.
+- H10 (mantida): o erro relativo da DCT (`rel_l2_err`) cresce com N em todas as implementações e sinais. Refuta:
+  algum par impl × sinal em que N maior dá erro menor ou igual.
+- H21 (fotos): em todas as fotos e N, libm, Taylor, minimax e LUT não alteram nenhum pixel (PSNR acima de 200 dB);
+  Bhaskara altera pixels em todas as fotos e N, e a fração de pixels alterados cresce com N. Refuta: um pixel
+  alterado nas quatro primeiras, uma combinação foto × N sem pixel alterado na Bhaskara, ou uma foto em que a
+  fração da Bhaskara não cresce de N = 8 para 64 e de 64 para 256.
+- H22 (piso da cor): em todas as fotos, `color_only_max_abs_err` ≤ 1e-12 níveis e `color_only_changed_pixels` =
+  0, e `n_diff_clamped` = 0 em todas as execuções. Refuta: qualquer exceção.
+
+**Plano de análise.** Documento `analysis/2026-12-03_accuracy-r1.qmd` (skills `data-analysis` e
+`numerical-accuracy`):
+
+- falhas listadas; sem réplicas (R = 1), então sem IC: os erros são determinísticos e são apresentados como
+  valores;
+- erros de sin e cos por impl e N contra o `tol_abs` (pontos em escala log); desfechos correto, incorreto e falha;
+- DCT: `rel_l2_err`, `recon_rel_l2_err` e `parseval_rel_err` por impl, sinal e N, e a validação pelo limite
+  teórico da skill `numerical-accuracy` (medição acima do limite é investigada antes de qualquer conclusão);
+- imagens e fotos: PSNR e fração de pixels alterados por impl e N; nas fotos, distribuição sobre as 24 fotos
+  (pontos, um por foto); a grade de imagens reconstruídas da skill `figures`, com uma foto e uma imagem sintética;
+- trade-off tempo × erro: tempo por DCT da timing contra `rel_l2_err` da DCT, por impl e N.

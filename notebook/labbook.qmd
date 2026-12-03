@@ -19,13 +19,14 @@ O diário fica em `notebook/days/`: uma pasta por dia (`AAAA-MM-DD/`) e, dentro 
 nix develop                      # entrar no ambiente fixado
 make build && make check         # compilar e validar as implementações
 make inputs && make reference    # entradas e referência (uma vez)
-make design TYPE=<tipo> R=<R>    # gerar o design
+make kodak                       # fotos Kodak (uma vez; versionadas)
+make design TYPE=<tipo> R=<R>    # gerar o design (timing, accuracy ou counters)
 make run CAMPAIGN=<campanha>     # executar nesta máquina
 make analyze                     # análises, figuras e macros do relatório
 make report                      # relatório
+make slides STAGE=<e2|e3>        # slides
+make                             # das entradas ao relatório
 ```
-
-Por enquanto o `Makefile` tem `inputs`, `reference`, `build` e `check`; os outros alvos ainda não existem.
 
 # Diário
 
@@ -91,3 +92,7 @@ Por enquanto o `Makefile` tem `inputs`, `reference`, `build` e `check`; os outro
 {{< include days/2026-12-03/06_counters-method.qmd >}}
 
 {{< include days/2026-12-03/07_counters-plan.qmd >}}
+
+{{< include days/2026-12-03/08_accuracy-plan.qmd >}}
+
+{{< include days/2026-12-03/09_report-template.qmd >}}
