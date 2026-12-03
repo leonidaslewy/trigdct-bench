@@ -263,7 +263,7 @@ write_derived(tradeoff, campaign, "tradeoff")
 fig_trade <- ggplot(tradeoff, aes(mean / 1000, rel_l2_err, color = impl, shape = impl)) +
   geom_errorbarh(aes(xmin = ci_low / 1000, xmax = ci_high / 1000), height = 0) +
   geom_point(size = 2) +
-  ggrepel::geom_text_repel(aes(label = impl_labels[as.character(impl)]), size = 2.6, show.legend = FALSE) +
+  ggrepel::geom_text_repel(aes(label = impl_labels[as.character(impl)]), size = 2.6, show.legend = FALSE, seed = 1) +
   scale_impl() +
   scale_y_log10() +
   expand_limits(x = 0) +
