@@ -159,21 +159,22 @@ comparisons |> knitr::kable(digits = 3)
 
 ```{r}
 #| label: fig-dct-time
-#| fig-cap: "Tempo por DCT (média e IC 95%, sinal noise) contra N na x86-64 (Linux). Eixos em escala log, porque os tempos cobrem quatro ordens de grandeza."
+#| fig-cap: "Tempo por DCT (média e IC 95%, sinal noise) por implementação, um painel por N, na x86-64 (Linux); pontos: execuções. Cada painel tem a própria escala, porque o tempo cresce com N²."
 fig_data <- summary_tbl |> filter(signal == "noise")
-fig <- ggplot(fig_data, aes(n, mean / 1000, color = impl, shape = impl)) +
-  geom_line() +
-  geom_point() +
-  geom_errorbar(aes(ymin = ci_low / 1000, ymax = ci_high / 1000), width = 0.08) +
-  geom_text_repel(data = filter(fig_data, n == max(n)), aes(label = impl_labels[as.character(impl)]),
-                  nudge_x = 0.35, direction = "y", hjust = 0, size = 3, segment.color = "grey70") +
+fig_runs <- ok_runs |> filter(signal == "noise")
+fig <- ggplot(fig_data, aes(impl, mean / 1000, fill = impl)) +
+  geom_col(width = 0.7) +
+  geom_errorbar(aes(ymin = ci_low / 1000, ymax = ci_high / 1000), width = 0.25) +
+  geom_point(data = fig_runs, aes(impl, ns_per_op / 1000), inherit.aes = FALSE, alpha = 0.3, size = 0.6,
+             position = position_jitter(width = 0.15, height = 0, seed = 1)) +
   scale_impl() +
-  scale_x_continuous(trans = "log2", breaks = c(8, 64, 256), expand = expansion(mult = c(0.05, 0.3))) +
-  scale_y_log10() +
-  labs(x = "N (pontos)", y = "Tempo por DCT (µs)") +
+  scale_x_discrete(labels = impl_labels) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  facet_wrap(~n, scales = "free_y", labeller = labeller(n = \(x) paste("N =", x))) +
+  labs(x = NULL, y = "Tempo por DCT (µs)") +
   theme_project() +
-  theme(legend.position = "none")
-save_fig(fig, paste0("fig-", campaign, "-time-vs-n"), 5.48, 3.4)
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig, paste0("fig-", campaign, "-dct-time"), 5.48, 2.8)
 fig
 ```
 

@@ -37,8 +37,9 @@ description: Padrão de gráficos do trigdct-bench em ggplot2 — tema, cores e 
   95%, sem linhas ligando categorias.
 - Grandeza em escala log por implementação (erros): pontos com barras de IC, porque coluna em eixo log não tem
   base.
-- Grandeza contra N: eixo x em log2 com marcas só em 8, 64 e 256; linhas ligando as médias de cada implementação
-  (N é tamanho, variável contínua) e barras de IC 95%.
+- N é discreto (8, 64, 256): nunca linhas ligando níveis de N. Tempo por implementação e N: colunas a partir de
+  zero com IC 95%, um painel por N com escala própria (`facet_wrap(~n, scales = "free_y")`). Erro (escala log)
+  por N: pontos com IC, sem linhas.
 - Trade-off tempo × erro: dispersão com um ponto por implementação e estrato, eixo de erro em log10.
 - Verificação das réplicas: gráfico de sequência, lag plot, histograma em densidade e QQ-plot.
 - Imagens (campanha accuracy): grade com `geom_raster` em tons de cinza, por resolução e N; a primeira coluna é
