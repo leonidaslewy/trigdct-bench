@@ -1,0 +1,2 @@
+mode,impl,n,image,resolution,psnr_db,max_abs_err,n_changed_pixels,n_nonfinite
+acc-image,bhaskara,256,checker,720p,55.171072519042198,1.382755021033546,263390,0

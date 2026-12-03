@@ -1,0 +1,2 @@
+mode,impl,n,image,n_pixels,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,color_only_max_abs_err,color_only_changed_pixels,n_diff_clamped
+acc-color,lut,256,kodim12,393216,275.85082868717967,275.52924244867796,2.1827872842550278e-11,0,0,8.5265128291212022e-14,0,0

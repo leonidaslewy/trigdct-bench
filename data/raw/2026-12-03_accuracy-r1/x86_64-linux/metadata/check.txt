@@ -1,0 +1,93 @@
+PASS angles n=8: 46 distinct angles, reference has 46
+PASS angles n=64: 2965 distinct angles, reference has 2965
+PASS angles n=256: 44131 distinct angles, reference has 44131
+PASS trig libm sin n=8: max_abs_err=5.48e-17 tol_abs=2.3e-16 max_ulp_err=0.494 n_nonfinite=0
+PASS trig libm sin n=64: max_abs_err=5.56e-17 tol_abs=2.3e-16 max_ulp_err=0.502 n_nonfinite=0
+PASS trig libm sin n=256: max_abs_err=5.58e-17 tol_abs=2.3e-16 max_ulp_err=0.511 n_nonfinite=0
+PASS trig libm cos n=8: max_abs_err=5.47e-17 tol_abs=2.3e-16 max_ulp_err=0.492 n_nonfinite=0
+PASS trig libm cos n=64: max_abs_err=5.55e-17 tol_abs=2.3e-16 max_ulp_err=0.513 n_nonfinite=0
+PASS trig libm cos n=256: max_abs_err=5.57e-17 tol_abs=2.3e-16 max_ulp_err=0.514 n_nonfinite=0
+PASS trig taylor sin n=8: max_abs_err=9.35e-17 tol_abs=4.5e-16 max_ulp_err=0.842 n_nonfinite=0
+PASS trig taylor sin n=64: max_abs_err=1.13e-16 tol_abs=4.5e-16 max_ulp_err=1.21 n_nonfinite=0
+PASS trig taylor sin n=256: max_abs_err=1.43e-16 tol_abs=4.5e-16 max_ulp_err=1.36 n_nonfinite=0
+PASS trig taylor cos n=8: max_abs_err=8.89e-17 tol_abs=4.5e-16 max_ulp_err=0.86 n_nonfinite=0
+PASS trig taylor cos n=64: max_abs_err=1.21e-16 tol_abs=4.5e-16 max_ulp_err=1.14 n_nonfinite=0
+PASS trig taylor cos n=256: max_abs_err=1.36e-16 tol_abs=4.5e-16 max_ulp_err=1.47 n_nonfinite=0
+PASS trig cordic sin n=8: max_abs_err=3.8e-16 tol_abs=1.5e-14 max_ulp_err=3.42 n_nonfinite=0
+PASS trig cordic sin n=64: max_abs_err=9.47e-16 tol_abs=1.5e-14 max_ulp_err=17.3 n_nonfinite=0
+PASS trig cordic sin n=256: max_abs_err=9.47e-16 tol_abs=1.5e-14 max_ulp_err=77 n_nonfinite=0
+PASS trig cordic cos n=8: max_abs_err=4.03e-16 tol_abs=1.5e-14 max_ulp_err=3.63 n_nonfinite=0
+PASS trig cordic cos n=64: max_abs_err=9.65e-16 tol_abs=1.5e-14 max_ulp_err=17 n_nonfinite=0
+PASS trig cordic cos n=256: max_abs_err=9.75e-16 tol_abs=1.5e-14 max_ulp_err=77.4 n_nonfinite=0
+PASS trig lut sin n=8: max_abs_err=2.15e-15 tol_abs=1.9e-08 max_ulp_err=77.6 n_nonfinite=0
+PASS trig lut sin n=64: max_abs_err=2.05e-14 tol_abs=1.9e-08 max_ulp_err=5.9e+03 n_nonfinite=0
+PASS trig lut sin n=256: max_abs_err=8.69e-14 tol_abs=1.9e-08 max_ulp_err=9.25e+04 n_nonfinite=0
+PASS trig lut cos n=8: max_abs_err=1.19e-15 tol_abs=1.9e-08 max_ulp_err=35.7 n_nonfinite=0
+PASS trig lut cos n=64: max_abs_err=2.2e-14 tol_abs=1.9e-08 max_ulp_err=4.2e+03 n_nonfinite=0
+PASS trig lut cos n=256: max_abs_err=9.13e-14 tol_abs=1.9e-08 max_ulp_err=9.46e+04 n_nonfinite=0
+PASS trig bhaskara sin n=8: max_abs_err=0.00163 tol_abs=0.0017 max_ulp_err=5.88e+13 n_nonfinite=0
+PASS trig bhaskara sin n=64: max_abs_err=0.00163 tol_abs=0.0017 max_ulp_err=1.21e+14 n_nonfinite=0
+PASS trig bhaskara sin n=256: max_abs_err=0.00163 tol_abs=0.0017 max_ulp_err=1.47e+14 n_nonfinite=0
+PASS trig bhaskara cos n=8: max_abs_err=0.00163 tol_abs=0.0017 max_ulp_err=5.88e+13 n_nonfinite=0
+PASS trig bhaskara cos n=64: max_abs_err=0.00163 tol_abs=0.0017 max_ulp_err=1.21e+14 n_nonfinite=0
+PASS trig bhaskara cos n=256: max_abs_err=0.00163 tol_abs=0.0017 max_ulp_err=1.47e+14 n_nonfinite=0
+PASS trig minimax sin n=8: max_abs_err=9.35e-17 tol_abs=4.5e-16 max_ulp_err=0.842 n_nonfinite=0
+PASS trig minimax sin n=64: max_abs_err=1.12e-16 tol_abs=4.5e-16 max_ulp_err=1.21 n_nonfinite=0
+PASS trig minimax sin n=256: max_abs_err=1.35e-16 tol_abs=4.5e-16 max_ulp_err=1.36 n_nonfinite=0
+PASS trig minimax cos n=8: max_abs_err=8.89e-17 tol_abs=4.5e-16 max_ulp_err=0.86 n_nonfinite=0
+PASS trig minimax cos n=64: max_abs_err=1.15e-16 tol_abs=4.5e-16 max_ulp_err=1.14 n_nonfinite=0
+PASS trig minimax cos n=256: max_abs_err=1.33e-16 tol_abs=4.5e-16 max_ulp_err=1.47 n_nonfinite=0
+PASS dct libm impulse n=8: rel_l2_err=6.66e-17 parseval_rel_err=0 recon_rel_l2_err=1.75e-16
+PASS dct libm sine n=8: rel_l2_err=7.16e-16 parseval_rel_err=6.66e-16 recon_rel_l2_err=2.07e-15
+PASS dct libm noise n=8: rel_l2_err=5.87e-16 parseval_rel_err=1.87e-16 recon_rel_l2_err=2.04e-15
+PASS dct libm impulse n=64: rel_l2_err=1.33e-16 parseval_rel_err=2.22e-16 recon_rel_l2_err=1.97e-15
+PASS dct libm sine n=64: rel_l2_err=5.59e-15 parseval_rel_err=2.22e-16 recon_rel_l2_err=5.73e-15
+PASS dct libm noise n=64: rel_l2_err=6.15e-15 parseval_rel_err=1.38e-15 recon_rel_l2_err=7.68e-15
+PASS dct libm impulse n=256: rel_l2_err=1.25e-16 parseval_rel_err=6.66e-16 recon_rel_l2_err=7.8e-15
+PASS dct libm sine n=256: rel_l2_err=1.43e-14 parseval_rel_err=9.99e-16 recon_rel_l2_err=1.44e-14
+PASS dct libm noise n=256: rel_l2_err=1.99e-14 parseval_rel_err=3.37e-15 recon_rel_l2_err=2.78e-14
+PASS image libm gradient-480p n=8: psnr_db=299.1 n_changed_pixels=0
+PASS image libm gradient-720p n=8: psnr_db=299.1 n_changed_pixels=0
+PASS image libm checker-480p n=8: psnr_db=296.5 n_changed_pixels=0
+PASS image libm checker-720p n=8: psnr_db=296.5 n_changed_pixels=0
+PASS image libm disk-480p n=8: psnr_db=300.5 n_changed_pixels=0
+PASS image libm disk-720p n=8: psnr_db=300.5 n_changed_pixels=0
+PASS image libm gradient-480p n=64: psnr_db=288.8 n_changed_pixels=0
+PASS image libm gradient-720p n=64: psnr_db=288.8 n_changed_pixels=0
+PASS image libm checker-480p n=64: psnr_db=286.6 n_changed_pixels=0
+PASS image libm checker-720p n=64: psnr_db=286.5 n_changed_pixels=0
+PASS image libm disk-480p n=64: psnr_db=290.5 n_changed_pixels=0
+PASS image libm disk-720p n=64: psnr_db=290.6 n_changed_pixels=0
+PASS image libm gradient-480p n=256: psnr_db=278.3 n_changed_pixels=0
+PASS image libm gradient-720p n=256: psnr_db=278.4 n_changed_pixels=0
+PASS image libm checker-480p n=256: psnr_db=276.0 n_changed_pixels=0
+PASS image libm checker-720p n=256: psnr_db=276.0 n_changed_pixels=0
+PASS image libm disk-480p n=256: psnr_db=280.6 n_changed_pixels=0
+PASS image libm disk-720p n=256: psnr_db=280.4 n_changed_pixels=0
+PASS color libm kodim01 n=8: psnr_db=300.8 psnr_y_db=300.6 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim02 n=8: psnr_db=302.5 psnr_y_db=303.7 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim03 n=8: psnr_db=301.3 psnr_y_db=301.2 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim04 n=8: psnr_db=301.2 psnr_y_db=301.5 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim05 n=8: psnr_db=302.5 psnr_y_db=302.4 n_changed_pixels=0 color_only_max_abs_err=1.14e-13
+PASS color libm kodim06 n=8: psnr_db=299.0 psnr_y_db=298.6 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim07 n=8: psnr_db=300.9 psnr_y_db=300.6 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim08 n=8: psnr_db=299.2 psnr_y_db=299.2 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim09 n=8: psnr_db=299.3 psnr_y_db=299.2 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim10 n=8: psnr_db=299.9 psnr_y_db=299.8 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim11 n=8: psnr_db=301.9 psnr_y_db=301.8 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim12 n=8: psnr_db=297.7 psnr_y_db=297.4 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim13 n=8: psnr_db=300.7 psnr_y_db=300.4 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim14 n=8: psnr_db=301.6 psnr_y_db=301.4 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim15 n=8: psnr_db=299.3 psnr_y_db=299.3 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim16 n=8: psnr_db=301.1 psnr_y_db=300.9 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim17 n=8: psnr_db=302.8 psnr_y_db=302.7 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim18 n=8: psnr_db=303.9 psnr_y_db=303.7 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim19 n=8: psnr_db=300.2 psnr_y_db=300.0 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim20 n=8: psnr_db=296.2 psnr_y_db=296.1 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim21 n=8: psnr_db=300.1 psnr_y_db=300.1 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim22 n=8: psnr_db=300.6 psnr_y_db=300.4 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim23 n=8: psnr_db=300.5 psnr_y_db=300.4 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim24 n=8: psnr_db=300.4 psnr_y_db=300.2 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim01 n=64: psnr_db=290.3 psnr_y_db=290.1 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+PASS color libm kodim01 n=256: psnr_db=280.5 psnr_y_db=280.2 n_changed_pixels=0 color_only_max_abs_err=8.53e-14
+0 failure(s)

@@ -1,0 +1,2 @@
+mode,impl,n,signal,rel_l2_err,max_abs_err,recon_rel_l2_err,parseval_rel_err,n_nonfinite
+acc-dct,lut,64,noise,5.5923310683199831e-15,1.1613000943747026e-14,8.9033471838809924e-15,1.2242554498147206e-15,0

@@ -1,0 +1,22 @@
+ M analysis/2026-11-08_dct-r10.qmd
+ M analysis/2026-11-08_micro-r10.qmd
+ M analysis/2026-12-03_counters-r5.qmd
+ M analysis/2026-12-03_timing-r50.qmd
+ M report/generated/values-2026-12-03_counters-r5.tex
+ M report/generated/values-2026-12-03_timing-r50.tex
+ M report/main.tex
+ M results/figures/fig-2026-11-08_dct-r10-dct-time.pdf
+ M results/figures/fig-2026-11-08_dct-r10-micro-ratio.pdf
+ M results/figures/fig-2026-11-08_micro-r10-ns-per-call.pdf
+ M results/figures/fig-2026-12-03_counters-r5-micro-counters.pdf
+ M results/figures/fig-2026-12-03_counters-r5-micro-ratio.pdf
+ M results/figures/fig-2026-12-03_timing-r50-dct-time.pdf
+ M results/figures/fig-2026-12-03_timing-r50-lm-residuals.pdf
+ M results/figures/fig-2026-12-03_timing-r50-micro-ratio.pdf
+ M results/figures/fig-2026-12-03_timing-r50-micro-time.pdf
+ M results/figures/fig-2026-12-03_timing-r50-speedup.pdf
+?? analysis/2026-12-03_accuracy-r1.qmd
+?? data/raw/2026-12-03_accuracy-r1/
+?? report/generated/values-2026-11-08_dct-r10.tex
+?? report/generated/values-2026-11-08_micro-r10.tex
+?? slides/e3.qmd

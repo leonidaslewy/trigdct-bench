@@ -1,0 +1,2 @@
+mode,impl,n,image,resolution,psnr_db,max_abs_err,n_changed_pixels,n_nonfinite
+acc-image,lut,256,gradient,720p,276.68932402619748,2.6773250283440575e-11,0,0

@@ -1,0 +1,21 @@
+ M .claude/skills/report-writing/SKILL.md
+ M CLAUDE.md
+ M README.md
+?? analysis/2026-12-03_accuracy-r1.qmd
+?? analysis/2026-12-03_counters-r5.qmd
+?? analysis/2026-12-03_timing-r50.qmd
+?? analysis/2026-12-03_timing-r50.rmarkdown
+?? data/derived/2026-12-03_timing-r50/
+?? data/raw/2026-12-03_accuracy-r1/
+?? notebook/days/2026-12-03/09_report-template.qmd
+?? report/generated/
+?? results/figures/fig-2026-12-03_timing-r50-dct-time.pdf
+?? results/figures/fig-2026-12-03_timing-r50-dct-time.png
+?? results/figures/fig-2026-12-03_timing-r50-lm-residuals.pdf
+?? results/figures/fig-2026-12-03_timing-r50-lm-residuals.png
+?? results/figures/fig-2026-12-03_timing-r50-micro-ratio.pdf
+?? results/figures/fig-2026-12-03_timing-r50-micro-ratio.png
+?? results/figures/fig-2026-12-03_timing-r50-micro-time.pdf
+?? results/figures/fig-2026-12-03_timing-r50-micro-time.png
+?? results/figures/fig-2026-12-03_timing-r50-speedup.pdf
+?? results/figures/fig-2026-12-03_timing-r50-speedup.png

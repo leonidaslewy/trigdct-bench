@@ -1,0 +1,2 @@
+mode,impl,n,image,n_pixels,psnr_db,psnr_y_db,max_abs_err,n_changed_pixels,n_nonfinite,color_only_max_abs_err,color_only_changed_pixels,n_diff_clamped
+acc-color,bhaskara,8,kodim22,393216,75.349988805285335,75.496678202569868,0.64235430379795844,24,0,8.5265128291212022e-14,0,0
