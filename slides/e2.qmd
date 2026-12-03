@@ -1,0 +1,147 @@
+---
+title: "Seno e cosseno dentro da DCT"
+subtitle: "Etapa 2: estrutura do projeto e primeiras medições"
+author: "Leônidas Lewy"
+institute: "Análise de Desempenho (INF01146/CMP223), UFRGS, 2026/2 · novembro de 2026"
+lang: pt-BR
+format:
+  beamer:
+    aspectratio: 169
+    fontsize: 10pt
+    navigation: empty
+    section-titles: false
+    header-includes:
+      - \renewcommand{\arraystretch}{1.3}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+root <- ".."
+meta <- file.path(root, "data/raw/2026-11-08_micro-r10/x86_64-linux/metadata/start")
+lscpu <- readLines(file.path(meta, "lscpu.txt"))
+field <- function(lines, key) trimws(sub(paste0("^", key, ":\\s*"), "", grep(paste0("^", key, ":"), lines, value = TRUE)[1]))
+cpu <- field(lscpu, "Model name")
+threads <- field(lscpu, "CPU\\(s\\)")
+mem_gb <- round(as.numeric(sub("\\D*(\\d+).*", "\\1", grep("MemTotal", readLines(file.path(meta, "meminfo.txt")), value = TRUE))) / 1024^2)
+kernel <- strsplit(readLines(file.path(meta, "uname.txt")), " ")[[1]][3]
+clang <- sub("clang version ", "", readLines(file.path(meta, "clang_version.txt"))[1])
+glibc <- sub(".*glibc-([0-9.]+).*", "\\1", grep("libm", readLines(file.path(meta, "ldd.txt")), value = TRUE))
+speedup <- read.csv(file.path(root, "data/derived/2026-11-08_dct-r10/comparisons.csv")) |>
+  group_by(impl) |>
+  summarise(s = exp(mean(log(speedup))))
+s_of <- function(i) format(round(speedup$s[speedup$impl == i], 2), decimal.mark = ",")
+cordic_slow <- round(1 / speedup$s[speedup$impl == "cordic"])
+```
+
+## Objeto e pergunta
+
+- **Macro:** DCT-II ortonormal por somatório direto, N = 8, 64 e 256 (o bloco do JPEG é N = 8).
+- **Micro:** seis implementações de seno e cosseno chamadas dentro dela.
+
+| | Método |
+|---|---|
+| libm | a do sistema (referência) |
+| Taylor | série de Maclaurin |
+| CORDIC | 56 rotações |
+| LUT | tabela de 4096 pontos por quadrante |
+| Bhaskara | aproximação racional do século VII |
+| Minimax | polinômios minimax do fdlibm |
+
+**Pergunta:** quanto a escolha do seno e do cosseno muda o tempo e o erro da DCT, e isso muda entre x86-64 e
+ARM64?
+
+## O que mudou desde a proposta
+
+| Proposta (E1) | Agora | Por quê |
+|---|---|---|
+| ARM64 num celular | MacBook (Apple Silicon) | SO de desktop, mesmo clang |
+| Python + mpmath | R + Rmpfr (256 bits) | Uma linguagem só fora do C |
+
+## Ambiente de teste
+
+- **x86_64-linux:** `r cpu`, `r threads` threads, `r mem_gb` GB, Linux `r kernel`.
+- **arm64-darwin:** MacBook com Apple Silicon, ainda por configurar.
+- **Compilação:** clang `r clang` (Nix), C11, `-O2 -ffp-contract=off` e sem fast-math.
+  - `-ffp-contract=off` impede a FMA (multiplicação e soma fundidas) e deixa a aritmética igual nas duas
+    arquiteturas.
+- **Bibliotecas:** glibc `r glibc` do próprio Nix, então a libm também fica fixada no Linux.
+- **Sem controle de CPU** (frequência, turbo, SMT, afinidade): o estado é registrado em toda execução.
+
+## Métricas
+
+| Métrica | Unidade | Campanha |
+|---|---|---|
+| tempo por chamada de sin/cos | ns | micro |
+| tempo por DCT | ns | dct |
+| erro absoluto máximo e em ULP | — | accuracy |
+| erro relativo L2 da DCT | — | accuracy |
+
+- A carga do micro são exatamente os ângulos que a DCT usa: mede-se a mesma coisa nos dois níveis.
+- Erros contra uma referência em 256 bits, guardada como par de `double` (hi + lo, 106 bits).
+
+## Projeto experimental
+
+- Fatores: implementação (6), N (3), função (2), sinal (3), imagem (3), resolução (2).
+- Cada campanha nasce de um script R (`make design`) com `DoE.base::fac.design`:
+  - fatorial completo, ordem aleatória, cada réplica num bloco aleatorizado;
+  - semente fixa gravada no CSV, que é commitado antes de rodar.
+- Uma réplica é um processo novo; repetições dentro do processo não contam.
+
+## Como medimos: duas fases
+
+- **Fase 1, coleta** (`make run`): o runner executa o design linha a linha e não calcula nada.
+    pilha entre as implementações.
+  - 3 execuções de aquecimento; região medida de pelo menos 10 ms (`inner` calibrado).
+  - Metadados no início e no fim (CPU, frequências, temperatura, energia, commit, binário) e por execução.
+  - `make check` (69 testes contra a referência) bloqueia a campanha se falhar.
+- **Fase 2, análise** (`make analyze`): documentos Quarto que só leem `data/raw` e nunca executam o binário.
+
+## Reprodutibilidade e caderno
+
+- `make` vai da compilação ao PDF dentro de `nix develop`; `flake.lock` fixa todas as versões.
+- Dados brutos imutáveis e versionados, um commit por campanha; refazer é campanha nova.
+- Caderno de laboratório em Quarto, uma entrada por tema e por dia:
+  - hipóteses e plano de análise escritos **antes** dos dados;
+  - o que surge depois é marcado como pós-hoc;
+- Análises em R + tidyverse: verificação das réplicas, IC 95%, Welch, speedup com bootstrap.
+
+## Primeiras medições (piloto)
+
+:::: {.columns}
+::: {.column width="58%"}
+![](../results/figures/fig-2026-11-08_dct-r10-dct-time.pdf)
+:::
+::: {.column width="42%"}
+- 900 execuções na x86_64-linux, nenhuma falha.
+- CORDIC: cerca de `r cordic_slow` vezes o tempo da libm.
+- Bhaskara: `r s_of("bhaskara")` vez mais rápida que a libm, mas erra $1{,}6 \times 10^{-3}$.
+- Minimax: `r s_of("minimax")` vez mais rápida, com erro de ~1 ULP.
+- Das 7 hipóteses de tempo, só 1 sobreviveu intacta.
+
+Resultados e discussão completos na etapa 3.
+:::
+::::
+
+## Uso de IA (seção 5.3)
+
+- **Agente:** Claude Code, modelo claude-opus-5-5.
+- **Condições:** passo a passo, com ações aprovadas pelo grupo; em partes, modo automático.
+- **Dados fornecidos:** aulas, especificação, plano e o material do Moodle.
+- **Fluxo:** pedido → proposta do agente → revisão do grupo → ajuste → commit; regras do projeto em
+  `CLAUDE.md` e skills.
+- **Validação humana:** revisão de cada entrada do caderno; `make check` contra a referência em 256 bits.
+- **Com ajuda de IA:** padrão do projeto, código C e R, runner, análises e estes slides.
+- Registro por sessão em `notebook/ai-log.md`; transcrições guardadas em `.claude/sessions/`.
+
+## Próximos passos (etapa 3)
+
+- Campanha accuracy (erros e imagens).
+- Campanhas definitivas de tempo, com o R vindo do piloto.
+- Máquina arm64-darwin: mesmo commit, mesmo design.
+- Contadores de hardware (`perf`) para explicar as diferenças de tempo.
+- Modelos lineares dos fatores; relatório no template da ACM.

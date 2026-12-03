@@ -19,7 +19,7 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: inputs reference build check calibrate design run analyze print-flags
+.PHONY: inputs reference build check calibrate design run analyze slides print-flags
 
 inputs: $(SIGNALS) $(IMAGE_FILES)
 
@@ -65,6 +65,11 @@ run: build/bench build/check
 # results/figures/ and report/generated/.
 analyze:
 	cd analysis && quarto render
+
+# Stage slides (skill stage-delivery): slides/<stage>.pdf, next to the source.
+slides:
+	@test -n "$(STAGE)" || { echo "usage: make slides STAGE=<e2|e3>"; exit 2; }
+	cd slides && quarto render $(STAGE).qmd
 
 print-flags:
 	@echo "CC=$(CC)"

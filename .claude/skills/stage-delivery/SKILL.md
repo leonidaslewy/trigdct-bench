@@ -7,7 +7,7 @@ description: Requisitos, critérios de avaliação e checklist das etapas do TF 
 
 ## Slides
 - `slides/<etapa>.qmd` (e2 ou e3), `format: beamer`, `aspectratio: 169`, em português.
-- `make slides STAGE=<etapa>` grava `build/slides/<etapa>.pdf`.
+- `make slides STAGE=<etapa>` grava `slides/<etapa>.pdf`, ao lado do fonte.
 - Figuras de `results/figures/` na versão para slides (10 × 5,6 pol); um resultado por slide.
 - Todo deck tem um slide de uso de IA (seção 5.3 da especificação), montado a partir de `notebook/ai-log.md`.
 

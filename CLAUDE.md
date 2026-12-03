@@ -78,7 +78,7 @@ Todo código fica em `src/`.
 | `make run CAMPAIGN=<campanha>` | executa a campanha nesta máquina |
 | `make analyze` | renderiza `analysis/` e regenera `data/derived/`, `results/figures/` e `report/generated/` |
 | `make report` | compila `build/report/main.pdf` |
-| `make slides STAGE=<e2\|e3>` | compila `build/slides/<etapa>.pdf` |
+| `make slides STAGE=<e2\|e3>` | compila `slides/<etapa>.pdf` |
 
 ### Plataformas
 - `x86_64-linux` (notebook com Linux) e `arm64-darwin` (MacBook com Apple Silicon): uma máquina por
