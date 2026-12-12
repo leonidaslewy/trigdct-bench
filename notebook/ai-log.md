@@ -153,8 +153,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   autor, que contradiz a conclusão do relatório, levada ao autor), "polinômios" trocado por Taylor, minimax e
   Bhaskara, o link do repositório e a validação humana no slide de IA; a pedido do autor, tirar os slides de
   hipóteses e de limitações e pôr o contador de slides; juntar projeto experimental, reprodutibilidade e uso
-  de IA num slide; passar as recomendações para uma tabela, com a máquina em nota de rodapé; encurtar duas
-  linhas para caberem numa só; passar inteiro para o slide seguinte o texto ao lado de cada gráfico (cinco
+  de IA num slide; passar as recomendações para uma tabela, com a máquina em nota de rodapé; encurtar a
+  linha do macro para caber numa só; tirar a linha da campanha única de tempo; passar inteiro para o slide seguinte o texto ao lado de cada gráfico (cinco
   slides), para os gráficos ficarem grandes no projetor; um slide de conclusões sobre as fotos, escrito por
   engano, foi desfeito
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o

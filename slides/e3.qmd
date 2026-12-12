@@ -102,7 +102,6 @@ de erro e de tempo?
 
 - **CORDIC fora:** nos pilotos, `r cordic_range` vezes o tempo da libm; não disputava com as outras e dominava o custo.
   Os dados dele ficam nos pilotos.
-- **Tempo numa campanha só (timing):** micro e DCT em ordem aleatória, R = 50.
 - **Contadores de hardware (perf):** para explicar as diferenças de tempo.
 - **Fotos coloridas:** as 24 do conjunto Kodak, ida e volta RGB → YCbCr → DCT 2D → RGB.
 - **Memória (callgrind):** quanto código e quantos dados cada implementação tem e toca.
