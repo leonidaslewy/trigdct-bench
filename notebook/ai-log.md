@@ -135,10 +135,25 @@ fica "pendente" até um membro do grupo preenchê-la.
   passou a seguir `2026-12-11/01_memory-method.qmd` (constantes: limite inferior; tabelas: exatas); escrever no
   relatório a declaração de validação do autor, a pedido dele, a partir das revisões registradas neste arquivo;
   criar o repositório privado `leonidaslewy/trigdct-bench` no GitHub do autor, enviar a `main` e pôr o link no
-  relatório, com a tag `e3` como versão entregue (criada no commit final)
+  relatório, com a tag `e3` como versão entregue (criada no commit final); a partir de pontos ditados pelo
+  autor, redigir o parágrafo "Por que a LUT não ganhou" da Discussão do relatório (no lugar da marca de
+  interpretação pendente) e as interpretações das seis análises (micro-r10, dct-r10, timing-r50, counters-r5,
+  accuracy-r1 e memory-r2), com os números em R inline; buscar nos dados existentes (timing, counters e o
+  disassembly da memory) os motivos de a LUT perder de Bhaskara e ganhar de minimax na DCT, registrados como
+  pós-hoc em `2026-12-12/01_lut-performance.qmd`. A hipótese do autor de que a vantagem da LUT sobre minimax
+  na DCT viria da cache foi escrita com os dados da counters que não a sustentam (minimax quase sem faltas na
+  L1 dentro da DCT; o efeito é de IPC, H20). O pedido do autor para a counters dizia "por que a LUT demora
+  menos que Bhaskara"; os dados mostram o contrário, e o texto explica por que ela demora mais
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
-  campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas
+  campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
+  fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
+  `analysis/2026-12-03_timing-r50.qmd`, `analysis/2026-12-03_counters-r5.qmd`,
+  `analysis/2026-12-03_accuracy-r1.qmd` e `analysis/2026-12-11_memory-r2.qmd`,
+  `notebook/days/2026-12-12/01_lut-performance.qmd` e `notebook/labbook.qmd`
 - **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
-  continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido
-- **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`
+  continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido; as seis análises
+  renderizam e os números das interpretações saem do código
+- **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`. Pendente: o
+  parágrafo "Por que a LUT não ganhou", as interpretações das seis análises e a entrada
+  `2026-12-12/01_lut-performance.qmd`
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
