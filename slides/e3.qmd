@@ -69,6 +69,21 @@ lut_touch <- \(nn) ws$data_lines[ws$impl == "lut" & ws$n == nn]
 poly_lines <- max(ws$data_lines[ws$impl %in% c("taylor", "minimax", "bhaskara")])
 h27 <- der(memory, "h27.csv")
 max_diff <- num(100 * max(abs(h27$rel_diff)), 1)
+po <- der(counters, "per-op.csv") |> filter(mode == "dct", stratum == "noise", n == 256)
+pc <- \(i, c) { v <- po$est[po$impl == i & po$counter == c]; if (c == "ipc") v else v / 256^2 }
+lut_counters <- tibble(
+  `Por termo da DCT, N = 256` = c("Instruções", "Ciclos", "Instruções por ciclo", "Erros de previsão de desvio",
+                                  "Faltas na L1 de dados"),
+  LUT = c(num(pc("lut", "instructions"), 1), num(pc("lut", "cycles"), 1), num(pc("lut", "ipc")),
+          num(pc("lut", "branch_misses")), num(pc("lut", "l1d_load_misses"), 3)),
+  Bhaskara = c(num(pc("bhaskara", "instructions"), 1), num(pc("bhaskara", "cycles"), 1), num(pc("bhaskara", "ipc")),
+               num(pc("bhaskara", "branch_misses")), num(pc("bhaskara", "l1d_load_misses"), 3))
+)
+img <- der(accuracy, "image.csv")
+col <- der(accuracy, "color.csv")
+bh_levels <- round(max(c(img$max_abs_err[img$impl == "bhaskara"], col$max_abs_err[col$impl == "bhaskara"])))
+bh_psnr <- num(min(c(img$psnr_db[img$impl == "bhaskara"], col$psnr_db[col$impl == "bhaskara"])), 0)
+bh_pct <- num(100 * max(col$changed_fraction[col$impl == "bhaskara"]))
 ```
 
 ## Objeto e pergunta
@@ -136,8 +151,9 @@ IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estra
 :::
 ::: {.column width="45%"}
 - Tempo da DCT / (N² × tempo de uma chamada de cos), na mesma campanha.
-- Com N ≥ 64: libm e LUT, `r ratio_ll`; polinômios, `r ratio_poly`.
-- Por isso a LUT, mais lenta que minimax isolada, ganha dele na DCT.
+- Com N ≥ 64: libm e LUT, `r ratio_ll`; Taylor, minimax e Bhaskara, `r ratio_poly`.
+- Por isso a LUT, mais lenta que minimax isolada, ganha dela na DCT.
+- Não é cache: na DCT, minimax quase não tem faltas na L1; o que cai é o IPC.
 :::
 ::::
 
@@ -148,11 +164,30 @@ IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estra
 ![](`r fig("fig-2026-12-03_counters-r5-micro-ratio")`)
 :::
 ::: {.column width="45%"}
-- Na DCT, os polinômios executam `r instr_poly` vezes as instruções de N² chamadas, mas gastam `r cyc_poly`
+- Na DCT, Taylor, minimax e Bhaskara executam `r instr_poly` vezes as instruções de N² chamadas, mas gastam `r cyc_poly`
   vezes os ciclos: o custo extra é IPC menor, não mais instruções.
 - A libm fica mais lenta com N porque executa `r libm_more` mais instruções por chamada com N = 256.
 - Taylor, minimax e LUT ficam mais rápidas com N com as mesmas instruções: IPC maior e menos erros de desvio
   (causa em aberto).
+:::
+::::
+
+## Por que a LUT não ganhou
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| label: lut-counters
+knitr::kable(lut_counters, align = "lrr")
+```
+:::
+::: {.column width="50%"}
+- A tabela poupa só o núcleo do cálculo: a LUT ainda reduz o argumento, escolhe o quadrante, calcula o índice,
+  lê duas entradas e interpola. Bhaskara é aritmética em linha reta, com um só desvio.
+- O quadrante sai de um salto indireto entre 4 destinos: mais erros de previsão.
+- A divisão de Bhaskara se sobrepõe entre chamadas independentes: IPC maior.
+- Não é cache: a parte da tabela tocada cabe na L1, e as faltas são raras.
+- Explicação pós-hoc, ainda não testada.
 :::
 ::::
 
@@ -174,7 +209,8 @@ IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estra
 
 ![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=80%}
 
-Pixels alterados (vermelho) na ida e volta da kodim23; só a Bhaskara altera pixels.
+Pixels alterados (vermelho) na ida e volta da kodim23. Só Bhaskara altera pixels: no máximo `r bh_levels` nível por
+valor, com PSNR de pelo menos `r bh_psnr` dB.
 
 ## Memória
 
@@ -185,7 +221,7 @@ Pixels alterados (vermelho) na ida e volta da kodim23; só a Bhaskara altera pix
 ::: {.column width="36%"}
 - Nenhuma aloca memória: muda o código e os dados constantes.
 - LUT: tabela de `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB; a DCT toca `r lut_touch(8)`,
-  `r lut_touch(64)` e `r lut_touch(256)` linhas de 64 B com N = 8, 64 e 256 (metade da L1d em N = 256).
+  `r lut_touch(64)` e `r lut_touch(256)` linhas de 64 B com N = 8, 64 e 256 (metade da L1d em N = 256); só pesaria numa cache muito pequena.
 - libm: o maior código (`r kib(static$code_bytes[static$impl == "libm"])` KiB).
 - Polinômios e Bhaskara: no máximo `r poly_lines` linhas de dados.
 - Instruções do callgrind a menos de `r max_diff`% das do perf nativo.
@@ -219,8 +255,8 @@ knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
 
 - **Erro da DCT igual ao da libm:** LUT (`r sp256("lut")` vez a libm com N = 256), se N divide o tamanho da
   tabela; para ângulos quaisquer, minimax (`r sp256("minimax")` vez).
-- **Erro relativo de até 1e-3 aceitável** (pré-visualização, estimativas): Bhaskara (`r sp256("bhaskara")` vezes);
-  altera pixels visíveis, então não serve para compressão.
+- **Erro relativo de até 1e-3 aceitável:** Bhaskara (`r sp256("bhaskara")` vezes); muda até `r bh_pct`% dos pixels de
+  uma foto, em no máximo `r bh_levels` nível: troca aceitável onde essa perda for tolerável.
 - Medir a função isolada superestima o ganho dos polinômios dentro da DCT.
 - **Referência e portabilidade:** libm.
 - **Memória escassa:** minimax (`r sb("minimax", "code_bytes")` B de código e `r sb("minimax", "data_bytes")` B de
@@ -234,6 +270,7 @@ knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
 - A LUT não interpola nos ângulos da DCT (4096 é múltiplo de todo N): em ângulos quaisquer o erro seria 1,8e-8.
 - CORDIC só nos pilotos.
 - Hipóteses de imagens e fotos confirmatórias: parte dos resultados já tinha sido vista antes do plano.
+- Explicações pós-hoc (LUT × Bhaskara, custo dentro da DCT) ainda não testadas.
 
 ## Reprodutibilidade
 
@@ -241,6 +278,7 @@ knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
 - `make design` e `make run` geram e executam cada campanha; o runner recusa árvore suja e dados existentes.
 - Caderno de laboratório com plano (antes) e análise (depois) de cada campanha; tentativas que falharam
   registradas.
+- Repositório público: github.com/leonidaslewy/trigdct-bench; a versão entregue é a tag `e3`.
 
 ## Uso de IA (seção 5.3)
 
@@ -249,5 +287,8 @@ knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
 - **Fluxo:** pedido → proposta do agente → decisão do autor → ajuste → commit; registro por sessão em
   `notebook/ai-log.md`, transcrições guardadas.
 - **Critérios:** `make check` contra 256 bits; hipóteses antes dos dados; referências conferidas no editor.
-- **Com ajuda de IA:** código C e R, runner, análises, figuras, rascunho do relatório e destes slides.
+- **Validação humana:** o autor revisou caderno, análises, relatório, referências e partes do código; registro em
+  `notebook/ai-log.md`.
+- **Com ajuda de IA:** código C e R, runner, análises e a redação das interpretações (a partir dos pontos do
+  autor), figuras, rascunho do relatório e destes slides.
 - **Decisões do autor:** implementações, fatores, exclusão do CORDIC, fotos.
