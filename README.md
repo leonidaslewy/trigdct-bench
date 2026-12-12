@@ -31,6 +31,12 @@ make slides STAGE=e3               # slides/e3.pdf
 make dist                          # pacote de entrega build/trigdct-bench-e3.tgz (tag e3, sem .git)
 ```
 
+O pacote de entrega (`make dist`) cabe nos 16 MB do Moodle porque deixa de fora o que o `make` refaz ou baixa de
+novo: as cópias PNG das figuras e as figuras só dos slides (`make analyze`), o PDF dos slides, que vai na raiz do
+pacote, e as fotos Kodak.
+Num diretório vindo do pacote, rode `make kodak` antes de `make inputs`; o md5 de cada foto convertida está em
+`data/inputs/photos/photos.csv`.
+
 `make` sozinho (alvo `all`) vai das entradas ao relatório sobre os dados brutos já versionados; as campanhas
 medem a máquina e rodam à parte, com `make run`.
 

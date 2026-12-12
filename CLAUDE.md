@@ -82,7 +82,7 @@ Todo código fica em `src/`.
 | `make analyze` | renderiza `analysis/` e regenera `data/derived/`, `results/figures/` e `report/generated/` |
 | `make report` | compila `build/report/main.pdf` |
 | `make slides STAGE=<e2\|e3>` | compila `slides/<etapa>.pdf` |
-| `make dist` | monta `build/trigdct-bench-e3.tgz`: a tag `e3` sem `.git` em `trigdct-bench/`, com os slides e o relatório ao lado |
+| `make dist` | monta `build/trigdct-bench-e3.tgz` (até 16 MB): a tag `e3` sem `.git`, sem os PNG das figuras, as figuras e o PDF dos slides e as fotos Kodak, em `trigdct-bench/`, com os slides e o relatório ao lado |
 
 ### Plataformas
 - `x86_64-linux` (notebook com Linux) e `arm64-darwin` (MacBook com Apple Silicon): uma máquina por

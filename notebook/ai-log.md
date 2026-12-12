@@ -166,7 +166,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   `hypotheses.csv`); acrescentar conceitos CCS e palavras-chave ao relatório e a verificação das réplicas à
   análise counters; criar a tag `e3` e enviar ao GitHub; criar o `make dist`, que monta o pacote de entrega a
   partir da tag (sem `.git`), com os slides e o relatório compilado dela na raiz, ao lado da pasta do
-  repositório
+  repositório; para caber nos 16 MB do Moodle, o pacote deixa de fora o que o `make` refaz ou baixa de novo
+  (PNG das figuras, figuras e PDF dos slides, fotos Kodak) e fica com 12,9 MB
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,

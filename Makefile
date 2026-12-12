@@ -94,15 +94,20 @@ slides:
 	cd slides && quarto render $(STAGE).qmd
 
 # Delivery package (specification, section 6): the files of tag $(DIST_TAG), without .git, in trigdct-bench/, and
-# next to it the slides and the report built from that tag: build/trigdct-bench-$(DIST_TAG).tgz.
+# next to it the slides and the report built from that tag: build/trigdct-bench-$(DIST_TAG).tgz. To fit the
+# 16 MB of the Moodle, it leaves out what make rebuilds or downloads again: the PNG copies of the figures, the
+# figures used only by the slides and the slides PDF (already at the top), and the Kodak photos (make kodak;
+# sources.csv stays).
+DIST_EXCLUDE = ':!results/figures/*.png' ':!results/figures/*-slides.pdf' ':!data/inputs/photos/originals/*.png' \
+  ':!slides/$(DIST_TAG).pdf'
 DIST_TAG ?= e3
 DIST := build/dist/trigdct-bench-$(DIST_TAG)
 dist:
 	rm -rf build/dist && mkdir -p build/dist
-	git archive --format=tar --prefix=trigdct-bench-$(DIST_TAG)/trigdct-bench/ $(DIST_TAG) | tar -x -C build/dist
+	git archive --format=tar --prefix=trigdct-bench-$(DIST_TAG)/trigdct-bench/ $(DIST_TAG) -- . $(DIST_EXCLUDE) | tar -x -C build/dist
 	$(MAKE) -C $(DIST)/trigdct-bench report
 	cp $(DIST)/trigdct-bench/build/report/main.pdf $(DIST)/relatorio-$(DIST_TAG).pdf
-	cp $(DIST)/trigdct-bench/slides/$(DIST_TAG).pdf $(DIST)/slides-$(DIST_TAG).pdf
+	git show $(DIST_TAG):slides/$(DIST_TAG).pdf > $(DIST)/slides-$(DIST_TAG).pdf
 	rm -rf $(DIST)/trigdct-bench/build
 	tar -C build/dist -czf build/trigdct-bench-$(DIST_TAG).tgz trigdct-bench-$(DIST_TAG)
 	@ls -lh build/trigdct-bench-$(DIST_TAG).tgz
