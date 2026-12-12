@@ -21,6 +21,16 @@
 
 \graphicspath{{../results/figures/}}
 
+% Float placement: the Results have more figures than text. Up to three floats per page, and pages of floats only,
+% keep each figure near its first citation.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.6}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
 \begin{document}
 
 \title{Custo e precisão de implementações de seno e cosseno numa DCT-II por somatório direto}
@@ -182,6 +192,13 @@ Nos pilotos (R = 10, seis implementações), o CORDIC levou de \pilotDctCordicSl
 vezes o tempo da libm por DCT. Ele não disputava com as outras e dominava o custo das campanhas, sobretudo nas
 fotos; por isso saiu das definitivas, por decisão registrada no caderno antes delas.
 
+\begin{figure}[tbp]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-time.pdf}
+  \caption{Tempo por chamada de seno e cosseno, por implementação, função e N (média e IC 95\%; pontos: as 50
+  execuções).}
+  \label{fig:micro}
+\end{figure}
+
 \subsection{Tempo}
 
 As \timingRuns{} execuções terminaram sem falha, e a meia largura do IC 95\% ficou abaixo de
@@ -189,40 +206,40 @@ As \timingRuns{} execuções terminaram sem falha, e a meia largura do IC 95\% f
 a mais rápida em todo estrato, e a libm, a mais lenta com $N \ge 64$. De $N = 8$ para $N = 256$, a libm fica mais
 lenta por chamada, e Taylor, minimax e LUT, mais rápidas.
 
-\begin{figure}[t]
-  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-time.pdf}
-  \caption{Tempo por chamada de seno e cosseno, por implementação, função e N (média e IC 95\%; pontos: as 50
-  execuções).}
-  \label{fig:micro}
-\end{figure}
-
-A Figura~\ref{fig:dct} mostra o tempo por DCT, e a Figura~\ref{fig:speedup}, o speedup sobre a libm: com
-$N = 256$, \timingSpeedupDctBhaskaraTwoFiftySix{} para Bhaskara e \timingSpeedupDctLutTwoFiftySix{} para a LUT,
-seguidas de minimax e Taylor. O sinal de entrada não muda o tempo.
-
-\begin{figure}[t]
+\begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-dct-time.pdf}
   \caption{Tempo por DCT do sinal noise, por implementação e N (média e IC 95\%, 50 execuções). Cada painel tem
   escala própria, porque o tempo cresce com $N^2$.}
   \label{fig:dct}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-speedup.pdf}
   \caption{Speedup sobre a libm (média da libm sobre a da implementação), por implementação e N; os IC 95\% por
   bootstrap são menores que os pontos. Na linha de cima, cosseno à esquerda e seno à direita.}
   \label{fig:speedup}
 \end{figure}
 
-O custo de uma chamada depende do contexto: com $N \ge 64$, a razão entre o tempo da DCT e o de $N^2$ chamadas
-isoladas de cosseno é maior em Taylor, minimax e Bhaskara do que na libm e na LUT (Figura~\ref{fig:razao}). Por
-isso a LUT, mais lenta que minimax por chamada isolada, é mais rápida dentro da DCT.
+A Figura~\ref{fig:dct} mostra o tempo por DCT, e a Figura~\ref{fig:speedup}, o speedup sobre a libm: com
+$N = 256$, \timingSpeedupDctBhaskaraTwoFiftySix{} para Bhaskara e \timingSpeedupDctLutTwoFiftySix{} para a LUT,
+seguidas de minimax e Taylor. O sinal de entrada não muda o tempo.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-ratio.pdf}
   \caption{Razão entre o tempo da DCT e $N^2$ vezes o tempo por chamada de cosseno, por implementação e N (IC 95\%
   por bootstrap).}
   \label{fig:razao}
+\end{figure}
+
+O custo de uma chamada depende do contexto: com $N \ge 64$, a razão entre o tempo da DCT e o de $N^2$ chamadas
+isoladas de cosseno é maior em Taylor, minimax e Bhaskara do que na libm e na LUT (Figura~\ref{fig:razao}). Por
+isso a LUT, mais lenta que minimax por chamada isolada, é mais rápida dentro da DCT.
+
+\begin{figure}[tbp]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-lm-residuals.pdf}
+  \caption{Diagnóstico do modelo linear em $\log(\text{tempo})$, por modo: resíduos contra valores ajustados e
+  QQ-plot normal.}
+  \label{fig:residuos}
 \end{figure}
 
 No modelo linear em $\log(\text{tempo})$, a implementação explica a maior parte da variação no micro; na DCT, quase
@@ -230,11 +247,11 @@ toda vem de N, porque o tempo cresce com $N^2$. Os resíduos têm cauda direita 
 execuções isoladas mais lentas (Figura~\ref{fig:residuos}); com 50 execuções por estrato, os IC das médias não
 dependem da normalidade.
 
-\begin{figure}[t]
-  \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-lm-residuals.pdf}
-  \caption{Diagnóstico do modelo linear em $\log(\text{tempo})$, por modo: resíduos contra valores ajustados e
-  QQ-plot normal.}
-  \label{fig:residuos}
+\begin{figure}[tbp]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-counters.pdf}
+  \caption{Instruções, ciclos, instruções por ciclo (IPC) e erros de previsão de desvio por chamada de cosseno, por
+  implementação e N (inclinação sobre 10 execuções; IC 95\% por bootstrap).}
+  \label{fig:contadores}
 \end{figure}
 
 \subsection{Contadores de hardware}
@@ -244,22 +261,23 @@ o número de operações, que separa o custo por chamada do custo fixo do proces
 porque crescem as instruções. Em Taylor, minimax e LUT, as instruções não mudam com N; com $N = 8$, o número de
 instruções por ciclo (IPC) é menor e há mais erros de previsão de desvio.
 
-Dentro da DCT, Taylor, minimax e Bhaskara executam pouco mais instruções que $N^2$ chamadas isoladas, mas gastam
-bem mais ciclos (Figura~\ref{fig:contadores-razao}): o custo extra vem sobretudo do IPC, e a razão de ciclos
-reproduz a de tempo.
-
-\begin{figure}[t]
-  \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-counters.pdf}
-  \caption{Instruções, ciclos, instruções por ciclo (IPC) e erros de previsão de desvio por chamada de cosseno, por
-  implementação e N (inclinação sobre 10 execuções; IC 95\% por bootstrap).}
-  \label{fig:contadores}
-\end{figure}
-
-\begin{figure}[t]
+\begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-ratio.pdf}
   \caption{Razão entre a DCT e $N^2$ chamadas de cosseno, em ciclos e em instruções, por implementação e N (IC 95\%
   por bootstrap); losangos vazios: razão de tempo da campanha de tempo.}
   \label{fig:contadores-razao}
+\end{figure}
+
+Dentro da DCT, Taylor, minimax e Bhaskara executam pouco mais instruções que $N^2$ chamadas isoladas, mas gastam
+bem mais ciclos (Figura~\ref{fig:contadores-razao}): o custo extra vem sobretudo do IPC, e a razão de ciclos
+reproduz a de tempo.
+
+\begin{figure}[tbp]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-trig-error.pdf}
+  \caption{Erro absoluto máximo de seno e cosseno nos ângulos da DCT, contra uma referência de 256 bits, por
+  implementação e N; traços: erro máximo previsto. Escala logarítmica; uma execução por ponto, porque a resposta é
+  determinística.}
+  \label{fig:erro-trig}
 \end{figure}
 
 \subsection{Precisão}
@@ -269,31 +287,18 @@ no próprio código, sem saída não finita (Figura~\ref{fig:erro-trig}). A libm
 \accuracyLibmUlpMax{} ulp, e Taylor e minimax, \accuracyPolyUlpMax{}. A LUT erra pouco porque 4096 é múltiplo de
 todo N usado: os ângulos da DCT caem nos nós da tabela, e sobra o arredondamento da redução de argumento.
 
-\begin{figure}[t]
-  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-trig-error.pdf}
-  \caption{Erro absoluto máximo de seno e cosseno nos ângulos da DCT, contra uma referência de 256 bits, por
-  implementação e N; traços: erro máximo previsto. Escala logarítmica; uma execução por ponto, porque a resposta é
-  determinística.}
-  \label{fig:erro-trig}
-\end{figure}
-
-Na DCT (Figura~\ref{fig:erro-dct}), libm, Taylor, minimax e LUT têm praticamente o mesmo erro, que vem da soma dos
-termos em precisão dupla, não do cosseno; Bhaskara erra várias ordens de grandeza mais. Em todos os casos, o erro
-ficou abaixo do limite teórico dado pelo erro do cosseno. O erro nem sempre cresce com N.
-
-\begin{figure}[t]
+\begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-dct-error.pdf}
   \caption{Erro relativo da DCT (norma $L_2$, contra a DCT das mesmas amostras em 256 bits), por implementação,
   sinal e N. Escala logarítmica; uma execução por ponto.}
   \label{fig:erro-dct}
 \end{figure}
 
-Nas imagens e nas fotos, libm, Taylor, minimax e LUT não alteram nenhum pixel após o arredondamento para 8 bits.
-Bhaskara altera até \accuracyBhaskaraMaxChangedPct\% dos pixels de uma foto, concentrados nas regiões claras e de
-transição (Figura~\ref{fig:grade}), e o PSNR mediano das fotos cai com N. A conversão de cor sozinha não altera
-nenhum pixel.
+Na DCT (Figura~\ref{fig:erro-dct}), libm, Taylor, minimax e LUT têm praticamente o mesmo erro, que vem da soma dos
+termos em precisão dupla, não do cosseno; Bhaskara erra várias ordens de grandeza mais. Em todos os casos, o erro
+ficou abaixo do limite teórico dado pelo erro do cosseno. O erro nem sempre cresce com N.
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-color-grid.pdf}
   \caption{Pixels alterados (vermelho) pela ida e volta colorida (RGB $\to$ YCbCr $\to$ DCT 2D em blocos
   $N \times N$ $\to$ RGB) da foto kodim23 do conjunto Kodak, por implementação (colunas) e N (linhas), sobre a foto
@@ -301,18 +306,38 @@ nenhum pixel.
   \label{fig:grade}
 \end{figure*}
 
+Nas imagens e nas fotos, libm, Taylor, minimax e LUT não alteram nenhum pixel após o arredondamento para 8 bits.
+Bhaskara altera até \accuracyBhaskaraMaxChangedPct\% dos pixels de uma foto, concentrados nas regiões claras e de
+transição (Figura~\ref{fig:grade}), e o PSNR mediano das fotos cai com N. A conversão de cor sozinha não altera
+nenhum pixel.
+
+\begin{figure}[tbp]
+  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-tradeoff.pdf}
+  \caption{Tempo por DCT (média e IC 95\%, 50 execuções) contra o erro relativo da DCT, sinal noise, por
+  implementação e N. Erro em escala logarítmica.}
+  \label{fig:tradeoff}
+\end{figure}
+
 \subsection{Tempo $\times$ erro}
 
 A Figura~\ref{fig:tradeoff} junta tempo e erro em dois grupos: Bhaskara, a mais rápida e a menos precisa; e as
 outras quatro, com o erro da libm e tempos diferentes. Entre essas quatro, a LUT é a mais rápida com $N \ge 64$, e
 a libm, a mais lenta.
 
-\begin{figure}[t]
-  \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-tradeoff.pdf}
-  \caption{Tempo por DCT (média e IC 95\%, 50 execuções) contra o erro relativo da DCT, sinal noise, por
-  implementação e N. Erro em escala logarítmica.}
-  \label{fig:tradeoff}
+\begin{figure}[tbp]
+  \includegraphics[width=\linewidth]{fig-2026-12-11_memory-r2-memory.pdf}
+  \caption{Memória de cada implementação: tamanho estático e bytes tocados numa DCT de tamanho N (linhas de 64~B
+  contadas pelo callgrind), em código (acima) e dados (abaixo). Escala logarítmica. Contagens determinísticas,
+  iguais nas duas réplicas, sem IC. Tracejado: cache L1 de dados de um núcleo.}
+  \label{fig:memoria}
 \end{figure}
+
+\begin{table}[tbp]
+  \caption{Memória por implementação: tamanho estático e bytes tocados dentro da DCT (linhas de 64~B), por N.}
+  \label{tab:memoria}
+  \small
+  \input{generated/tab-memory.tex}
+\end{table}
 
 \subsection{Memória}
 
@@ -327,34 +352,19 @@ As instruções por operação contadas pelo callgrind diferem das do perf na ex
 \memoryValidationMaxDiffPct\%: o código simulado é o que roda na máquina, inclusive a variante da libm escolhida
 pela glibc.
 
-\begin{figure}[t]
-  \includegraphics[width=\linewidth]{fig-2026-12-11_memory-r2-memory.pdf}
-  \caption{Memória de cada implementação: tamanho estático e bytes tocados numa DCT de tamanho N (linhas de 64~B
-  contadas pelo callgrind), em código (acima) e dados (abaixo). Escala logarítmica. Contagens determinísticas,
-  iguais nas duas réplicas, sem IC. Tracejado: cache L1 de dados de um núcleo.}
-  \label{fig:memoria}
-\end{figure}
-
-\begin{table}[t]
-  \caption{Memória por implementação: tamanho estático e bytes tocados dentro da DCT (linhas de 64~B), por N.}
-  \label{tab:memoria}
-  \small
-  \input{generated/tab-memory.tex}
-\end{table}
-
 \section{Discussão}
 \label{sec:discussao}
 
-A Tabela~\ref{tab:hipoteses} dá os desfechos das hipóteses das campanhas definitivas. As dos pilotos (H1 a H7),
-no caderno, foram na maioria refutadas e levaram às previsões revistas de H11 a H15.
-
-\begin{table*}[t]
+\begin{table*}[tbp]
   \caption{Hipóteses das campanhas definitivas, registradas no caderno antes dos dados, e desfechos. H9, H21 e H22
   são confirmatórias: parte dos resultados foi vista antes do plano.}
   \label{tab:hipoteses}
   \small
   \input{generated/tab-hypotheses.tex}
 \end{table*}
+
+A Tabela~\ref{tab:hipoteses} dá os desfechos das hipóteses das campanhas definitivas. As dos pilotos (H1 a H7),
+no caderno, foram na maioria refutadas e levaram às previsões revistas de H11 a H15.
 
 \begin{itemize}
   \item \textbf{Tempo.} A ordem prevista se manteve, exceto em dois estratos com $N = 8$ (H11 e H12 refutadas por
