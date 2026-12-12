@@ -82,6 +82,71 @@ ggplot(ok_runs, aes(total_ops, instructions, color = impl, shape = impl)) +
   theme_project()
 ```
 
+Verificação das réplicas: as cinco execuções de cada estrato com o mesmo `inner` repetem a mesma carga, e os ciclos
+por operação delas (custo fixo incluído) são comparados com a média do grupo.
+
+```{r}
+#| label: replica-data
+reps <- ok_runs |>
+  group_by(machine_id, mode, impl, stratum, n, inner) |>
+  mutate(cpo = cycles / total_ops, rel = cpo / mean(cpo), z = (cpo - mean(cpo)) / sd(cpo)) |>
+  arrange(run_order, .by_group = TRUE) |>
+  mutate(rel_next = lead(rel)) |>
+  ungroup()
+```
+
+```{r}
+#| label: fig-sequence
+#| fig-cap: "Ciclos por operação relativos à média do grupo (estrato e inner) contra a ordem de execução, por modo. Esperado: faixa plana em torno de 1, sem deriva."
+ggplot(reps, aes(run_order, rel, color = impl, shape = impl)) +
+  geom_hline(yintercept = 1, color = "grey50") +
+  geom_point(alpha = 0.6, size = 0.8) +
+  scale_impl() +
+  facet_wrap(~mode) +
+  labs(x = "Ordem de execução", y = "Ciclos por operação / média do grupo") +
+  theme_project()
+```
+
+```{r}
+#| label: fig-lag
+#| fig-cap: "Lag plot dentro de cada grupo (execução i contra a seguinte do mesmo grupo). Esperado: nuvem sem estrutura."
+ggplot(filter(reps, !is.na(rel_next)), aes(rel, rel_next, color = impl, shape = impl)) +
+  geom_point(alpha = 0.6, size = 0.8) +
+  scale_impl() +
+  facet_wrap(~mode) +
+  labs(x = "Ciclos relativos, execução i", y = "Ciclos relativos, execução i + 1") +
+  theme_project()
+lag_summary <- reps |>
+  group_by(mode) |>
+  summarise(lag1 = cor(rel, rel_next, use = "complete.obs"), max_abs_dev_pct = 100 * max(abs(rel - 1)))
+lag_summary |> knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: fig-distribution
+#| fig-cap: "Resíduos padronizados de todos os grupos: densidade e QQ-plot normal."
+p_hist <- ggplot(reps, aes(z)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.25, fill = "grey60", color = "white") +
+  facet_wrap(~mode) +
+  labs(x = "Resíduo padronizado", y = "Densidade") +
+  theme_project()
+p_qq <- ggplot(reps, aes(sample = z)) +
+  stat_qq(size = 0.5) +
+  stat_qq_line() +
+  facet_wrap(~mode) +
+  labs(x = "Quantil normal", y = "Quantil observado") +
+  theme_project()
+p_hist / p_qq
+dec <- \(x, d = 2) formatC(x, format = "f", digits = d, decimal.mark = ",")
+```
+
+Sem deriva nem estrutura no lag. A correlação de lag 1 (`r dec(lag_summary$lag1[lag_summary$mode == "dct"])` na dct
+e `r dec(lag_summary$lag1[lag_summary$mode == "micro"])` no micro) e a cauda curta do QQ-plot vêm de padronizar
+grupos de cinco execuções: os desvios da média de cinco valores têm correlação esperada de −1/4, e |z| não passa de
+4/√5 ≈ 1,79. Os maiores desvios são de execuções isoladas do micro, de até
+`r dec(lag_summary$max_abs_dev_pct[lag_summary$mode == "micro"], 1)`% da média do grupo; na dct, de até
+`r dec(lag_summary$max_abs_dev_pct[lag_summary$mode == "dct"], 1)`%.
+
 ## 5. Pré-processamento
 
 Nenhuma medição é excluída. Só entram as execuções com código de saída 0, uma linha de dados e os cinco contadores
