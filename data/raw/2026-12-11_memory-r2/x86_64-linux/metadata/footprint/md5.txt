@@ -1,0 +1,8 @@
+28aad2edd455ef5339b2e7a1394acf8d  build/bench
+c0f907b00b7b17d32103e0c11060f761  build/obj/trig/bhaskara.o
+ce3a0e741dff8fe22dd75cb4fe3e024b  build/obj/trig/cordic.o
+ddc097306c69da878acf822fde21bde5  build/obj/trig/libm.o
+4db80599eaa5b0613e67f3ec07412930  build/obj/trig/lut.o
+4a523f89d6be6070b458fe5acfb1b40d  build/obj/trig/minimax.o
+57caec28cb3ed51cd796e575ee383712  build/obj/trig/taylor.o
+1a6f4669fb874cf6b8ebdc7c6d471e00  /nix/store/dphsh3jff8w6n9p3xbfmkia5krqwv52f-glibc-2.42-103/lib/libm.so.6

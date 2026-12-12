@@ -1,0 +1,3 @@
+ M report/main.tex
+ M report/references.bib
+?? data/raw/2026-12-11_memory-r2/

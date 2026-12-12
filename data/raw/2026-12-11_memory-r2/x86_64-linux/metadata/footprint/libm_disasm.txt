@@ -1,0 +1,781 @@
+0000000000089bd0 <__cos_fma>:
+   89bd0:	endbr64
+   89bd4:	push   %rbp
+   89bd5:	mov    %rsp,%rbp
+   89bd8:	sub    $0x30,%rsp
+   89bdc:	mov    %fs:0x28,%rax
+   89be5:	mov    %rax,-0x8(%rbp)
+   89be9:	xor    %eax,%eax
+   89beb:	vstmxcsr -0x18(%rbp)
+   89bf0:	mov    -0x18(%rbp),%edx
+   89bf3:	mov    %edx,%eax
+   89bf5:	and    $0x9f,%ah
+   89bf8:	mov    %eax,-0x10(%rbp)
+   89bfb:	vmovq  %xmm0,%rax
+   89c00:	sar    $0x20,%rax
+   89c04:	and    $0x7fffffff,%eax
+   89c09:	and    $0x6000,%edx
+   89c0f:	jne    89fc0 <__cos_fma+0x3f0>
+   89c15:	cmp    $0x3e3fffff,%eax
+   89c1a:	jle    89d10 <__cos_fma+0x140>
+   89c20:	xor    %ecx,%ecx
+   89c22:	cmp    $0x3feb5fff,%eax
+   89c27:	jg     89d20 <__cos_fma+0x150>
+   89c2d:	vxorpd %xmm1,%xmm1,%xmm1
+   89c31:	vmovsd 0xcc77(%rip),%xmm3        # 968b0 <ldbl_min+0x30>
+   89c39:	vmovsd 0x1208f(%rip),%xmm4        # 9bcd0 <pm79+0xfb8>
+   89c41:	lea    0x3b858(%rip),%rsi        # c54a0 <__sincostab>
+   89c48:	vcmpnltsd %xmm1,%xmm0,%xmm2
+   89c4d:	vandpd 0xcc4b(%rip),%xmm0,%xmm0        # 968a0 <ldbl_min+0x20>
+   89c55:	vblendvpd %xmm2,%xmm1,%xmm3,%xmm3
+   89c5b:	vmovsd 0x12065(%rip),%xmm1        # 9bcc8 <pm79+0xfb0>
+   89c63:	vaddsd %xmm1,%xmm0,%xmm2
+   89c67:	vsubsd %xmm1,%xmm2,%xmm1
+   89c6b:	vmovq  %xmm2,%rax
+   89c70:	shl    $0x2,%eax
+   89c73:	lea    0x2(%rax),%edi
+   89c76:	movslq %eax,%r8
+   89c79:	vsubsd %xmm1,%xmm0,%xmm0
+   89c7d:	movslq %edi,%rdi
+   89c80:	vmovsd (%rsi,%rdi,8),%xmm2
+   89c85:	lea    0x1(%rax),%edi
+   89c88:	add    $0x3,%eax
+   89c8b:	movslq %edi,%rdi
+   89c8e:	cltq
+   89c90:	vaddsd %xmm3,%xmm0,%xmm0
+   89c94:	vmulsd %xmm0,%xmm0,%xmm3
+   89c98:	vfmadd213sd 0x12f9f(%rip),%xmm3,%xmm4        # 9cc40 <d.0+0x278>
+   89ca1:	vmulsd %xmm3,%xmm0,%xmm1
+   89ca5:	vfmadd231sd %xmm4,%xmm1,%xmm0
+   89caa:	vmovsd 0x1202e(%rip),%xmm1        # 9bce0 <pm79+0xfc8>
+   89cb2:	vfmadd213sd 0x12f8d(%rip),%xmm3,%xmm1        # 9cc48 <d.0+0x280>
+   89cbb:	vfmadd213sd 0x10fec(%rip),%xmm3,%xmm1        # 9acb0 <TWO52.0+0x50>
+   89cc4:	vmulsd %xmm3,%xmm1,%xmm1
+   89cc8:	vmovsd (%rsi,%rdi,8),%xmm3
+   89ccd:	vfnmadd213sd (%rsi,%rax,8),%xmm0,%xmm3
+   89cd3:	vfnmadd132sd %xmm2,%xmm3,%xmm1
+   89cd8:	vfnmadd132sd (%rsi,%r8,8),%xmm1,%xmm0
+   89cde:	vaddsd %xmm2,%xmm0,%xmm0
+   89ce2:	test   %cl,%cl
+   89ce4:	jne    89fdd <__cos_fma+0x40d>
+   89cea:	mov    -0x8(%rbp),%rax
+   89cee:	sub    %fs:0x28,%rax
+   89cf7:	jne    8a383 <__cos_fma+0x7b3>
+   89cfd:	leave
+   89cfe:	xor    %eax,%eax
+   89d00:	xor    %edx,%edx
+   89d02:	xor    %ecx,%ecx
+   89d04:	xor    %esi,%esi
+   89d06:	xor    %edi,%edi
+   89d08:	xor    %r8d,%r8d
+   89d0b:	xor    %r9d,%r9d
+   89d0e:	ret
+   89d0f:	nop
+   89d10:	vmovsd 0x10fa8(%rip),%xmm0        # 9acc0 <one>
+   89d18:	jmp    89cea <__cos_fma+0x11a>
+   89d1a:	nopw   0x0(%rax,%rax,1)
+   89d20:	cmp    $0x400368fc,%eax
+   89d25:	jg     89e40 <__cos_fma+0x270>
+   89d2b:	vandpd 0xcb6d(%rip),%xmm0,%xmm0        # 968a0 <ldbl_min+0x20>
+   89d33:	vmovsd 0x11095(%rip),%xmm2        # 9add0 <pm79+0xb8>
+   89d3b:	vsubsd %xmm0,%xmm2,%xmm2
+   89d3f:	vmovsd 0x111c9(%rip),%xmm0        # 9af10 <pm79+0x1f8>
+   89d47:	vaddsd %xmm0,%xmm2,%xmm5
+   89d4b:	vandpd 0xcb4d(%rip),%xmm5,%xmm3        # 968a0 <ldbl_min+0x20>
+   89d53:	vsubsd %xmm5,%xmm2,%xmm2
+   89d57:	vmovsd %xmm5,-0x18(%rbp)
+   89d5c:	vaddsd %xmm0,%xmm2,%xmm2
+   89d60:	vmovsd 0x11f30(%rip),%xmm0        # 9bc98 <pm79+0xf80>
+   89d68:	vcomisd %xmm3,%xmm0
+   89d6c:	vmovsd %xmm2,-0x10(%rbp)
+   89d71:	ja     8a1a0 <__cos_fma+0x5d0>
+   89d77:	vxorpd %xmm0,%xmm0,%xmm0
+   89d7b:	vmovq  0xcb2d(%rip),%xmm1        # 968b0 <ldbl_min+0x30>
+   89d83:	vcomisd %xmm5,%xmm0
+   89d87:	jae    8a020 <__cos_fma+0x450>
+   89d8d:	vmovsd 0x11f33(%rip),%xmm0        # 9bcc8 <pm79+0xfb0>
+   89d95:	vmovsd 0x11f33(%rip),%xmm6        # 9bcd0 <pm79+0xfb8>
+   89d9d:	lea    0x3b6fc(%rip),%rsi        # c54a0 <__sincostab>
+   89da4:	vandpd %xmm5,%xmm1,%xmm5
+   89da8:	vaddsd %xmm0,%xmm3,%xmm4
+   89dac:	vsubsd %xmm0,%xmm4,%xmm0
+   89db0:	vmovq  %xmm4,%rax
+   89db5:	shl    $0x2,%eax
+   89db8:	movslq %eax,%rdi
+   89dbb:	lea    0x3(%rax),%r8d
+   89dbf:	vsubsd %xmm0,%xmm3,%xmm3
+   89dc3:	movslq %r8d,%r8
+   89dc6:	vmovsd (%rsi,%r8,8),%xmm4
+   89dcc:	vmulsd %xmm3,%xmm3,%xmm7
+   89dd0:	vfmadd213sd 0x12e67(%rip),%xmm7,%xmm6        # 9cc40 <d.0+0x278>
+   89dd9:	vmulsd %xmm7,%xmm3,%xmm0
+   89ddd:	vfmadd132sd %xmm6,%xmm2,%xmm0
+   89de2:	vmovsd 0x11ef6(%rip),%xmm6        # 9bce0 <pm79+0xfc8>
+   89dea:	vfmadd213sd 0x12e55(%rip),%xmm7,%xmm6        # 9cc48 <d.0+0x280>
+   89df3:	vfmadd213sd 0x10eb4(%rip),%xmm7,%xmm6        # 9acb0 <TWO52.0+0x50>
+   89dfc:	vaddsd %xmm3,%xmm0,%xmm0
+   89e00:	vmulsd %xmm7,%xmm6,%xmm6
+   89e04:	vfmadd132sd %xmm2,%xmm6,%xmm3
+   89e09:	vmovsd (%rsi,%rdi,8),%xmm2
+   89e0e:	lea    0x2(%rax),%edi
+   89e11:	add    $0x1,%eax
+   89e14:	cltq
+   89e16:	movslq %edi,%rdi
+   89e19:	vfmadd213sd (%rsi,%rax,8),%xmm0,%xmm4
+   89e1f:	vfnmadd132sd %xmm2,%xmm4,%xmm3
+   89e24:	vfmadd132sd (%rsi,%rdi,8),%xmm3,%xmm0
+   89e2a:	vaddsd %xmm2,%xmm0,%xmm0
+   89e2e:	vandnpd %xmm0,%xmm1,%xmm0
+   89e32:	vorpd  %xmm5,%xmm0,%xmm0
+   89e36:	jmp    89ce2 <__cos_fma+0x112>
+   89e3b:	nopl   0x0(%rax,%rax,1)
+   89e40:	cmp    $0x419921fa,%eax
+   89e45:	jg     8a000 <__cos_fma+0x430>
+   89e4b:	vmovsd 0x11b25(%rip),%xmm1        # 9b978 <pm79+0xc60>
+   89e53:	vmovapd %xmm0,%xmm3
+   89e57:	vfmadd132sd 0x11508(%rip),%xmm1,%xmm3        # 9b368 <pm79+0x650>
+   89e60:	vmovsd 0x11e98(%rip),%xmm4        # 9bd00 <pm79+0xfe8>
+   89e68:	vmovsd 0x11e98(%rip),%xmm5        # 9bd08 <pm79+0xff0>
+   89e70:	vsubsd %xmm1,%xmm3,%xmm1
+   89e74:	vmovq  %xmm3,%rax
+   89e79:	vfnmadd231sd 0x11e6e(%rip),%xmm1,%xmm0        # 9bcf0 <pm79+0xfd8>
+   89e82:	and    $0x3,%eax
+   89e85:	vfnmadd231sd 0x11e6a(%rip),%xmm1,%xmm0        # 9bcf8 <pm79+0xfe0>
+   89e8e:	lea    0x1(%rax),%esi
+   89e91:	vmovapd %xmm1,%xmm2
+   89e95:	vfnmadd132sd %xmm4,%xmm0,%xmm2
+   89e9a:	vsubsd %xmm2,%xmm0,%xmm0
+   89e9e:	vfnmadd231sd %xmm4,%xmm1,%xmm0
+   89ea3:	vmovapd %xmm1,%xmm4
+   89ea7:	vfnmadd132sd %xmm5,%xmm2,%xmm4
+   89eac:	vsubsd %xmm4,%xmm2,%xmm2
+   89eb0:	vmovsd %xmm4,-0x18(%rbp)
+   89eb5:	vfnmadd132sd %xmm5,%xmm2,%xmm1
+   89eba:	vaddsd %xmm0,%xmm1,%xmm2
+   89ebe:	vandpd 0xc9da(%rip),%xmm4,%xmm0        # 968a0 <ldbl_min+0x20>
+   89ec6:	vmovsd %xmm2,-0x10(%rbp)
+   89ecb:	test   $0x1,%al
+   89ecd:	je     8a030 <__cos_fma+0x460>
+   89ed3:	vmovsd 0x11dbd(%rip),%xmm1        # 9bc98 <pm79+0xf80>
+   89edb:	vcomisd %xmm0,%xmm1
+   89edf:	ja     8a210 <__cos_fma+0x640>
+   89ee5:	vxorpd %xmm1,%xmm1,%xmm1
+   89ee9:	vcomisd %xmm4,%xmm1
+   89eed:	vmovq  0xc9bb(%rip),%xmm1        # 968b0 <ldbl_min+0x30>
+   89ef5:	jb     89efb <__cos_fma+0x32b>
+   89ef7:	vxorpd %xmm1,%xmm2,%xmm2
+   89efb:	vmovsd 0x11dc5(%rip),%xmm3        # 9bcc8 <pm79+0xfb0>
+   89f03:	vmovsd 0x11dc5(%rip),%xmm6        # 9bcd0 <pm79+0xfb8>
+   89f0b:	lea    0x3b58e(%rip),%rdi        # c54a0 <__sincostab>
+   89f12:	vandpd %xmm4,%xmm1,%xmm4
+   89f16:	vaddsd %xmm3,%xmm0,%xmm5
+   89f1a:	vsubsd %xmm3,%xmm5,%xmm3
+   89f1e:	vmovq  %xmm5,%rax
+   89f23:	shl    $0x2,%eax
+   89f26:	movslq %eax,%r8
+   89f29:	lea    0x3(%rax),%r9d
+   89f2d:	vsubsd %xmm3,%xmm0,%xmm3
+   89f31:	movslq %r9d,%r9
+   89f34:	vmovsd (%rdi,%r9,8),%xmm5
+   89f3a:	vmulsd %xmm3,%xmm3,%xmm7
+   89f3e:	vfmadd213sd 0x12cf9(%rip),%xmm7,%xmm6        # 9cc40 <d.0+0x278>
+   89f47:	vmulsd %xmm7,%xmm3,%xmm0
+   89f4b:	vfmadd132sd %xmm6,%xmm2,%xmm0
+   89f50:	vmovsd 0x11d88(%rip),%xmm6        # 9bce0 <pm79+0xfc8>
+   89f58:	vfmadd213sd 0x12ce7(%rip),%xmm7,%xmm6        # 9cc48 <d.0+0x280>
+   89f61:	vfmadd213sd 0x10d46(%rip),%xmm7,%xmm6        # 9acb0 <TWO52.0+0x50>
+   89f6a:	vaddsd %xmm3,%xmm0,%xmm0
+   89f6e:	vmulsd %xmm7,%xmm6,%xmm6
+   89f72:	vfmadd132sd %xmm2,%xmm6,%xmm3
+   89f77:	vmovsd (%rdi,%r8,8),%xmm2
+   89f7d:	lea    0x2(%rax),%r8d
+   89f81:	add    $0x1,%eax
+   89f84:	cltq
+   89f86:	movslq %r8d,%r8
+   89f89:	vfmadd213sd (%rdi,%rax,8),%xmm0,%xmm5
+   89f8f:	vfnmadd132sd %xmm2,%xmm5,%xmm3
+   89f94:	vfmadd132sd (%rdi,%r8,8),%xmm3,%xmm0
+   89f9a:	vaddsd %xmm2,%xmm0,%xmm0
+   89f9e:	vandnpd %xmm0,%xmm1,%xmm0
+   89fa2:	vorpd  %xmm4,%xmm0,%xmm0
+   89fa6:	and    $0x2,%esi
+   89fa9:	je     89ce2 <__cos_fma+0x112>
+   89faf:	vxorpd 0xc8f9(%rip),%xmm0,%xmm0        # 968b0 <ldbl_min+0x30>
+   89fb7:	jmp    89ce2 <__cos_fma+0x112>
+   89fbc:	nopl   0x0(%rax)
+   89fc0:	vldmxcsr -0x10(%rbp)
+   89fc5:	mov    $0x1,%ecx
+   89fca:	cmp    $0x3e3fffff,%eax
+   89fcf:	jg     89c22 <__cos_fma+0x52>
+   89fd5:	vmovsd 0x10ce3(%rip),%xmm0        # 9acc0 <one>
+   89fdd:	vstmxcsr -0x1c(%rbp)
+   89fe2:	mov    -0x1c(%rbp),%eax
+   89fe5:	and    $0x9f,%ah
+   89fe8:	or     %edx,%eax
+   89fea:	mov    %eax,-0x1c(%rbp)
+   89fed:	vldmxcsr -0x1c(%rbp)
+   89ff2:	jmp    89cea <__cos_fma+0x11a>
+   89ff7:	nopw   0x0(%rax,%rax,1)
+   8a000:	cmp    $0x7fefffff,%eax
+   8a005:	jle    8a0f0 <__cos_fma+0x520>
+   8a00b:	cmp    $0x7ff00000,%eax
+   8a010:	je     8a1f0 <__cos_fma+0x620>
+   8a016:	vdivsd %xmm0,%xmm0,%xmm0
+   8a01a:	jmp    89ce2 <__cos_fma+0x112>
+   8a01f:	nop
+   8a020:	vxorpd %xmm1,%xmm2,%xmm2
+   8a024:	jmp    89d8d <__cos_fma+0x1bd>
+   8a029:	nopl   0x0(%rax)
+   8a030:	vxorpd %xmm3,%xmm3,%xmm3
+   8a034:	vmovsd 0x11c8c(%rip),%xmm1        # 9bcc8 <pm79+0xfb0>
+   8a03c:	vmovapd %xmm2,%xmm5
+   8a040:	vxorpd 0xc868(%rip),%xmm2,%xmm2        # 968b0 <ldbl_min+0x30>
+   8a048:	vcmpltsd %xmm3,%xmm4,%xmm3
+   8a04d:	vmovsd 0x11c7b(%rip),%xmm4        # 9bcd0 <pm79+0xfb8>
+   8a055:	vblendvpd %xmm3,%xmm2,%xmm5,%xmm2
+   8a05b:	vaddsd %xmm1,%xmm0,%xmm3
+   8a05f:	vsubsd %xmm1,%xmm3,%xmm1
+   8a063:	vmovq  %xmm3,%rax
+   8a068:	vsubsd %xmm1,%xmm0,%xmm0
+   8a06c:	vaddsd %xmm2,%xmm0,%xmm1
+   8a070:	vmulsd %xmm1,%xmm1,%xmm2
+   8a074:	vfmadd213sd 0x12bc3(%rip),%xmm2,%xmm4        # 9cc40 <d.0+0x278>
+   8a07d:	vmulsd %xmm2,%xmm1,%xmm0
+   8a081:	vfmadd132sd %xmm4,%xmm1,%xmm0
+   8a086:	vmovsd 0x11c52(%rip),%xmm1        # 9bce0 <pm79+0xfc8>
+   8a08e:	vfmadd213sd 0x12bb1(%rip),%xmm2,%xmm1        # 9cc48 <d.0+0x280>
+   8a097:	vfmadd213sd 0x10c10(%rip),%xmm2,%xmm1        # 9acb0 <TWO52.0+0x50>
+   8a0a0:	vmulsd %xmm2,%xmm1,%xmm1
+   8a0a4:	shl    $0x2,%eax
+   8a0a7:	lea    0x3b3f2(%rip),%rdi        # c54a0 <__sincostab>
+   8a0ae:	lea    0x2(%rax),%r8d
+   8a0b2:	movslq %eax,%r9
+   8a0b5:	movslq %r8d,%r8
+   8a0b8:	vmovsd (%rdi,%r8,8),%xmm2
+   8a0be:	lea    0x1(%rax),%r8d
+   8a0c2:	add    $0x3,%eax
+   8a0c5:	movslq %r8d,%r8
+   8a0c8:	cltq
+   8a0ca:	vmovsd (%rdi,%r8,8),%xmm3
+   8a0d0:	vfnmadd213sd (%rdi,%rax,8),%xmm0,%xmm3
+   8a0d6:	vfnmadd132sd %xmm2,%xmm3,%xmm1
+   8a0db:	vfnmadd132sd (%rdi,%r9,8),%xmm1,%xmm0
+   8a0e1:	vaddsd %xmm2,%xmm0,%xmm0
+   8a0e5:	jmp    89fa6 <__cos_fma+0x3d6>
+   8a0ea:	nopw   0x0(%rax,%rax,1)
+   8a0f0:	lea    -0x10(%rbp),%rsi
+   8a0f4:	lea    -0x18(%rbp),%rdi
+   8a0f8:	mov    %cl,-0x25(%rbp)
+   8a0fb:	mov    %edx,-0x24(%rbp)
+   8a0fe:	call   78080 <__branred>
+   8a103:	vmovsd -0x18(%rbp),%xmm4
+   8a108:	vmovsd -0x10(%rbp),%xmm3
+   8a10d:	test   $0x1,%al
+   8a10f:	vandpd 0xc789(%rip),%xmm4,%xmm0        # 968a0 <ldbl_min+0x20>
+   8a117:	mov    -0x24(%rbp),%edx
+   8a11a:	lea    0x1(%rax),%esi
+   8a11d:	movzbl -0x25(%rbp),%ecx
+   8a121:	jne    8a260 <__cos_fma+0x690>
+   8a127:	vxorpd %xmm1,%xmm1,%xmm1
+   8a12b:	vmovapd %xmm3,%xmm2
+   8a12f:	vxorpd 0xc779(%rip),%xmm3,%xmm3        # 968b0 <ldbl_min+0x30>
+   8a137:	vcmpltsd %xmm1,%xmm4,%xmm1
+   8a13c:	vmovsd 0x11b8c(%rip),%xmm4        # 9bcd0 <pm79+0xfb8>
+   8a144:	vblendvpd %xmm1,%xmm3,%xmm2,%xmm3
+   8a14a:	vmovsd 0x11b76(%rip),%xmm1        # 9bcc8 <pm79+0xfb0>
+   8a152:	vaddsd %xmm1,%xmm0,%xmm2
+   8a156:	vsubsd %xmm1,%xmm2,%xmm1
+   8a15a:	vmovq  %xmm2,%rax
+   8a15f:	vsubsd %xmm1,%xmm0,%xmm0
+   8a163:	vaddsd %xmm3,%xmm0,%xmm1
+   8a167:	vmulsd %xmm1,%xmm1,%xmm3
+   8a16b:	vfmadd213sd 0x12acc(%rip),%xmm3,%xmm4        # 9cc40 <d.0+0x278>
+   8a174:	vmulsd %xmm3,%xmm1,%xmm0
+   8a178:	vfmadd132sd %xmm4,%xmm1,%xmm0
+   8a17d:	vmovsd 0x11b5b(%rip),%xmm1        # 9bce0 <pm79+0xfc8>
+   8a185:	vfmadd213sd 0x12aba(%rip),%xmm3,%xmm1        # 9cc48 <d.0+0x280>
+   8a18e:	vfmadd213sd 0x10b19(%rip),%xmm3,%xmm1        # 9acb0 <TWO52.0+0x50>
+   8a197:	vmulsd %xmm3,%xmm1,%xmm1
+   8a19b:	jmp    8a0a4 <__cos_fma+0x4d4>
+   8a1a0:	vmulsd %xmm5,%xmm5,%xmm0
+   8a1a4:	vmovsd 0x11af4(%rip),%xmm1        # 9bca0 <pm79+0xf88>
+   8a1ac:	vfmadd213sd 0x11af3(%rip),%xmm0,%xmm1        # 9bca8 <pm79+0xf90>
+   8a1b5:	vfmadd213sd 0x12a72(%rip),%xmm0,%xmm1        # 9cc30 <d.0+0x268>
+   8a1be:	vfmadd213sd 0x11af1(%rip),%xmm0,%xmm1        # 9bcb8 <pm79+0xfa0>
+   8a1c7:	vfmadd213sd 0x12a68(%rip),%xmm0,%xmm1        # 9cc38 <d.0+0x270>
+   8a1d0:	vmulsd 0x10ad8(%rip),%xmm2,%xmm3        # 9acb0 <TWO52.0+0x50>
+   8a1d8:	vfmsub132sd %xmm5,%xmm3,%xmm1
+   8a1dd:	vfmadd132sd %xmm1,%xmm2,%xmm0
+   8a1e2:	vaddsd %xmm5,%xmm0,%xmm0
+   8a1e6:	jmp    89ce2 <__cos_fma+0x112>
+   8a1eb:	nopl   0x0(%rax,%rax,1)
+   8a1f0:	vmovq  %xmm0,%rax
+   8a1f5:	test   %eax,%eax
+   8a1f7:	jne    8a016 <__cos_fma+0x446>
+   8a1fd:	mov    0x6cdb4(%rip),%rax        # f6fb8 <errno@GLIBC_PRIVATE>
+   8a204:	movl   $0x21,%fs:(%rax)
+   8a20b:	jmp    8a016 <__cos_fma+0x446>
+   8a210:	vmulsd %xmm4,%xmm4,%xmm0
+   8a214:	vmovsd 0x11a84(%rip),%xmm1        # 9bca0 <pm79+0xf88>
+   8a21c:	vfmadd213sd 0x11a83(%rip),%xmm0,%xmm1        # 9bca8 <pm79+0xf90>
+   8a225:	vfmadd213sd 0x12a02(%rip),%xmm0,%xmm1        # 9cc30 <d.0+0x268>
+   8a22e:	vfmadd213sd 0x11a81(%rip),%xmm0,%xmm1        # 9bcb8 <pm79+0xfa0>
+   8a237:	vfmadd213sd 0x129f8(%rip),%xmm0,%xmm1        # 9cc38 <d.0+0x270>
+   8a240:	vmulsd 0x10a68(%rip),%xmm2,%xmm3        # 9acb0 <TWO52.0+0x50>
+   8a248:	vfmsub132sd %xmm4,%xmm3,%xmm1
+   8a24d:	vfmadd132sd %xmm1,%xmm2,%xmm0
+   8a252:	vaddsd %xmm4,%xmm0,%xmm0
+   8a256:	jmp    89fa6 <__cos_fma+0x3d6>
+   8a25b:	nopl   0x0(%rax,%rax,1)
+   8a260:	vmovsd 0x11a30(%rip),%xmm1        # 9bc98 <pm79+0xf80>
+   8a268:	vcomisd %xmm0,%xmm1
+   8a26c:	ja     8a338 <__cos_fma+0x768>
+   8a272:	vxorpd %xmm1,%xmm1,%xmm1
+   8a276:	vcomisd %xmm4,%xmm1
+   8a27a:	vmovq  0xc62e(%rip),%xmm1        # 968b0 <ldbl_min+0x30>
+   8a282:	jb     8a288 <__cos_fma+0x6b8>
+   8a284:	vxorpd %xmm1,%xmm3,%xmm3
+   8a288:	vmovsd 0x11a38(%rip),%xmm2        # 9bcc8 <pm79+0xfb0>
+   8a290:	vmovsd 0x11a38(%rip),%xmm6        # 9bcd0 <pm79+0xfb8>
+   8a298:	lea    0x3b201(%rip),%rdi        # c54a0 <__sincostab>
+   8a29f:	vaddsd %xmm2,%xmm0,%xmm5
+   8a2a3:	vsubsd %xmm2,%xmm5,%xmm2
+   8a2a7:	vmovq  %xmm5,%rax
+   8a2ac:	shl    $0x2,%eax
+   8a2af:	movslq %eax,%r8
+   8a2b2:	lea    0x3(%rax),%r9d
+   8a2b6:	vsubsd %xmm2,%xmm0,%xmm2
+   8a2ba:	movslq %r9d,%r9
+   8a2bd:	vmovsd (%rdi,%r9,8),%xmm5
+   8a2c3:	vmulsd %xmm2,%xmm2,%xmm7
+   8a2c7:	vfmadd213sd 0x12970(%rip),%xmm7,%xmm6        # 9cc40 <d.0+0x278>
+   8a2d0:	vmulsd %xmm7,%xmm2,%xmm0
+   8a2d4:	vfmadd132sd %xmm6,%xmm3,%xmm0
+   8a2d9:	vmovsd 0x119ff(%rip),%xmm6        # 9bce0 <pm79+0xfc8>
+   8a2e1:	vfmadd213sd 0x1295e(%rip),%xmm7,%xmm6        # 9cc48 <d.0+0x280>
+   8a2ea:	vfmadd213sd 0x109bd(%rip),%xmm7,%xmm6        # 9acb0 <TWO52.0+0x50>
+   8a2f3:	vaddsd %xmm2,%xmm0,%xmm0
+   8a2f7:	vmulsd %xmm7,%xmm6,%xmm6
+   8a2fb:	vfmadd132sd %xmm3,%xmm6,%xmm2
+   8a300:	vmovsd (%rdi,%r8,8),%xmm3
+   8a306:	lea    0x2(%rax),%r8d
+   8a30a:	add    $0x1,%eax
+   8a30d:	cltq
+   8a30f:	movslq %r8d,%r8
+   8a312:	vfmadd213sd (%rdi,%rax,8),%xmm0,%xmm5
+   8a318:	vfnmadd132sd %xmm3,%xmm5,%xmm2
+   8a31d:	vfmadd132sd (%rdi,%r8,8),%xmm2,%xmm0
+   8a323:	vaddsd %xmm3,%xmm0,%xmm0
+   8a327:	vandnpd %xmm0,%xmm1,%xmm0
+   8a32b:	vandpd %xmm4,%xmm1,%xmm1
+   8a32f:	vorpd  %xmm1,%xmm0,%xmm0
+   8a333:	jmp    89fa6 <__cos_fma+0x3d6>
+   8a338:	vmulsd %xmm4,%xmm4,%xmm0
+   8a33c:	vmovsd 0x1195c(%rip),%xmm1        # 9bca0 <pm79+0xf88>
+   8a344:	vfmadd213sd 0x1195b(%rip),%xmm0,%xmm1        # 9bca8 <pm79+0xf90>
+   8a34d:	vfmadd213sd 0x128da(%rip),%xmm0,%xmm1        # 9cc30 <d.0+0x268>
+   8a356:	vfmadd213sd 0x11959(%rip),%xmm0,%xmm1        # 9bcb8 <pm79+0xfa0>
+   8a35f:	vfmadd213sd 0x128d0(%rip),%xmm0,%xmm1        # 9cc38 <d.0+0x270>
+   8a368:	vmulsd 0x10940(%rip),%xmm3,%xmm2        # 9acb0 <TWO52.0+0x50>
+   8a370:	vfmsub132sd %xmm4,%xmm2,%xmm1
+   8a375:	vfmadd132sd %xmm1,%xmm3,%xmm0
+   8a37a:	vaddsd %xmm4,%xmm0,%xmm0
+   8a37e:	jmp    89fa6 <__cos_fma+0x3d6>
+   8a383:	call   11350 <__stack_chk_fail@plt>
+
+Disassembly of section .fini:
+0000000000087fa0 <__floor_sse41>:
+   87fa0:	endbr64
+   87fa4:	roundsd $0x9,%xmm0,%xmm0
+   87faa:	ret
+
+Disassembly of section .fini:
+00000000000882e0 <__nearbyint_sse41>:
+   882e0:	endbr64
+   882e4:	roundsd $0xc,%xmm0,%xmm0
+   882ea:	ret
+
+Disassembly of section .fini:
+0000000000089430 <__sin_fma>:
+   89430:	endbr64
+   89434:	push   %rbp
+   89435:	mov    %rsp,%rbp
+   89438:	sub    $0x30,%rsp
+   8943c:	mov    %fs:0x28,%rax
+   89445:	mov    %rax,-0x8(%rbp)
+   89449:	xor    %eax,%eax
+   8944b:	vstmxcsr -0x18(%rbp)
+   89450:	mov    -0x18(%rbp),%edx
+   89453:	mov    %edx,%eax
+   89455:	and    $0x9f,%ah
+   89458:	mov    %eax,-0x10(%rbp)
+   8945b:	vmovq  %xmm0,%rax
+   89460:	sar    $0x20,%rax
+   89464:	and    $0x7fffffff,%eax
+   89469:	and    $0x6000,%edx
+   8946f:	jne    89890 <__sin_fma+0x460>
+   89475:	cmp    $0x3e4fffff,%eax
+   8947a:	jg     894c0 <__sin_fma+0x90>
+   8947c:	vandpd 0xd41c(%rip),%xmm0,%xmm1        # 968a0 <ldbl_min+0x20>
+   89484:	vmovsd 0x118f4(%rip),%xmm2        # 9ad80 <pm79+0x68>
+   8948c:	vcomisd %xmm1,%xmm2
+   89490:	jbe    89496 <__sin_fma+0x66>
+   89492:	vmulsd %xmm0,%xmm0,%xmm1
+   89496:	mov    -0x8(%rbp),%rax
+   8949a:	sub    %fs:0x28,%rax
+   894a3:	jne    89bc3 <__sin_fma+0x793>
+   894a9:	leave
+   894aa:	xor    %eax,%eax
+   894ac:	xor    %edx,%edx
+   894ae:	xor    %ecx,%ecx
+   894b0:	xor    %esi,%esi
+   894b2:	xor    %edi,%edi
+   894b4:	xor    %r8d,%r8d
+   894b7:	xor    %r9d,%r9d
+   894ba:	ret
+   894bb:	nopl   0x0(%rax,%rax,1)
+   894c0:	xor    %ecx,%ecx
+   894c2:	cmp    $0x3feb5fff,%eax
+   894c7:	jg     895d8 <__sin_fma+0x1a8>
+   894cd:	vandpd 0xd3cb(%rip),%xmm0,%xmm1        # 968a0 <ldbl_min+0x20>
+   894d5:	vmovsd 0x127bb(%rip),%xmm2        # 9bc98 <pm79+0xf80>
+   894dd:	vcomisd %xmm1,%xmm2
+   894e1:	ja     89840 <__sin_fma+0x410>
+   894e7:	vxorpd %xmm2,%xmm2,%xmm2
+   894eb:	vmovsd 0xd3bd(%rip),%xmm6        # 968b0 <ldbl_min+0x30>
+   894f3:	vmovsd 0x127d5(%rip),%xmm4        # 9bcd0 <pm79+0xfb8>
+   894fb:	lea    0x3bf9e(%rip),%rsi        # c54a0 <__sincostab>
+   89502:	vcmpnlesd %xmm2,%xmm0,%xmm3
+   89507:	vblendvpd %xmm3,%xmm2,%xmm6,%xmm6
+   8950d:	vmovsd 0x127b3(%rip),%xmm3        # 9bcc8 <pm79+0xfb0>
+   89515:	vaddsd %xmm3,%xmm1,%xmm2
+   89519:	vsubsd %xmm3,%xmm2,%xmm3
+   8951d:	vmovq  %xmm2,%rax
+   89522:	shl    $0x2,%eax
+   89525:	movslq %eax,%rdi
+   89528:	lea    0x3(%rax),%r8d
+   8952c:	vsubsd %xmm3,%xmm1,%xmm1
+   89530:	vmovsd (%rsi,%rdi,8),%xmm2
+   89535:	lea    0x2(%rax),%edi
+   89538:	add    $0x1,%eax
+   8953b:	movslq %r8d,%r8
+   8953e:	cltq
+   89540:	movslq %edi,%rdi
+   89543:	vmulsd %xmm1,%xmm1,%xmm5
+   89547:	vfmadd213sd 0x136f0(%rip),%xmm5,%xmm4        # 9cc40 <d.0+0x278>
+   89550:	vmulsd %xmm5,%xmm1,%xmm3
+   89554:	vfmadd132sd %xmm4,%xmm6,%xmm3
+   89559:	vmovsd 0x1277f(%rip),%xmm4        # 9bce0 <pm79+0xfc8>
+   89561:	vfmadd213sd 0x136de(%rip),%xmm5,%xmm4        # 9cc48 <d.0+0x280>
+   8956a:	vfmadd213sd 0x1173d(%rip),%xmm5,%xmm4        # 9acb0 <TWO52.0+0x50>
+   89573:	vaddsd %xmm1,%xmm3,%xmm3
+   89577:	vmulsd %xmm5,%xmm4,%xmm4
+   8957b:	vfmadd132sd %xmm6,%xmm4,%xmm1
+   89580:	vmovsd (%rsi,%r8,8),%xmm4
+   89586:	vfmadd213sd (%rsi,%rax,8),%xmm3,%xmm4
+   8958c:	vfnmadd132sd %xmm2,%xmm4,%xmm1
+   89591:	vfmadd132sd (%rsi,%rdi,8),%xmm1,%xmm3
+   89597:	vmovq  0xd311(%rip),%xmm1        # 968b0 <ldbl_min+0x30>
+   8959f:	vaddsd %xmm2,%xmm3,%xmm3
+   895a3:	vandnpd %xmm3,%xmm1,%xmm3
+   895a7:	vandpd %xmm0,%xmm1,%xmm1
+   895ab:	vorpd  %xmm1,%xmm3,%xmm0
+   895af:	test   %cl,%cl
+   895b1:	je     89496 <__sin_fma+0x66>
+   895b7:	vstmxcsr -0x1c(%rbp)
+   895bc:	mov    -0x1c(%rbp),%eax
+   895bf:	and    $0x9f,%ah
+   895c2:	or     %edx,%eax
+   895c4:	mov    %eax,-0x1c(%rbp)
+   895c7:	vldmxcsr -0x1c(%rbp)
+   895cc:	jmp    89496 <__sin_fma+0x66>
+   895d1:	nopl   0x0(%rax)
+   895d8:	cmp    $0x400368fc,%eax
+   895dd:	jg     896c8 <__sin_fma+0x298>
+   895e3:	vandpd 0xd2b5(%rip),%xmm0,%xmm2        # 968a0 <ldbl_min+0x20>
+   895eb:	vmovsd 0x117dd(%rip),%xmm1        # 9add0 <pm79+0xb8>
+   895f3:	vsubsd %xmm2,%xmm1,%xmm1
+   895f7:	vxorpd %xmm2,%xmm2,%xmm2
+   895fb:	vcomisd %xmm1,%xmm2
+   895ff:	ja     898e0 <__sin_fma+0x4b0>
+   89605:	vmovsd 0x11903(%rip),%xmm4        # 9af10 <pm79+0x1f8>
+   8960d:	vandpd 0xd28b(%rip),%xmm1,%xmm1        # 968a0 <ldbl_min+0x20>
+   89615:	vmovsd 0x126ab(%rip),%xmm3        # 9bcc8 <pm79+0xfb0>
+   8961d:	lea    0x3be7c(%rip),%rsi        # c54a0 <__sincostab>
+   89624:	vmovsd 0x126a4(%rip),%xmm5        # 9bcd0 <pm79+0xfb8>
+   8962c:	vaddsd %xmm3,%xmm1,%xmm2
+   89630:	vsubsd %xmm3,%xmm2,%xmm3
+   89634:	vmovq  %xmm2,%rax
+   89639:	shl    $0x2,%eax
+   8963c:	lea    0x2(%rax),%edi
+   8963f:	movslq %eax,%r8
+   89642:	vsubsd %xmm3,%xmm1,%xmm1
+   89646:	movslq %edi,%rdi
+   89649:	vmovsd (%rsi,%rdi,8),%xmm2
+   8964e:	lea    0x1(%rax),%edi
+   89651:	add    $0x3,%eax
+   89654:	movslq %edi,%rdi
+   89657:	cltq
+   89659:	vaddsd %xmm4,%xmm1,%xmm1
+   8965d:	vmulsd %xmm1,%xmm1,%xmm4
+   89661:	vfmadd213sd 0x135d6(%rip),%xmm4,%xmm5        # 9cc40 <d.0+0x278>
+   8966a:	vmulsd %xmm4,%xmm1,%xmm3
+   8966e:	vfmadd231sd %xmm5,%xmm3,%xmm1
+   89673:	vmovsd 0x12665(%rip),%xmm3        # 9bce0 <pm79+0xfc8>
+   8967b:	vfmadd213sd 0x135c4(%rip),%xmm4,%xmm3        # 9cc48 <d.0+0x280>
+   89684:	vfmadd213sd 0x11623(%rip),%xmm4,%xmm3        # 9acb0 <TWO52.0+0x50>
+   8968d:	vmulsd %xmm4,%xmm3,%xmm3
+   89691:	vmovsd (%rsi,%rdi,8),%xmm4
+   89696:	vfnmadd213sd (%rsi,%rax,8),%xmm1,%xmm4
+   8969c:	vfnmadd132sd %xmm2,%xmm4,%xmm3
+   896a1:	vfnmadd132sd (%rsi,%r8,8),%xmm3,%xmm1
+   896a7:	vaddsd %xmm2,%xmm1,%xmm1
+   896ab:	vmovq  0xd1fd(%rip),%xmm2        # 968b0 <ldbl_min+0x30>
+   896b3:	vandnpd %xmm1,%xmm2,%xmm1
+   896b7:	vandpd %xmm0,%xmm2,%xmm2
+   896bb:	vorpd  %xmm2,%xmm1,%xmm0
+   896bf:	jmp    895af <__sin_fma+0x17f>
+   896c4:	nopl   0x0(%rax)
+   896c8:	cmp    $0x419921fa,%eax
+   896cd:	jg     898c0 <__sin_fma+0x490>
+   896d3:	vmovsd 0x1229d(%rip),%xmm1        # 9b978 <pm79+0xc60>
+   896db:	vmovapd %xmm0,%xmm2
+   896df:	vfmadd132sd 0x11c80(%rip),%xmm1,%xmm2        # 9b368 <pm79+0x650>
+   896e8:	vmovsd 0x12610(%rip),%xmm3        # 9bd00 <pm79+0xfe8>
+   896f0:	vsubsd %xmm1,%xmm2,%xmm1
+   896f4:	vmovq  %xmm2,%rsi
+   896f9:	vfnmadd231sd 0x125ee(%rip),%xmm1,%xmm0        # 9bcf0 <pm79+0xfd8>
+   89702:	vfnmadd231sd 0x125ed(%rip),%xmm1,%xmm0        # 9bcf8 <pm79+0xfe0>
+   8970b:	vmovapd %xmm1,%xmm2
+   8970f:	vmovapd %xmm1,%xmm4
+   89713:	vfnmadd132sd %xmm3,%xmm0,%xmm2
+   89718:	vsubsd %xmm2,%xmm0,%xmm0
+   8971c:	vfnmadd132sd %xmm1,%xmm0,%xmm3
+   89721:	vmovsd 0x125df(%rip),%xmm0        # 9bd08 <pm79+0xff0>
+   89729:	vfnmadd132sd %xmm0,%xmm2,%xmm4
+   8972e:	vsubsd %xmm4,%xmm2,%xmm2
+   89732:	vmovsd %xmm4,-0x18(%rbp)
+   89737:	vfnmadd132sd %xmm0,%xmm2,%xmm1
+   8973c:	vandpd 0xd15c(%rip),%xmm4,%xmm0        # 968a0 <ldbl_min+0x20>
+   89744:	vaddsd %xmm3,%xmm1,%xmm1
+   89748:	vmovsd %xmm1,-0x10(%rbp)
+   8974d:	test   $0x1,%sil
+   89751:	jne    89900 <__sin_fma+0x4d0>
+   89757:	vmovsd 0x12539(%rip),%xmm2        # 9bc98 <pm79+0xf80>
+   8975f:	vcomisd %xmm0,%xmm2
+   89763:	ja     89a50 <__sin_fma+0x620>
+   89769:	vxorpd %xmm2,%xmm2,%xmm2
+   8976d:	vmovq  0xd13b(%rip),%xmm3        # 968b0 <ldbl_min+0x30>
+   89775:	vcomisd %xmm4,%xmm2
+   89779:	jb     8977f <__sin_fma+0x34f>
+   8977b:	vxorpd %xmm3,%xmm1,%xmm1
+   8977f:	vmovsd 0x12541(%rip),%xmm2        # 9bcc8 <pm79+0xfb0>
+   89787:	vmovsd 0x12541(%rip),%xmm6        # 9bcd0 <pm79+0xfb8>
+   8978f:	lea    0x3bd0a(%rip),%rdi        # c54a0 <__sincostab>
+   89796:	vandpd %xmm4,%xmm3,%xmm4
+   8979a:	vaddsd %xmm2,%xmm0,%xmm5
+   8979e:	vsubsd %xmm2,%xmm5,%xmm2
+   897a2:	vmovq  %xmm5,%rax
+   897a7:	shl    $0x2,%eax
+   897aa:	movslq %eax,%r8
+   897ad:	lea    0x3(%rax),%r9d
+   897b1:	vsubsd %xmm2,%xmm0,%xmm2
+   897b5:	movslq %r9d,%r9
+   897b8:	vmovsd (%rdi,%r9,8),%xmm5
+   897be:	vmulsd %xmm2,%xmm2,%xmm7
+   897c2:	vfmadd213sd 0x13475(%rip),%xmm7,%xmm6        # 9cc40 <d.0+0x278>
+   897cb:	vmulsd %xmm7,%xmm2,%xmm0
+   897cf:	vfmadd132sd %xmm6,%xmm1,%xmm0
+   897d4:	vmovsd 0x12504(%rip),%xmm6        # 9bce0 <pm79+0xfc8>
+   897dc:	vfmadd213sd 0x13463(%rip),%xmm7,%xmm6        # 9cc48 <d.0+0x280>
+   897e5:	vfmadd213sd 0x114c2(%rip),%xmm7,%xmm6        # 9acb0 <TWO52.0+0x50>
+   897ee:	vaddsd %xmm2,%xmm0,%xmm0
+   897f2:	vmulsd %xmm7,%xmm6,%xmm6
+   897f6:	vfmadd132sd %xmm1,%xmm6,%xmm2
+   897fb:	vmovsd (%rdi,%r8,8),%xmm1
+   89801:	lea    0x2(%rax),%r8d
+   89805:	add    $0x1,%eax
+   89808:	cltq
+   8980a:	movslq %r8d,%r8
+   8980d:	vfmadd213sd (%rdi,%rax,8),%xmm0,%xmm5
+   89813:	vfnmadd132sd %xmm1,%xmm5,%xmm2
+   89818:	vfmadd132sd (%rdi,%r8,8),%xmm2,%xmm0
+   8981e:	vaddsd %xmm1,%xmm0,%xmm0
+   89822:	vandnpd %xmm0,%xmm3,%xmm0
+   89826:	vorpd  %xmm4,%xmm0,%xmm0
+   8982a:	and    $0x2,%esi
+   8982d:	je     895af <__sin_fma+0x17f>
+   89833:	vxorpd 0xd075(%rip),%xmm0,%xmm0        # 968b0 <ldbl_min+0x30>
+   8983b:	jmp    895af <__sin_fma+0x17f>
+   89840:	vmulsd %xmm0,%xmm0,%xmm2
+   89844:	vmovsd 0x12454(%rip),%xmm1        # 9bca0 <pm79+0xf88>
+   8984c:	vxorpd %xmm3,%xmm3,%xmm3
+   89850:	vfmadd213sd 0x1244f(%rip),%xmm2,%xmm1        # 9bca8 <pm79+0xf90>
+   89859:	vfmadd213sd 0x133ce(%rip),%xmm2,%xmm1        # 9cc30 <d.0+0x268>
+   89862:	vfmadd213sd 0x1244d(%rip),%xmm2,%xmm1        # 9bcb8 <pm79+0xfa0>
+   8986b:	vfmadd213sd 0x133c4(%rip),%xmm2,%xmm1        # 9cc38 <d.0+0x270>
+   89874:	vfmadd213sd 0xd033(%rip),%xmm0,%xmm1        # 968b0 <ldbl_min+0x30>
+   8987d:	vfmadd132sd %xmm1,%xmm3,%xmm2
+   89882:	vaddsd %xmm0,%xmm2,%xmm0
+   89886:	jmp    895af <__sin_fma+0x17f>
+   8988b:	nopl   0x0(%rax,%rax,1)
+   89890:	vldmxcsr -0x10(%rbp)
+   89895:	cmp    $0x3e4fffff,%eax
+   8989a:	jg     898f0 <__sin_fma+0x4c0>
+   8989c:	vandpd 0xcffc(%rip),%xmm0,%xmm1        # 968a0 <ldbl_min+0x20>
+   898a4:	vmovsd 0x114d4(%rip),%xmm2        # 9ad80 <pm79+0x68>
+   898ac:	vcomisd %xmm1,%xmm2
+   898b0:	jbe    895b7 <__sin_fma+0x187>
+   898b6:	vmulsd %xmm0,%xmm0,%xmm1
+   898ba:	jmp    895b7 <__sin_fma+0x187>
+   898bf:	nop
+   898c0:	cmp    $0x7fefffff,%eax
+   898c5:	jle    899c0 <__sin_fma+0x590>
+   898cb:	cmp    $0x7ff00000,%eax
+   898d0:	je     89a30 <__sin_fma+0x600>
+   898d6:	vdivsd %xmm0,%xmm0,%xmm0
+   898da:	jmp    895af <__sin_fma+0x17f>
+   898df:	nop
+   898e0:	vmovsd 0x123a8(%rip),%xmm4        # 9bc90 <pm79+0xf78>
+   898e8:	jmp    8960d <__sin_fma+0x1dd>
+   898ed:	nopl   (%rax)
+   898f0:	mov    $0x1,%ecx
+   898f5:	jmp    894c2 <__sin_fma+0x92>
+   898fa:	nopw   0x0(%rax,%rax,1)
+   89900:	vxorpd %xmm2,%xmm2,%xmm2
+   89904:	vmovapd %xmm1,%xmm3
+   89908:	vxorpd 0xcfa0(%rip),%xmm1,%xmm1        # 968b0 <ldbl_min+0x30>
+   89910:	vcmpltsd %xmm2,%xmm4,%xmm2
+   89915:	vblendvpd %xmm2,%xmm1,%xmm3,%xmm1
+   8991b:	vmovsd 0x123a5(%rip),%xmm3        # 9bcc8 <pm79+0xfb0>
+   89923:	vaddsd %xmm3,%xmm0,%xmm2
+   89927:	vsubsd %xmm3,%xmm2,%xmm3
+   8992b:	vsubsd %xmm3,%xmm0,%xmm0
+   8992f:	vaddsd %xmm1,%xmm0,%xmm1
+   89933:	vmulsd %xmm1,%xmm1,%xmm3
+   89937:	vmovsd 0x12391(%rip),%xmm4        # 9bcd0 <pm79+0xfb8>
+   8993f:	vmovq  %xmm2,%rax
+   89944:	lea    0x3bb55(%rip),%rdi        # c54a0 <__sincostab>
+   8994b:	vfmadd213sd 0x132ec(%rip),%xmm3,%xmm4        # 9cc40 <d.0+0x278>
+   89954:	shl    $0x2,%eax
+   89957:	lea    0x2(%rax),%r8d
+   8995b:	movslq %eax,%r9
+   8995e:	movslq %r8d,%r8
+   89961:	vmovsd (%rdi,%r8,8),%xmm2
+   89967:	lea    0x1(%rax),%r8d
+   8996b:	add    $0x3,%eax
+   8996e:	vmulsd %xmm3,%xmm1,%xmm0
+   89972:	movslq %r8d,%r8
+   89975:	cltq
+   89977:	vfmadd132sd %xmm4,%xmm1,%xmm0
+   8997c:	vmovsd 0x1235c(%rip),%xmm1        # 9bce0 <pm79+0xfc8>
+   89984:	vfmadd213sd 0x132bb(%rip),%xmm3,%xmm1        # 9cc48 <d.0+0x280>
+   8998d:	vfmadd213sd 0x1131a(%rip),%xmm3,%xmm1        # 9acb0 <TWO52.0+0x50>
+   89996:	vmulsd %xmm3,%xmm1,%xmm1
+   8999a:	vmovsd (%rdi,%r8,8),%xmm3
+   899a0:	vfnmadd213sd (%rdi,%rax,8),%xmm0,%xmm3
+   899a6:	vfnmadd132sd %xmm2,%xmm3,%xmm1
+   899ab:	vfnmadd132sd (%rdi,%r9,8),%xmm1,%xmm0
+   899b1:	vaddsd %xmm2,%xmm0,%xmm0
+   899b5:	jmp    8982a <__sin_fma+0x3fa>
+   899ba:	nopw   0x0(%rax,%rax,1)
+   899c0:	lea    -0x10(%rbp),%rsi
+   899c4:	lea    -0x18(%rbp),%rdi
+   899c8:	mov    %cl,-0x25(%rbp)
+   899cb:	mov    %edx,-0x24(%rbp)
+   899ce:	call   78080 <__branred>
+   899d3:	vmovsd -0x18(%rbp),%xmm2
+   899d8:	vmovsd -0x10(%rbp),%xmm4
+   899dd:	test   $0x1,%al
+   899df:	vandpd 0xceb9(%rip),%xmm2,%xmm0        # 968a0 <ldbl_min+0x20>
+   899e7:	mov    -0x24(%rbp),%edx
+   899ea:	mov    %eax,%esi
+   899ec:	movzbl -0x25(%rbp),%ecx
+   899f0:	je     89aa0 <__sin_fma+0x670>
+   899f6:	vxorpd %xmm1,%xmm1,%xmm1
+   899fa:	vmovapd %xmm4,%xmm3
+   899fe:	vxorpd 0xceaa(%rip),%xmm4,%xmm4        # 968b0 <ldbl_min+0x30>
+   89a06:	vcmpltsd %xmm1,%xmm2,%xmm1
+   89a0b:	vblendvpd %xmm1,%xmm4,%xmm3,%xmm4
+   89a11:	vmovsd 0x122af(%rip),%xmm1        # 9bcc8 <pm79+0xfb0>
+   89a19:	vaddsd %xmm1,%xmm0,%xmm2
+   89a1d:	vsubsd %xmm1,%xmm2,%xmm1
+   89a21:	vsubsd %xmm1,%xmm0,%xmm0
+   89a25:	vaddsd %xmm4,%xmm0,%xmm1
+   89a29:	jmp    89933 <__sin_fma+0x503>
+   89a2e:	xchg   %ax,%ax
+   89a30:	vmovq  %xmm0,%rax
+   89a35:	test   %eax,%eax
+   89a37:	jne    898d6 <__sin_fma+0x4a6>
+   89a3d:	mov    0x6d574(%rip),%rax        # f6fb8 <errno@GLIBC_PRIVATE>
+   89a44:	movl   $0x21,%fs:(%rax)
+   89a4b:	jmp    898d6 <__sin_fma+0x4a6>
+   89a50:	vmulsd %xmm4,%xmm4,%xmm0
+   89a54:	vmovsd 0x12244(%rip),%xmm2        # 9bca0 <pm79+0xf88>
+   89a5c:	vfmadd213sd 0x12243(%rip),%xmm0,%xmm2        # 9bca8 <pm79+0xf90>
+   89a65:	vfmadd213sd 0x131c2(%rip),%xmm0,%xmm2        # 9cc30 <d.0+0x268>
+   89a6e:	vfmadd213sd 0x12241(%rip),%xmm0,%xmm2        # 9bcb8 <pm79+0xfa0>
+   89a77:	vfmadd213sd 0x131b8(%rip),%xmm0,%xmm2        # 9cc38 <d.0+0x270>
+   89a80:	vmulsd 0x11228(%rip),%xmm1,%xmm3        # 9acb0 <TWO52.0+0x50>
+   89a88:	vfmsub132sd %xmm4,%xmm3,%xmm2
+   89a8d:	vfmadd132sd %xmm2,%xmm1,%xmm0
+   89a92:	vaddsd %xmm4,%xmm0,%xmm0
+   89a96:	jmp    8982a <__sin_fma+0x3fa>
+   89a9b:	nopl   0x0(%rax,%rax,1)
+   89aa0:	vmovsd 0x121f0(%rip),%xmm1        # 9bc98 <pm79+0xf80>
+   89aa8:	vcomisd %xmm0,%xmm1
+   89aac:	ja     89b78 <__sin_fma+0x748>
+   89ab2:	vxorpd %xmm1,%xmm1,%xmm1
+   89ab6:	vmovq  0xcdf2(%rip),%xmm3        # 968b0 <ldbl_min+0x30>
+   89abe:	vcomisd %xmm2,%xmm1
+   89ac2:	jb     89ac8 <__sin_fma+0x698>
+   89ac4:	vxorpd %xmm3,%xmm4,%xmm4
+   89ac8:	vmovsd 0x121f8(%rip),%xmm1        # 9bcc8 <pm79+0xfb0>
+   89ad0:	vmovsd 0x121f8(%rip),%xmm6        # 9bcd0 <pm79+0xfb8>
+   89ad8:	lea    0x3b9c1(%rip),%rdi        # c54a0 <__sincostab>
+   89adf:	vaddsd %xmm1,%xmm0,%xmm5
+   89ae3:	vsubsd %xmm1,%xmm5,%xmm1
+   89ae7:	vmovq  %xmm5,%rax
+   89aec:	shl    $0x2,%eax
+   89aef:	movslq %eax,%r8
+   89af2:	lea    0x3(%rax),%r9d
+   89af6:	vsubsd %xmm1,%xmm0,%xmm1
+   89afa:	movslq %r9d,%r9
+   89afd:	vmovsd (%rdi,%r9,8),%xmm5
+   89b03:	vmulsd %xmm1,%xmm1,%xmm7
+   89b07:	vfmadd213sd 0x13130(%rip),%xmm7,%xmm6        # 9cc40 <d.0+0x278>
+   89b10:	vmulsd %xmm7,%xmm1,%xmm0
+   89b14:	vfmadd132sd %xmm6,%xmm4,%xmm0
+   89b19:	vmovsd 0x121bf(%rip),%xmm6        # 9bce0 <pm79+0xfc8>
+   89b21:	vfmadd213sd 0x1311e(%rip),%xmm7,%xmm6        # 9cc48 <d.0+0x280>
+   89b2a:	vfmadd213sd 0x1117d(%rip),%xmm7,%xmm6        # 9acb0 <TWO52.0+0x50>
+   89b33:	vaddsd %xmm1,%xmm0,%xmm0
+   89b37:	vmulsd %xmm7,%xmm6,%xmm6
+   89b3b:	vfmadd132sd %xmm4,%xmm6,%xmm1
+   89b40:	vmovsd (%rdi,%r8,8),%xmm4
+   89b46:	lea    0x2(%rax),%r8d
+   89b4a:	add    $0x1,%eax
+   89b4d:	cltq
+   89b4f:	movslq %r8d,%r8
+   89b52:	vfmadd213sd (%rdi,%rax,8),%xmm0,%xmm5
+   89b58:	vfnmadd132sd %xmm4,%xmm5,%xmm1
+   89b5d:	vfmadd132sd (%rdi,%r8,8),%xmm1,%xmm0
+   89b63:	vaddsd %xmm4,%xmm0,%xmm0
+   89b67:	vandnpd %xmm0,%xmm3,%xmm0
+   89b6b:	vandpd %xmm2,%xmm3,%xmm3
+   89b6f:	vorpd  %xmm3,%xmm0,%xmm0
+   89b73:	jmp    8982a <__sin_fma+0x3fa>
+   89b78:	vmulsd %xmm2,%xmm2,%xmm0
+   89b7c:	vmovsd 0x1211c(%rip),%xmm1        # 9bca0 <pm79+0xf88>
+   89b84:	vfmadd213sd 0x1211b(%rip),%xmm0,%xmm1        # 9bca8 <pm79+0xf90>
+   89b8d:	vfmadd213sd 0x1309a(%rip),%xmm0,%xmm1        # 9cc30 <d.0+0x268>
+   89b96:	vfmadd213sd 0x12119(%rip),%xmm0,%xmm1        # 9bcb8 <pm79+0xfa0>
+   89b9f:	vfmadd213sd 0x13090(%rip),%xmm0,%xmm1        # 9cc38 <d.0+0x270>
+   89ba8:	vmulsd 0x11100(%rip),%xmm4,%xmm3        # 9acb0 <TWO52.0+0x50>
+   89bb0:	vfmsub132sd %xmm2,%xmm3,%xmm1
+   89bb5:	vfmadd132sd %xmm1,%xmm4,%xmm0
+   89bba:	vaddsd %xmm2,%xmm0,%xmm0
+   89bbe:	jmp    8982a <__sin_fma+0x3fa>
+   89bc3:	call   11350 <__stack_chk_fail@plt>
+
+Disassembly of section .fini:

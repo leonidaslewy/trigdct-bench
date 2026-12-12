@@ -1,0 +1,86 @@
+build/obj/trig/bhaskara.o  :
+section           size   addr
+.text              328      0
+.rodata.cst8       144      0
+.rodata.cst16       32      0
+.rodata.str1.1       9      0
+.data.rel.ro        32      0
+.comment            22      0
+.note.GNU-stack      0      0
+.eh_frame           88      0
+.llvm_addrsig        2      0
+Total              657
+
+
+build/obj/trig/cordic.o  :
+section           size   addr
+.text              567      0
+.rodata.cst8        80      0
+.rodata.cst16       32      0
+.rodata            928      0
+.rodata.str1.1       7      0
+.data.rel.ro        32      0
+.comment            22      0
+.note.GNU-stack      0      0
+.eh_frame           88      0
+.llvm_addrsig        2      0
+Total             1758
+
+
+build/obj/trig/libm.o  :
+section           size   addr
+.text               26      0
+.rodata.str1.1       5      0
+.data.rel.ro        32      0
+.comment            22      0
+.note.GNU-stack      0      0
+.eh_frame           88      0
+.llvm_addrsig        2      0
+Total              175
+
+
+build/obj/trig/lut.o  :
+section            size   addr
+.text               399      0
+.rodata.cst8         16      0
+.rodata.cst16        16      0
+.rodata           32792      0
+.rodata.str1.1        4      0
+.data.rel.ro         32      0
+.comment             22      0
+.note.GNU-stack       0      0
+.eh_frame           128      0
+.llvm_addrsig         2      0
+Total             33411
+
+
+build/obj/trig/minimax.o  :
+section           size   addr
+.text             1025      0
+.rodata.cst8       288      0
+.rodata.cst16       32      0
+.rodata             32      0
+.rodata.str1.1       8      0
+.data.rel.ro        32      0
+.comment            22      0
+.note.GNU-stack      0      0
+.eh_frame           88      0
+.llvm_addrsig        2      0
+Total             1529
+
+
+build/obj/trig/taylor.o  :
+section           size   addr
+.text             1145      0
+.rodata.cst8       336      0
+.rodata.cst16       32      0
+.rodata             32      0
+.rodata.str1.1       7      0
+.data.rel.ro        32      0
+.comment            22      0
+.note.GNU-stack      0      0
+.eh_frame           88      0
+.llvm_addrsig        2      0
+Total             1696
+
+

@@ -1,0 +1,2 @@
+mode,impl,func,n,signal,inner,warmup,elapsed_ns,ops,ns_per_op,checksum,timer_res_ns,timer_overhead_ns
+micro,bhaskara,cos,64,,1,0,4140191,4096,1010.788818359375,63.999999999999808,1,1886

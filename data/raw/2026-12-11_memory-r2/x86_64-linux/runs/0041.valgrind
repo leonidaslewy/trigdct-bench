@@ -1,0 +1,27 @@
+==561498== Callgrind, a call-graph generating cache profiler
+==561498== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==561498== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==561498== Command: build/bench --mode dct --impl lut --n 256 --signal noise --inner 1 --warmup 0
+==561498== Parent PID: 558352
+==561498== 
+--561498-- warning: L3 cache found, using its data for the LL simulation.
+==561498== For interactive control, run 'callgrind_control -h'.
+==561498== 
+==561498== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+==561498== Collected : 5721650 1503058 722662 1895 1446 833 1895 1446 833
+==561498== 
+==561498== I   refs:      5,721,650
+==561498== I1  misses:        1,895
+==561498== LLi misses:        1,895
+==561498== I1  miss rate:      0.03%
+==561498== LLi miss rate:      0.03%
+==561498== 
+==561498== D   refs:      2,225,720  (1,503,058 rd + 722,662 wr)
+==561498== D1  misses:        2,279  (    1,446 rd +     833 wr)
+==561498== LLd misses:        2,279  (    1,446 rd +     833 wr)
+==561498== D1  miss rate:       0.1% (      0.1%   +     0.1%  )
+==561498== LLd miss rate:       0.1% (      0.1%   +     0.1%  )
+==561498== 
+==561498== LL refs:           4,174  (    3,341 rd +     833 wr)
+==561498== LL misses:         4,174  (    3,341 rd +     833 wr)
+==561498== LL miss rate:        0.1% (      0.0%   +     0.1%  )

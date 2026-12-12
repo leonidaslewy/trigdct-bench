@@ -1,0 +1,22 @@
+k10temp-pci-00c3
+Adapter: PCI adapter
+Tctl:         +71.1°C  
+
+nvme-pci-0200
+Adapter: PCI adapter
+Composite:    +44.9°C  (low  =  -0.1°C, high = +99.8°C)
+                       (crit = +109.8°C)
+
+amdgpu-pci-0300
+Adapter: PCI adapter
+vddgfx:      712.00 mV 
+vddnb:       674.00 mV 
+edge:         +56.0°C  
+PPT:           2.00 W  
+sclk:         400 MHz 
+
+BAT0-acpi-0
+Adapter: ACPI interface
+in0:           8.62 V  
+power1:       15.89 W  
+
