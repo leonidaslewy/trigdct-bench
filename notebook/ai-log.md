@@ -152,7 +152,9 @@ fica "pendente" até um membro do grupo preenchê-la.
   da E3: slide novo "Por que a LUT não ganhou", Bhaskara como troca aceitável (segundo a interpretação do
   autor, que contradiz a conclusão do relatório, levada ao autor), "polinômios" trocado por Taylor, minimax e
   Bhaskara, o link do repositório e a validação humana no slide de IA; a pedido do autor, tirar os slides de
-  hipóteses e de limitações e pôr o contador de slides
+  hipóteses e de limitações e pôr o contador de slides; juntar projeto experimental, reprodutibilidade e uso
+  de IA num slide; passar as recomendações para uma tabela, com a máquina em nota de rodapé; encurtar duas
+  linhas para caberem numa só
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,

@@ -84,7 +84,7 @@ bh_pct <- num(100 * max(col$changed_fraction[col$impl == "bhaskara"]))
 
 ## Objeto e pergunta
 
-- **Macro:** DCT-II ortonormal por somatório direto, N = 8, 64 e 256 (o bloco do JPEG é N = 8).
+- **Macro:** DCT-II ortonormal por somatório direto, N = 8 (bloco do JPEG), 64 e 256.
 - **Micro:** a implementação de seno e cosseno chamada a cada termo.
 
 | | Método |
@@ -102,24 +102,50 @@ de erro e de tempo?
 
 - **CORDIC fora:** nos pilotos, `r cordic_range` vezes o tempo da libm; não disputava com as outras e dominava o custo.
   Os dados dele ficam nos pilotos.
-- **Tempo numa campanha só (timing):** chamada isolada e DCT na mesma ordem aleatória, R = 50.
+- **Tempo numa campanha só (timing):** micro e DCT em ordem aleatória, R = 50.
 - **Contadores de hardware (perf):** para explicar as diferenças de tempo.
 - **Fotos coloridas:** as 24 do conjunto Kodak, ida e volta RGB → YCbCr → DCT 2D → RGB.
 - **Memória (callgrind):** quanto código e quantos dados cada implementação tem e toca.
 
-## Projeto experimental
+## Projeto experimental, reprodutibilidade e uso de IA
 
-| Campanha | Fatores | R | Execuções |
-|---|---|---|---|
-| timing | impl × N × (função ou sinal) | 50 | `r n_runs[["timing"]]` |
-| counters | impl × N × função; 2 níveis de `inner` | 5 | `r n_runs[["counters"]]` |
-| accuracy | impl × N × (função, sinal, imagem, foto) | 1 | `r n_runs[["accuracy"]]` |
-| memory | como na counters, sob o callgrind | 2 | `r n_runs[["memory"]]` |
+:::: {.columns}
+::: {.column width="52%"}
+\footnotesize
 
-- Fatorial completo gerado por código (`DoE.base`), semente fixa, ordem aleatória; cada réplica é um processo
-  novo.
-- Hipóteses e plano de análise no caderno **antes** dos dados de cada campanha.
-- Coleta e análise separadas (duas fases); dados brutos imutáveis; ambiente fixado pelo Nix.
+**Projeto experimental**
+
+| Campanha | Resposta | R | Execuções |
+|---|---|--:|--:|
+| timing | tempo | 50 | `r n_runs[["timing"]]` |
+| counters | contadores de hardware | 5 | `r n_runs[["counters"]]` |
+| accuracy | erro | 1 | `r n_runs[["accuracy"]]` |
+| memory | memória tocada | 2 | `r n_runs[["memory"]]` |
+
+- Fatores: implementação × N × (função, sinal, imagem ou foto), em fatorial completo gerado por código
+  (`DoE.base`), semente fixa e ordem aleatória; cada réplica é um processo novo.
+- Hipóteses e plano de análise no caderno **antes** dos dados.
+
+**Reprodutibilidade**
+
+- `nix develop` e `make`: das entradas ao relatório; coleta e análise separadas, dados brutos imutáveis.
+- Repositório público: github.com/leonidaslewy/trigdct-bench (tag `e3`).
+:::
+::: {.column width="48%"}
+\footnotesize
+
+**Uso de IA (seção 5.3)**
+
+- **Agente:** Claude Code (claude-opus-5-5); ações aprovadas pelo autor, em parte no modo automático.
+- **Dados fornecidos:** especificação, aulas, plano, repositório e dados medidos.
+- **Fluxo:** pedido → proposta → decisão do autor → ajuste → commit; cada sessão em `notebook/ai-log.md`.
+- **Critérios:** `make check` contra 256 bits; hipóteses antes dos dados; referências conferidas no editor.
+- **Validação humana:** o autor revisou caderno, análises, relatório, referências e partes do código.
+- **Com IA:** código C e R, runner, análises, interpretações (a partir dos pontos do autor), figuras e rascunhos
+  do relatório e dos slides.
+- **Decisões do autor:** implementações, fatores, exclusão do CORDIC, fotos.
+:::
+::::
 
 ## Tempo por DCT
 
@@ -226,34 +252,11 @@ valor, com PSNR de pelo menos `r bh_psnr` dB.
 
 ## Recomendações
 
-- **Erro da DCT igual ao da libm:** LUT (`r sp256("lut")` vez a libm com N = 256), se N divide o tamanho da
-  tabela; para ângulos quaisquer, minimax (`r sp256("minimax")` vez).
-- **Erro relativo de até 1e-3 aceitável:** Bhaskara (`r sp256("bhaskara")` vezes); muda até `r bh_pct`% dos pixels de
-  uma foto, em no máximo `r bh_levels` nível: troca aceitável onde essa perda for tolerável.
-- Medir a função isolada superestima o ganho dos polinômios dentro da DCT.
-- **Referência e portabilidade:** libm.
-- **Memória escassa:** minimax (`r sb("minimax", "code_bytes")` B de código e `r sb("minimax", "data_bytes")` B de
-  dados) ou Bhaskara (`r sb("bhaskara", "code_bytes")` B e `r sb("bhaskara", "data_bytes")` B); a LUT pede
-  `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB de tabela.
-- Validade: esta máquina (AMD Ryzen 5 5500U, glibc 2.42, clang 21); outra arquitetura exige nova medição.
+| Cenário | Implementação | Observação |
+|:-----------------|:-----------------|:-------------------------|
+| Erro da DCT igual ao da libm | LUT (`r sp256("lut")`×); para ângulos quaisquer, minimax (`r sp256("minimax")`×) | a LUT só se N divide o tamanho da tabela |
+| Erro relativo de até 1e-3 aceitável | Bhaskara (`r sp256("bhaskara")`×) | muda até `r bh_pct`% dos pixels de uma foto, em no máximo `r bh_levels` nível: troca aceitável onde essa perda for tolerável |
+| Referência e portabilidade | libm | a mais lenta na DCT |
+| Memória escassa | minimax ou Bhaskara | `r sb("minimax", "code_bytes")` B de código e `r sb("minimax", "data_bytes")` B de dados, e `r sb("bhaskara", "code_bytes")` B e `r sb("bhaskara", "data_bytes")` B; a LUT pede `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB de tabela |
 
-## Reprodutibilidade
-
-- `nix develop` e depois `make`: das entradas ao relatório, sobre os dados brutos versionados.
-- `make design` e `make run` geram e executam cada campanha; o runner recusa árvore suja e dados existentes.
-- Caderno de laboratório com plano (antes) e análise (depois) de cada campanha; tentativas que falharam
-  registradas.
-- Repositório público: github.com/leonidaslewy/trigdct-bench; a versão entregue é a tag `e3`.
-
-## Uso de IA (seção 5.3)
-
-- **Agente:** Claude Code, modelo claude-opus-5-5; ações aprovadas pelo autor, em partes no modo automático.
-- **Dados fornecidos:** especificação, aulas, plano, repositório e dados medidos.
-- **Fluxo:** pedido → proposta do agente → decisão do autor → ajuste → commit; registro por sessão em
-  `notebook/ai-log.md`, transcrições guardadas.
-- **Critérios:** `make check` contra 256 bits; hipóteses antes dos dados; referências conferidas no editor.
-- **Validação humana:** o autor revisou caderno, análises, relatório, referências e partes do código; registro em
-  `notebook/ai-log.md`.
-- **Com ajuda de IA:** código C e R, runner, análises e a redação das interpretações (a partir dos pontos do
-  autor), figuras, rascunho do relatório e destes slides.
-- **Decisões do autor:** implementações, fatores, exclusão do CORDIC, fotos.
+×: speedup sobre a libm na DCT com N = 256.^[Medido numa só máquina: AMD Ryzen 5 5500U, glibc 2.42, clang 21; outra arquitetura exige nova medição.]
