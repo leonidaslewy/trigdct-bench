@@ -257,5 +257,22 @@ write_values_tex(list(
 
 ## 9. Interpretação
 
-A ser escrita por um membro do grupo, a partir das seções 6 a 8. O que for formulado depois de ver os dados é
-marcado como pós-hoc.
+Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os
+dados está marcado como pós-hoc.
+
+```{r}
+#| label: interpretation-values
+#| include: false
+pct <- \(x) formatC(100 * abs(x), format = "f", digits = 0)
+change <- \(i) h2$rel_change[h2$impl %in% i]
+```
+
+- **N muda muito o tempo por chamada.** H2 previa que o tempo por chamada mudaria no máximo 10% entre N = 8 e
+  N = 256, porque a função é a mesma, e foi refutada. De N = 8 para N = 256, o CORDIC ficou até
+  `r pct(max(change("cordic")))`% mais lento e a libm, até `r pct(max(change("libm")))`%; Taylor, minimax e LUT
+  ficaram de `r pct(max(change(c("taylor", "minimax", "lut"))))`% a
+  `r pct(min(change(c("taylor", "minimax", "lut"))))`% mais rápidas. Só Bhaskara variou menos de 10% (no máximo
+  `r pct(max(abs(change("bhaskara"))))`%). A função é a mesma, mas os ângulos mudam: com N = 8, a mesma sequência
+  de 64 ângulos se repete; com N = 256, são 65 536 ângulos, e maiores. **Depois:** a campanha counters explicou
+  parte da diferença: na libm, N maior traz mais instruções por chamada (H17); em Taylor, minimax e LUT, as
+  instruções não mudam, e a diferença vem do IPC e dos erros de previsão de desvio (H19 refutada).

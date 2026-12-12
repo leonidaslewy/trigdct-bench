@@ -259,5 +259,18 @@ write_values_tex(list(
 
 ## 9. Interpretação
 
-A ser escrita por um membro do grupo, a partir das seções 6 a 8. O que for formulado depois de ver os dados é
-marcado como pós-hoc.
+Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os
+dados está marcado como pós-hoc.
+
+- **CORDIC descartado.** O CORDIC foi a implementação mais lenta em todo estrato e levou de
+  `r formatC(min(1 / cordic$speedup), format = "f", digits = 0)` a
+  `r formatC(max(1 / cordic$speedup), format = "f", digits = 0)` vezes o tempo da libm por DCT (seção 7). Como
+  não disputava com as outras e dominava o custo das campanhas, saiu das campanhas definitivas
+  (`notebook/days/2026-12-03/04_drop-cordic.qmd`).
+- **LUT mais rápida que minimax na DCT.** Com N ≥ 64, a LUT foi mais rápida que minimax dentro da DCT, embora
+  mais lenta no micro, o que refutou H7. **Pós-hoc:** isso pode estar ligado à cache. A campanha counters, feita
+  depois, não sustenta essa hipótese: dentro da DCT, minimax quase não tem faltas na L1 de dados e perde tempo
+  por IPC menor (H20), e a parte da tabela que a LUT toca cabe na L1 (H23, campanha memory). Resta a explicação
+  de `notebook/days/2026-11-08/16_pilot-dct-analysis.qmd`, também não testada: dentro da DCT, a avaliação
+  polinomial de minimax disputa o processador com o cálculo do ângulo e a acumulação. Números em
+  `notebook/days/2026-12-12/01_lut-performance.qmd`.

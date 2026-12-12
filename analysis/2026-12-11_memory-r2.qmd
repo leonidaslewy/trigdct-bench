@@ -450,4 +450,27 @@ tab |> knitr::kable()
 
 ## 11. Interpretação
 
-A ser escrita por um membro do grupo. O que for formulado depois de ver os dados é marcado como pós-hoc.
+Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os
+dados está marcado como pós-hoc.
+
+```{r}
+#| label: interpretation-values
+#| include: false
+num <- \(x, d = 0) formatC(x, format = "f", digits = d, decimal.mark = ",")
+dct_ws <- ws |> filter(stratum == "dct")
+lut_kib <- dct_ws |> filter(impl == "lut", n == 256) |> pull(data_kib)
+others_kib <- dct_ws |> filter(impl != "lut") |> pull(data_kib) |> max()
+lut_static_kib <- static |> filter(impl == "lut") |> pull(data_bytes) / 1024
+others_static_kib <- static |> filter(impl != "lut") |> pull(data_bytes) |> max() / 1024
+```
+
+- **O valgrind mudou pouco o que foi medido.** Sob o valgrind, o programa executa as mesmas instruções por
+  operação que sob o perf: a diferença é de no máximo `r num(100 * max(abs(h27$rel_diff)), 2)`% (H27). A
+  simulação, porém, não reproduz a cache real nem a pré-busca: as linhas tocadas medem quanta memória cada
+  implementação usa, não as faltas na cache.
+- **A LUT usa muito mais memória que as outras, mas pouca.** Dentro da DCT com N = 256, ela toca
+  `r num(lut_kib, 2)` KiB de dados, contra no máximo `r num(others_kib, 2)` KiB das outras; no executável, a
+  tabela e as constantes ocupam `r num(lut_static_kib, 1)` KiB, contra no máximo `r num(others_static_kib, 1)`
+  KiB de dados das outras. É uma quantidade irrisória perto da memória principal. Só seria um problema numa cache
+  muito pequena: com N = 256, a parte tocada já ocupa `r num(100 * lut_kib / l1d_kib)`% da L1 de dados de
+  `r num(l1d_kib)` KiB desta máquina. Nesta máquina, as faltas da LUT na L1 ainda são raras (campanha counters).

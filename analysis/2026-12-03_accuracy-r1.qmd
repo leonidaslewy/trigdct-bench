@@ -346,4 +346,22 @@ tibble(name = names(values), value = unlist(values)) |> knitr::kable()
 
 ## 12. Interpretação
 
-A ser escrita por um membro do grupo. O que for formulado depois de ver os dados é marcado como pós-hoc.
+Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os
+dados está marcado como pós-hoc.
+
+```{r}
+#| label: interpretation-values
+#| include: false
+bh_all <- bind_rows(img |> filter(impl == "bhaskara") |> select(psnr_db, max_abs_err),
+                    bh |> select(psnr_db, max_abs_err))
+others_changed <- sum(c(img$n_changed_pixels[img$impl != "bhaskara"], color$n_changed_pixels[color$impl != "bhaskara"]))
+dct_speedup <- with(tradeoff, mean[impl == "libm" & n == 256] / mean[impl == "bhaskara" & n == 256])
+```
+
+- **Só Bhaskara perde precisão visível.** Na ida e volta da DCT das imagens e das fotos (a transformada da
+  compressão JPEG, sem a quantização), Bhaskara foi a única implementação que mudou pixels (as outras mudaram
+  `r others_changed`). A perda é pequena: cada valor de pixel muda no máximo `r round(max(bh_all$max_abs_err))`
+  nível, e o PSNR fica em pelo menos `r formatC(min(bh_all$psnr_db), format = "f", digits = 0)` dB.
+- **Pode ser uma troca aceitável.** Bhaskara é a mais rápida dentro da DCT em todo N (seção 8): com N = 256,
+  `r formatC(dct_speedup, format = "f", digits = 1, decimal.mark = ",")` vezes mais rápida que a libm. Onde uma
+  diferença de um nível em parte dos pixels for tolerável, essa perda pode ser um preço aceitável pela velocidade.

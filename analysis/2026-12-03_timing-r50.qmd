@@ -549,5 +549,30 @@ tibble(name = names(values), value = unlist(values)) |> knitr::kable()
 
 ## 11. Interpretação
 
-A ser escrita por um membro do grupo, a partir das seções 6 a 9. O que for formulado depois de ver os dados é
-marcado como pós-hoc.
+Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas: os mesmos das interpretações dos pilotos
+(`2026-11-08_micro-r10.qmd` e `2026-11-08_dct-r10.qmd`), com os números desta campanha. O que foi formulado
+depois de ver os dados está marcado como pós-hoc.
+
+```{r}
+#| label: interpretation-values
+#| include: false
+pct <- \(x) formatC(100 * abs(x), format = "f", digits = 0)
+slower <- h12$ratio[h12$impl == "libm"] - 1
+faster <- h12$ratio[h12$impl != "libm"] - 1
+```
+
+- **N muda muito o tempo por chamada.** De N = 8 para N = 256, a libm fica até `r pct(max(slower))`% mais lenta
+  por chamada, e Taylor, minimax e LUT, de `r pct(max(faster))`% a `r pct(min(faster))`% mais rápidas (H12,
+  refutada só porque o seno de Taylor caiu menos de 10%). A função é a mesma, mas os ângulos mudam: com N = 8, a
+  mesma sequência de 64 ângulos se repete; com N = 256, são 65 536 ângulos, e maiores. A campanha counters
+  explicou parte da diferença: na libm, N maior traz mais instruções por chamada (H17); em Taylor, minimax e LUT,
+  as instruções não mudam, e a diferença vem do IPC e dos erros de previsão de desvio (H19 refutada).
+- **CORDIC fora.** O CORDIC, descartado depois dos pilotos por ser muito mais lento que as outras, não entrou
+  nesta campanha (`notebook/days/2026-12-03/04_drop-cordic.qmd`).
+- **LUT mais rápida que minimax na DCT.** Como nos pilotos, com N ≥ 64 a LUT é mais rápida que minimax dentro da
+  DCT e mais lenta no micro; desta vez a ordem foi prevista antes dos dados (H15). **Pós-hoc:** isso pode estar
+  ligado à cache. A campanha counters não sustenta essa hipótese: dentro da DCT, minimax quase não tem faltas na
+  L1 de dados e perde tempo por IPC menor (H20), e a parte da tabela que a LUT toca cabe na L1 (H23, campanha
+  memory). Resta a explicação, também não testada, de que, dentro da DCT, a avaliação polinomial de minimax
+  disputa o processador com o cálculo do ângulo e a acumulação. Números em
+  `notebook/days/2026-12-12/01_lut-performance.qmd`.

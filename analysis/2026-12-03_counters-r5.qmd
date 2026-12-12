@@ -319,4 +319,33 @@ tibble(name = names(values), value = unlist(values)) |> knitr::kable()
 
 ## 9. Interpretação
 
-A ser escrita por um membro do grupo. O que for formulado depois de ver os dados é marcado como pós-hoc.
+Ponto de Leônidas, redigido pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os dados
+está marcado como pós-hoc.
+
+```{r}
+#| label: interpretation-values
+#| include: false
+num <- \(x, d = 1) formatC(x, format = "f", digits = d, decimal.mark = ",")
+lb <- per_op |> filter(impl %in% c("lut", "bhaskara")) |>
+  mutate(est = if_else(mode == "dct" & counter != "ipc", est / n^2, est)) |>
+  select(mode, impl, stratum, n, counter, est) |> pivot_wider(names_from = impl, values_from = est)
+extra <- lb |> filter(counter == "instructions") |> mutate(d = lut - bhaskara) |> pull(d)
+lut_l1_dct <- lb |> filter(counter == "l1d_load_misses", mode == "dct") |> pull(lut) |> max()
+```
+
+- **Por que a LUT demora mais que Bhaskara.** Apesar de tabelada, a LUT é mais lenta que Bhaskara em todo estrato
+  (campanha timing). Por chamada, ela executa de `r num(min(extra))` a `r num(max(extra))` instruções a mais, tem
+  IPC menor em todo estrato e, no cosseno, erra mais a previsão de desvio (seção 6). **Pós-hoc**, pelo código
+  compilado (`data/raw/2026-12-11_memory-r2/x86_64-linux/metadata/footprint/bench_disasm.txt.gz`):
+  - a tabela poupa só o núcleo do cálculo: a LUT ainda reduz o argumento, escolhe o quadrante, converte a posição
+    em índice e o limita, lê duas entradas e interpola; Bhaskara faz a redução e a fórmula em linha reta, com um
+    só desvio condicional, o do sinal;
+  - o quadrante é escolhido por um salto indireto entre quatro destinos, que muda a cada quarto de volta do
+    ângulo; o desvio de Bhaskara muda a cada meia volta, entre dois destinos;
+  - a divisão de Bhaskara pesa pouco: as chamadas são independentes, e o processador pode sobrepor as divisões de
+    chamadas vizinhas;
+  - a cache não explica a diferença: na DCT, a LUT tem no máximo `r num(lut_l1_dct, 3)` falta na L1 de dados por
+    chamada.
+
+  Não testado: uma LUT que escolhesse o quadrante sem salto testaria a explicação. Números em
+  `notebook/days/2026-12-12/01_lut-performance.qmd`.
