@@ -80,6 +80,11 @@ col <- der(accuracy, "color.csv")
 bh_levels <- round(max(c(img$max_abs_err[img$impl == "bhaskara"], col$max_abs_err[col$impl == "bhaskara"])))
 bh_psnr <- num(min(c(img$psnr_db[img$impl == "bhaskara"], col$psnr_db[col$impl == "bhaskara"])), 0)
 bh_pct <- num(100 * max(col$changed_fraction[col$impl == "bhaskara"]))
+bh_col <- col[col$impl == "bhaskara", ]
+bh_med <- \(nn) num(median(bh_col$psnr_db[bh_col$n == nn]), 1)
+bh_psnr_photo <- num(min(bh_col$psnr_db), 0)
+others_changed <- sum(c(img$n_changed_pixels[img$impl != "bhaskara"], col$n_changed_pixels[col$impl != "bhaskara"]))
+color_only_changed <- max(col$color_only_changed_pixels)
 ```
 
 ## Objeto e pergunta
@@ -229,10 +234,21 @@ knitr::kable(lut_counters, align = "lrr")
 
 ## Fotos: onde o erro aparece
 
-![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=80%}
+![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=85%}
 
-Pixels alterados (vermelho) na ida e volta da kodim23. Só Bhaskara altera pixels: no máximo `r bh_levels` nível por
-valor, com PSNR de pelo menos `r bh_psnr` dB.
+Pixels alterados (vermelho) na ida e volta da kodim23, por implementação (colunas) e N (linhas).
+
+## Fotos: conclusões
+
+- Só Bhaskara altera pixels: libm, Taylor, minimax e LUT alteram `r others_changed` pixels, nas fotos e nas
+  imagens sintéticas.
+- Com Bhaskara, cada valor muda no máximo `r bh_levels` nível, em até `r bh_pct`% dos pixels de uma foto,
+  concentrados nas regiões claras e de transição.
+- O PSNR mediano das fotos com Bhaskara cai de `r bh_med(8)` dB (N = 8) para `r bh_med(256)` dB (N = 256); o menor
+  é `r bh_psnr_photo` dB.
+- A conversão de cor sozinha altera `r color_only_changed` pixels: a perda vem do cosseno de Bhaskara.
+- Bhaskara é a mais rápida (`r sp256("bhaskara")`× a libm com N = 256): troca aceitável onde essa perda for
+  tolerável.
 
 ## Memória
 
