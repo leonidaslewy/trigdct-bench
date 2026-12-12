@@ -23,8 +23,8 @@ ortonormal por somatório direto, em uma máquina x86-64 com Linux e uma ARM64 c
 
 ### Ferramentas
 - Nix com flakes fornece e fixa todas as ferramentas abaixo, nas mesmas versões nas duas máquinas (`flake.nix` e
-  `flake.lock`). Fora do Nix ficam só o próprio Nix e as ferramentas do sistema usadas na medição e nos
-  metadados (`perf`, `/usr/bin/time`, `lscpu`, `sysctl` e afins).
+  `flake.lock`), e o valgrind da campanha memory, só no Linux. Fora do Nix ficam só o próprio Nix e as
+  ferramentas do sistema usadas na medição e nos metadados (`perf`, `/usr/bin/time`, `lscpu`, `sysctl` e afins).
 - C11 compilado com o clang do Nix, na mesma versão nas duas máquinas, com
   `-std=c11 -D_DEFAULT_SOURCE -O2 -ffp-contract=off -Wall -Wextra -Werror` e `-lm`.
 - R com tidyverse para design experimental, entradas, referência numérica e análise.
@@ -61,8 +61,8 @@ trigdct-bench/
 Todo código fica em `src/`.
 
 ### Nomes
-- Campanha: `<AAAA-MM-DD>_<tipo>-r<R>`, com `<tipo>` ∈ {timing, accuracy, counters} e R réplicas; micro e dct
-  ficam só nos pilotos de 2026-11-08.
+- Campanha: `<AAAA-MM-DD>_<tipo>-r<R>`, com `<tipo>` ∈ {timing, accuracy, counters, memory} e R réplicas; micro
+  e dct ficam só nos pilotos de 2026-11-08.
 - Máquina: `machine_id` = `<uname -m>-<uname -s em minúsculas>`, isto é, `x86_64-linux` e `arm64-darwin`.
 - Arquivos e diretórios: minúsculas, sem espaços nem acentos; `-` separa palavras e `_` separa campos; data
   ISO no início quando houver.

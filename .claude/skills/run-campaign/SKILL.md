@@ -81,6 +81,21 @@ Nenhuma configuração de CPU é alterada (decisão do grupo); tudo é só regis
 - arm64-darwin: `/usr/bin/time -l -o runs/<id>.time` (linhas `instructions retired` e `cycles elapsed`).
 - Contadores variam muito entre execuções e entre arquiteturas: comparar só dentro da mesma máquina.
 
+## Memória (campanha memory)
+- Mede quanta memória cada implementação usa: linhas de 64 B de código e de dados que ela toca e o tamanho
+  estático do seu código e dos seus dados constantes (caderno, `2026-12-11/01_memory-method.qmd`).
+- O runner reconhece a campanha pelo nome (`_memory-r` no CSV do design) e roda cada execução sob o callgrind,
+  com caches simuladas de 1 GiB e 4 vias, sem faltas de capacidade nem de conflito:
+  `valgrind --tool=callgrind --cache-sim=yes --I1=1073741824,4,64 --D1=1073741824,4,64 --LL=1073741824,4,64
+  --compress-strings=no --compress-pos=no --callgrind-out-file=runs/<id>.callgrind --log-file=runs/<id>.valgrind`.
+  Grava `runs/<id>.callgrind.gz` (custos por função e por chamada) e `runs/<id>.valgrind`.
+- No fim, `src/sh/capture_footprint.sh` grava em `metadata/footprint/` as seções e os símbolos dos objetos
+  `build/obj/trig/*.o`, os símbolos e o disassembly do `build/bench`, os símbolos da libm e o disassembly das
+  funções da libm executadas, com os md5 de tudo.
+- O valgrind vem do Nix e só existe no Linux; o runner recusa campanha memory em outro sistema.
+- `read_callgrind()` e `callgrind_members()` em `src/r/common.R` leem os arquivos e separam as funções de cada
+  implementação.
+
 ## Ambiente de software
 - Tudo roda dentro de `nix develop`: build, entradas, referência, designs, runner e análises.
 - A captura de metadados grava a revisão do nixpkgs (lida do `flake.lock`), `nix --version`, `clang --version`

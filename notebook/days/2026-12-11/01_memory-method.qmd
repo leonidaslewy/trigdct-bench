@@ -1,0 +1,51 @@
+### Como a campanha memory mede a memória
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** memory, valgrind, callgrind, runner
+
+**Contexto.** O Leônidas pediu para mapear quanta memória cada algoritmo usa. Nenhuma implementação aloca
+memória (skill `c-implementation`): o que muda entre elas é o código e os dados constantes (coeficientes e
+tabelas) que cada uma carrega e quanto disso ela toca durante a DCT.
+
+**O que foi feito.**
+
+- Duas medidas, numa campanha nova do tipo `memory`:
+  - **tamanho estático**: bytes de código e de dados constantes de cada implementação, lidos dos arquivos
+    compilados. Código: soma dos tamanhos, na tabela de símbolos, das funções que a implementação executa.
+    Dados: nas implementações próprias, as seções de dados constantes do seu objeto (`.rodata*`, menos o nome
+    da implementação em `.rodata.str*`); na libm, os objetos e as constantes que o código dessas funções
+    referencia (disassembly);
+  - **conjunto de trabalho**: linhas de 64 B de código e de dados que a implementação toca durante a execução,
+    medidas com o callgrind (valgrind 3.26, do nixpkgs fixado) com caches simuladas de 1 GiB e 4 vias. Numa
+    cache desse tamanho não há faltas de capacidade nem de conflito: cada falta é o primeiro acesso a uma linha
+    (falta compulsória), e o callgrind a atribui à função que fez o acesso.
+- Membros de uma implementação: as funções do seu arquivo objeto (`src/c/trig/<impl>.c`) e tudo o que elas
+  chamam, transitivamente, no grafo de chamadas do callgrind; na libm, as funções da glibc (`__sin_fma`,
+  `__cos_fma`); nas outras, também o `floor` ou o `nearbyint` da libm, que o clang chama como função porque o
+  x86-64 básico não tem `roundsd`. A análise confere que nenhum membro é chamado de fora da implementação, a
+  não ser as entradas, chamadas pela região medida (`run_micro` ou `dct2`).
+- Respostas por execução, somadas sobre os membros: linhas de código (`I1mr`), linhas de dados
+  (`D1mr + D1mw`), instruções (`Ir`) e acessos a dados (`Dr + Dw`). O código de uma função só é executado por
+  ela, então as linhas de código são exatas. Uma linha de dados que a implementação divide com dados que outra
+  função tocou antes conta para a outra: as linhas de dados das constantes são um limite inferior; as das
+  tabelas, exatas.
+- Por que não o pico de memória residente (RSS): tabelas e código ficam em páginas só de leitura do arquivo,
+  compartilhadas pelo cache de páginas e mapeadas pelo kernel em blocos de até 64 KiB; o RSS mediria a política
+  de mapeamento do kernel, não o algoritmo. Por que não os contadores de hardware: contam faltas da cache real
+  (capacidade, conflito e pré-busca), não linhas distintas, e não separam as funções.
+- Sob o valgrind a execução é determinística, a não ser pela posição da pilha. Uma passada pelos ângulos toca
+  todas as linhas que mais passadas tocariam: `inner` = 1 e `warmup` = 0. A segunda réplica confere a
+  repetibilidade.
+- O valgrind emula a CPU, e a glibc escolhe a variante de `sin` e `cos` pelo CPUID que ele apresenta. H27
+  (`02_memory-plan.qmd`) confere que o código medido é o mesmo da execução nativa, comparando as instruções por
+  operação com as do perf na campanha counters.
+- `src/r/design-memory.R`, semente 20261211, R = 2 (skill `experiment-design`): micro com impl × func × N e dct
+  com impl × N, só com o sinal noise, como na counters; 45 combinações e 90 execuções, menos de 1 min.
+- O runner roda sob o callgrind toda linha de design cujo nome tem `_memory-r` e grava `runs/<id>.callgrind.gz`
+  (custos por função e por chamada) e `runs/<id>.valgrind` (registro do valgrind). No fim,
+  `src/sh/capture_footprint.sh` grava em `metadata/footprint/` as tabelas de símbolos e seções dos objetos, do
+  `build/bench` e da libm, o disassembly do `build/bench` e o das funções da libm executadas.
+- `read_callgrind()` e `callgrind_members()` em `src/r/common.R` leem os arquivos e separam os membros.
+- O valgrind entrou no `flake.nix` só no Linux, porque não roda no aarch64-darwin. O `flake.lock` não mudou:
+  o pacote vem do mesmo nixpkgs.
+- Testado com três execuções do CORDIC, que está fora da campanha, em `build/runner-test/`.

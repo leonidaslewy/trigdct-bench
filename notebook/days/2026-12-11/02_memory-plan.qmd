@@ -1,0 +1,69 @@
+### Plano da campanha memory
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** plano
+- **Tags:** 2026-12-11_memory-r2, memory
+
+**Contexto.** Mede quanta memória cada implementação usa, como descrito em `01_memory-method.qmd`: tamanho
+estático (código e dados constantes) e conjunto de trabalho (linhas de 64 B de código e de dados tocadas), na
+x86_64-linux, com as cinco implementações. Design: `data/designs/2026-12-11_memory-r2.csv`, 90 execuções.
+Estrato: modo × função × N de uma implementação (micro sin, micro cos e dct, que só chama cos, com N = 8, 64 e
+256), nove por implementação.
+
+**Dados vistos antes das hipóteses.**
+
+- Tabela de símbolos da libm da glibc 2.42: `__sin_fma` (1944 B), `__cos_fma` (1976 B), as variantes sse2,
+  avx e fma4 de cada uma, `__sincostab` (3520 B), `__branred` (1266 B) e `toverp` (600 B), usadas só com
+  |x| ≥ 105414350, e `__floor_sse41` e `__nearbyint_sse41` (11 B cada).
+- Disassembly de `__sin_fma`: 84 referências relativas ao `rip`, uma delas ao início da `__sincostab`, e uma
+  chamada a `__branred`.
+- `nm -u` dos objetos: Bhaskara e LUT chamam `floor`; Taylor, minimax e CORDIC chamam `nearbyint`; libm chama
+  `sin` e `cos`. A seção `.text` do `bhaskara.o` tem 328 B.
+- Teste do callgrind num programa de teste e em três execuções do CORDIC: a glibc escolhe `__sin_fma` e
+  `__nearbyint_sse41` sob o valgrind; o CORDIC executa 6 linhas de código (mais 1 do `nearbyint`), toca 18
+  linhas de dados com N = 8 e com N = 64, e executa cerca de 1019 instruções por chamada.
+
+Nenhuma execução das cinco implementações sob o callgrind foi vista.
+
+**Hipóteses e previsões.** "Linhas" são linhas de 64 B (`01_memory-method.qmd`). As respostas são contagens
+determinísticas, sem IC.
+
+- H23 (LUT cresce com N): na LUT, as linhas de dados ficam em [N + 1, 2N + 6] em cada estrato; com N = 256,
+  então, a LUT toca pelo menos 16 KiB, metade da L1d de 32 KiB. Motivo: os ângulos da DCT caem em N + 1 nós da
+  tabela, separados por 4096/N entradas (pelo menos duas linhas), e cada nó toca uma ou duas linhas, porque a
+  interpolação lê a entrada seguinte e o arredondamento pode levar à anterior; até quatro linhas a mais vêm das
+  constantes. Refuta: algum estrato fora do intervalo.
+- H24 (Taylor, minimax e Bhaskara: poucos dados, sem depender de N): cada uma toca no máximo 8 linhas de dados
+  (512 B) em todo estrato, e o número varia no máximo 1 linha entre os N de um mesmo modo e função. Motivo: só
+  leem coeficientes e constantes, os mesmos para qualquer ângulo. Refuta: algum estrato acima de 8 linhas ou uma
+  variação maior que 1 linha.
+- H25 (libm: o maior código): a libm executa pelo menos o dobro das linhas de código da implementação seguinte,
+  em todo estrato. Motivo: `__sin_fma` e `__cos_fma` tratam faixas de argumento que as outras não tratam (|x|
+  pequeno, médio e grande, com redução própria em cada uma). Refuta: algum estrato com razão abaixo de 2.
+- H26 (libm: dados crescem com N e ficam abaixo de 5 KiB): na libm, as linhas de dados crescem estritamente de
+  N = 8 para 64 e de 64 para 256, em cada modo e função, e não passam de 80 linhas (5 KiB). Motivo: a glibc
+  indexa a `__sincostab` (55 linhas) pelo argumento reduzido arredondado a 1/128; mais ângulos distintos tocam
+  mais entradas, até a tabela inteira, e as constantes somam algumas linhas. Refuta: algum modo e função sem
+  crescimento estrito, ou algum estrato acima de 80 linhas.
+- H27 (validação do valgrind contra a execução nativa): as instruções por operação contadas pelo callgrind na
+  região medida (`run_micro` por chamada e `run_dct` por DCT, com tudo o que chamam) ficam a menos de 1% das
+  instruções por operação medidas pelo perf na campanha counters, em cada um dos 45 estratos. Motivo: as
+  instruções são determinísticas e o código é o mesmo. Uma diferença maior indicaria que, sob o valgrind, a
+  glibc escolhe outra variante de `sin` e `cos`, ou que a região contada é outra, e impediria usar o callgrind
+  para a execução nativa. Refuta: algum estrato com diferença relativa acima de 1%.
+
+**Plano de análise.** Documento `analysis/2026-12-11_memory-r2.qmd` (skill `data-analysis`):
+
+- verificar que as 90 execuções terminaram com código 0, que as entradas de cada execução foram chamadas N²
+  vezes, que nenhum membro é chamado de fora da implementação e que as duas réplicas dão as mesmas contagens
+  (se não derem, listar as diferenças);
+- por estrato: linhas de código, linhas de dados, bytes (linhas × 64), instruções e acessos a dados por chamada,
+  e as linhas do resto do programa como contexto;
+- conferir que micro cos e dct dão as mesmas linhas em cada implementação e N, porque percorrem os mesmos
+  ângulos;
+- tamanho estático de cada implementação: código e dados; nas implementações próprias, conferir o disassembly
+  contra as seções do objeto;
+- H23 a H26 nos estratos; H27 contra `data/derived/2026-12-03_counters-r5/per-op.csv`;
+- figuras: linhas de dados e de código por implementação e N (pontos, escala log, um painel por tipo de linha);
+  tamanho estático por implementação (pontos, escala log, código e dados);
+- tabela `report/generated/tab-memory.tex` e macros `values-2026-12-11_memory-r2.tex`. A tabela de hipóteses
+  do relatório passa a ser gerada por esta análise, que é a da última campanha.

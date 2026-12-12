@@ -13,7 +13,9 @@ description: Padrão de análise estatística do trigdct-bench em R + tidyverse 
   `read_campaign()`, `ci_mean()` (colunas `n_runs`, `mean`, `sd`, `cv`, `ci_low`, `ci_high`, `median`),
   `r_needed()`, `welch_diff()`, `speedup_boot()`, `theme_project()`, `scale_impl()`, `save_fig()`,
   `write_derived()`, `write_values_tex()`, `read_pgm()`, `read_ppm()` e `read_color_reconstruction()` (foto
-  original + diferença − 128), além das cores, formas e nomes das implementações.
+  original + diferença − 128), além das cores, formas e nomes das implementações. Para a campanha memory:
+  `read_callgrind()`, `callgrind_members()`, `read_nm()`, `read_size_sections()`, `read_disasm()`,
+  `data_references()` e `data_reference_bytes()`.
 - Seções, nesta ordem:
   1. Objetivo e hipóteses: copiadas da entrada de plano do caderno e marcadas como a priori.
   2. Execução: os comandos exatos (`make design …`, `make run …`) e o commit, em blocos com `eval: false`.
@@ -38,6 +40,9 @@ Antes de qualquer sumário, por máquina e por combinação impl × n (× func, 
   precisam de explicação antes de seguir.
 
 Deriva, estrutura no lag ou multimodalidade são registradas no caderno com a explicação ou a ação tomada.
+
+Na campanha memory as respostas são contagens determinísticas do callgrind: no lugar da verificação das
+réplicas, a análise confere que as duas réplicas dão as mesmas contagens, e os resultados vêm sem IC.
 
 ## Pré-processamento
 Nada é removido por padrão. Qualquer exclusão é um `filter()` com o critério escrito no código ao lado e a
