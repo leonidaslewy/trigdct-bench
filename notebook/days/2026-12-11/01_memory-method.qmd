@@ -1,5 +1,5 @@
 ### Como a campanha memory mede a memória
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** decisão
 - **Tags:** memory, valgrind, callgrind, runner
 

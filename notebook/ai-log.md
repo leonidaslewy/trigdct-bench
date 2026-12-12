@@ -91,9 +91,9 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Critério de aceitação:** o design tem as 90 combinações com 50 réplicas cada, cada réplica com todas as
   combinações dos dois modos misturadas; hipóteses escritas antes dos dados; PPM idênticos aos PNG, `make check`
   passando com as fotos, reconstrução pela diferença conferida no R
-- **Validação humana:** pendente. Conferir: hipóteses H11 a H22 (o usuário autorizou rodar as campanhas sem
-  revisar antes); código de `acc-color` e a conversão de cor; as 17 referências de `report/references.bib`; todo o
-  texto do relatório e dos slides; as interpretações marcadas como rascunho nas entradas 10 a 12 do caderno
+- **Validação humana:** parcial. Leônidas, 2026-12-12: revisou as entradas do caderno (hipóteses H11 a H22 e
+  interpretações das entradas 10 a 12) e o texto do relatório (`report/main.tex`). Pendente: código de `acc-color`
+  e a conversão de cor; as 17 referências de `report/references.bib`; o texto dos slides
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
 
 ## 2026-12-11 — sessão 9ae428ac (continuação)
@@ -117,7 +117,26 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Critério de aceitação:** runner testado só com o CORDIC antes do plano; hipóteses commitadas antes dos dados;
   as duas réplicas iguais; nenhum membro chamado de fora da implementação; instruções do callgrind a menos de 1%
   das do perf (H27)
-- **Validação humana:** pendente. Conferir: o método (`2026-12-11/01_memory-method.qmd`), as hipóteses H23 a H27,
-  a atribuição das funções a cada implementação, o tamanho estático lido do disassembly, as três referências
-  novas, a seção de memória do relatório, o slide e a interpretação em rascunho de `03_memory-analysis.qmd`
+- **Validação humana:** parcial. Leônidas, 2026-12-12: revisou as entradas do caderno (o método em
+  `2026-12-11/01_memory-method.qmd`, as hipóteses H23 a H27 e a interpretação de `03_memory-analysis.qmd`) e a
+  seção de memória do relatório. Pendente: a atribuição das funções a cada implementação, o tamanho estático lido
+  do disassembly, as três referências novas e o slide
+- **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
+
+## 2026-12-12 — sessão 9ae428ac (continuação)
+- **Agente:** Claude Code, modelo claude-opus-5-5
+- **Modo:** modo automático; commits e envio ao GitHub pedidos pelo usuário
+- **Dados fornecidos:** os pedidos do usuário; nenhum dado novo
+- **Tarefas:** levantar o que as aulas do repositório da disciplina (schnorr/SMPE) dizem sobre a ordem da análise
+  de resultados e comparar com as análises do projeto; listar o que espera validação humana; condensar o texto
+  do relatório, a pedido do usuário: menos números no texto (as figuras e as tabelas os mostram) e só as palavras
+  necessárias. Na condensação, "implementações polinomiais" virou "Taylor, minimax e Bhaskara" (Bhaskara é
+  racional), saíram dois números digitados à mão ("cerca de 30%" e "45 casos") e a limitação das linhas de dados
+  passou a seguir `2026-12-11/01_memory-method.qmd` (constantes: limite inferior; tabelas: exatas); escrever no
+  relatório a declaração de validação do autor, a pedido dele, a partir das revisões registradas neste arquivo
+- **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
+  campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas
+- **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
+  continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido
+- **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`

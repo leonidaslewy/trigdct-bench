@@ -1,5 +1,5 @@
 ### Análise da campanha timing
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-12-03_timing-r50, timing
 
@@ -31,7 +31,7 @@ seguida, não encontrar a árvore suja; por isso o commit do fim (780cfe7) difer
   7%; na DCT, N responde por 99,4% (o tempo cresce com N²) e a implementação por 0,6%; resíduos ≤ 0,1% da
   variação nos dois modos.
 
-**Interpretação.** Rascunho do Claude, a revisar. Os padrões dos pilotos se repetiram com R = 50 e os dois modos
+**Interpretação.** Escrita pelo Claude, revisada por Leônidas. Os padrões dos pilotos se repetiram com R = 50 e os dois modos
 intercalados: só dois estratos de N = 8 contrariaram as previsões. A razão micro → DCT maior nas implementações
 polinomiais aparece também com os dois modos na mesma ordem aleatória, então não vem do estado da máquina entre
 campanhas (era a dúvida que motivou o tipo timing). A explicação está na counters (`11_counters-analysis.qmd`).

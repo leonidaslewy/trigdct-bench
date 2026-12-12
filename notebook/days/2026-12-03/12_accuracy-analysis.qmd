@@ -1,5 +1,5 @@
 ### Análise da campanha accuracy
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-12-03_accuracy-r1, accuracy, fotos
 
@@ -24,7 +24,7 @@ fotos saiu com fundo preto e sem títulos na primeira versão e foi refeita.
   cortada.
 - O erro de toda DCT ficou abaixo do limite teórico (45 de 45).
 
-**Interpretação.** Rascunho do Claude, a revisar. **Pós-hoc:** Bhaskara não altera pixels onde o bloco tem pouca
+**Interpretação.** Escrita pelo Claude, revisada por Leônidas. **Pós-hoc:** Bhaskara não altera pixels onde o bloco tem pouca
 variação (o checker tem casas de 40 px, então quase todo bloco de 8 × 8 é constante, e o gradient é suave); o erro
 dela aparece nas bordas e nas regiões claras das fotos. Com libm, Taylor, minimax e LUT, o erro da DCT é o da
 soma em precisão dupla, e não o do cosseno: as quatro têm praticamente o mesmo erro relativo.

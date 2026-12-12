@@ -1,5 +1,5 @@
 ### Plano da campanha memory
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** plano
 - **Tags:** 2026-12-11_memory-r2, memory
 

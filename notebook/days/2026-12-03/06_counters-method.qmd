@@ -1,5 +1,5 @@
 ### Como a campanha counters mede
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** decisão
 - **Tags:** counters, perf, runner
 

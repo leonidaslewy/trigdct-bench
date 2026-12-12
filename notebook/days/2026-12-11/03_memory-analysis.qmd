@@ -1,5 +1,5 @@
 ### Análise da campanha memory
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-12-11_memory-r2, memory
 
@@ -30,7 +30,7 @@ pela da accuracy).
   os 15 estratos com N = 8 (0,33% a 0,79%); com N ≥ 64, no máximo 0,012%. A glibc escolhe sob o valgrind as mesmas
   variantes `__sin_fma` e `__cos_fma`.
 
-**Interpretação.** Rascunho do Claude, a revisar e reescrever pelo Leônidas.
+**Interpretação.** Escrita pelo Claude, revisada por Leônidas.
 
 - A LUT toca N + 4 linhas em todo N (N + 3 no micro sin): uma linha por nó da tabela, mais duas ou três de
   constantes. A interpolação nunca levou a uma linha a mais. Se o executável tiver de caber numa memória

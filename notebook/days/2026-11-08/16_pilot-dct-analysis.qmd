@@ -1,5 +1,5 @@
 ### Análise do piloto dct
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-11-08_dct-r10, piloto
 
@@ -26,7 +26,7 @@ código 0.
 - H7 refutada: a ordem muda entre micro e DCT; com N ≥ 64, a LUT é mais rápida que minimax na DCT e mais lenta
   no micro.
 
-**Interpretação.** Rascunho do Claude, a revisar. Pela regra, a campanha definitiva dct usaria R = 19.
+**Interpretação.** Escrita pelo Claude, revisada por Leônidas. Pela regra, a campanha definitiva dct usaria R = 19.
 **Pós-hoc:** o custo de cada chamada muda de contexto para contexto. Isolada no micro, a avaliação polinomial de
 Taylor e minimax é mais barata do que dentro do laço da DCT, onde ela disputa o processador com o cálculo do
 ângulo e a acumulação. A LUT, que é dominada por acessos à tabela, não sofre esse efeito. A validação micro → DCT

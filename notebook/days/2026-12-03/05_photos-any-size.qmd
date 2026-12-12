@@ -1,5 +1,5 @@
 ### Fotos em qualquer tamanho, PPM fora do git
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** decisão
 - **Tags:** accuracy, entradas, fotos
 

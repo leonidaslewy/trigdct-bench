@@ -1,5 +1,5 @@
 ### Análise do piloto micro
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-11-08_micro-r10, piloto
 
@@ -30,7 +30,7 @@ frequência média entre 1,4 e 4,0 GHz (sem controle de CPU).
 - Verificação das réplicas: sem deriva no gráfico de sequência; além do run 312, há execuções isoladas de 9% a
   16% acima da média do estrato. Nenhuma foi excluída.
 
-**Interpretação.** Rascunho do Claude, a revisar. Pela regra da skill `experiment-design`, a campanha definitiva
+**Interpretação.** Escrita pelo Claude, revisada por Leônidas. Pela regra da skill `experiment-design`, a campanha definitiva
 usaria R = 50, mas esse valor vem só do run 312 (r_nec = 141); sem ele, o maior r_nec é 31. **Pós-hoc:** o
 CORDIC ficar mais lento com N pode vir do preditor de desvios: com N = 8 há só 46 ângulos distintos, repetidos,
 e a sequência de desvios do laço se repete; com N = 256 ela deixa de ser previsível. A mudança da libm entre N =

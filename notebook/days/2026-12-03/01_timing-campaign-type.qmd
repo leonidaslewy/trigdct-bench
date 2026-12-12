@@ -1,5 +1,5 @@
 ### Campanha timing: micro e dct num só design
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** decisão
 - **Tags:** timing, design
 

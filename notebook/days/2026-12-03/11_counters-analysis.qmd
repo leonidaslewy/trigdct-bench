@@ -1,5 +1,5 @@
 ### Análise da campanha counters
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-12-03_counters-r5, counters
 
@@ -27,7 +27,7 @@ execuções terminaram com código 0, e os cinco contadores contaram 100% do tem
 - H20 sobrevive nos 20 testes: a razão de ciclos reproduz a razão de tempo da timing em todo estrato, e nas
   implementações polinomiais a razão de instruções fica em 1,09–1,13 enquanto a de ciclos fica em 1,30–1,36.
 
-**Interpretação.** Rascunho do Claude, a revisar. **Pós-hoc:** a queda do tempo de Taylor, minimax e LUT com N
+**Interpretação.** Escrita pelo Claude, revisada por Leônidas. **Pós-hoc:** a queda do tempo de Taylor, minimax e LUT com N
 não vem de menos instruções (H19 refutada), e sim de IPC maior com N grande, junto com menos erros de previsão de
 desvio. A primeira explicação que o Claude levantou (com N = 8 os quadrantes alternariam mais entre chamadas
 vizinhas) foi conferida nos próprios ângulos, sem medição nova, e não se sustenta: a fração de chamadas em que o

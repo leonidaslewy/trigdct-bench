@@ -1,5 +1,5 @@
 ### Plano da campanha accuracy
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** plano
 - **Tags:** accuracy
 
