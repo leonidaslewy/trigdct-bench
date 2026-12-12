@@ -22,6 +22,7 @@ ambiente R; redução de argumento comum às implementações não-libm; sinal `
 relatório em português; slides em Quarto beamer; licença MIT.
 
 **Próximos passos.**
-- [ ] Confirmar as propostas do Claude.
-- [ ] Instalar renv, DoE.base, Rmpfr e patchwork e inicializar o renv.
-- [ ] Implementar Makefile, `src/` e a campanha piloto para a E2.
+- [x] Confirmar as propostas do Claude.
+- [x] ~~Instalar renv, DoE.base, Rmpfr e patchwork e inicializar o renv.~~ Substituído pelo ambiente Nix
+  (`flake.nix`), que fornece os pacotes.
+- [x] Implementar Makefile, `src/` e a campanha piloto para a E2.

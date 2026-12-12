@@ -12,4 +12,5 @@ transcrições podem conter credenciais e só são compartilhadas depois de revi
 
 **Próximos passos.**
 - [x] Revisar as transcrições em busca de credenciais.
-- [ ] Decidir se as transcrições serão versionadas como material adicional.
+- [x] Decidir se as transcrições serão versionadas como material adicional. Não são (`CLAUDE.md`, seção
+  Reprodutibilidade).

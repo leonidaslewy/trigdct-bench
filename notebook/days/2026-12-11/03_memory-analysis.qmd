@@ -55,5 +55,5 @@ pela da accuracy).
   uma chamada no micro e dentro da DCT (H13 e H20); não foi testado.
 
 **Próximos passos.**
-- [ ] Leônidas: revisar o método (`01_memory-method.qmd`), as hipóteses H23 a H27 e esta análise.
-- [ ] Escrever a interpretação no documento de análise e no relatório.
+- [x] Leônidas: revisar o método (`01_memory-method.qmd`), as hipóteses H23 a H27 e esta análise.
+- [x] Escrever a interpretação no documento de análise e no relatório.

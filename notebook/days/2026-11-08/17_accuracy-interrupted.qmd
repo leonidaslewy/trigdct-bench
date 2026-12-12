@@ -15,4 +15,5 @@ lançado desacoplado do terminal (`setsid nohup`), com a saída num log em `buil
 registra isso.
 
 **Próximos passos.**
-- [ ] Repetir a campanha accuracy com um design novo, com as mesmas hipóteses (`14_accuracy-plan.qmd`).
+- [x] Repetir a campanha accuracy com um design novo, com as mesmas hipóteses (`14_accuracy-plan.qmd`). Feito:
+  `2026-12-03_accuracy-r1`.

@@ -37,5 +37,7 @@ e a sequência de desvios do laço se repete; com N = 256 ela deixa de ser previ
 8 e N ≥ 64 ainda não tem explicação.
 
 **Próximos passos.**
-- [ ] Decidir o R da campanha definitiva micro (a regra dá 50).
-- [ ] Investigar a dependência de N da libm e do CORDIC (a campanha counters ajudaria; falta instalar o `perf`).
+- [x] Decidir o R da campanha definitiva micro (a regra dá 50). R = 50, em `2026-12-03_timing-r50`.
+- [x] Investigar a dependência de N da libm e do CORDIC (a campanha counters ajudaria; falta instalar o `perf`).
+  Feito para a libm na campanha counters (H17); o CORDIC saiu das campanhas seguintes
+  (`2026-12-03/04_drop-cordic.qmd`).

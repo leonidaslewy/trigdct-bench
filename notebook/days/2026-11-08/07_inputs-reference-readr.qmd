@@ -25,4 +25,4 @@ N = 256 estavam calculados sobre amostras erradas no último bit.
 `strtod`, que é exato.
 
 **Próximos passos.**
-- [ ] Código C: implementações, DCT, driver e `make check` contra esta referência.
+- [x] Código C: implementações, DCT, driver e `make check` contra esta referência.

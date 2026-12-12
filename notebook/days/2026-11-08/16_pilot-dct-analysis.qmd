@@ -33,5 +33,6 @@ Taylor e minimax é mais barata do que dentro do laço da DCT, onde ela disputa 
 continua útil, mas não com a faixa [0,8; 1,25] para todas as implementações.
 
 **Próximos passos.**
-- [ ] Decidir o R da campanha definitiva dct (a regra dá 19).
-- [ ] Rever a faixa da validação micro → DCT na skill `data-analysis`.
+- [x] Decidir o R da campanha definitiva dct (a regra dá 19). R = 50, em `2026-12-03_timing-r50`.
+- [x] Rever a faixa da validação micro → DCT na skill `data-analysis`. A faixa saiu da skill; H13
+  (`2026-12-03/02_timing-plan.qmd`) definiu as novas.

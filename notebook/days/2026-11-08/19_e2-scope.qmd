@@ -11,4 +11,5 @@ caderno, um slide de resultados do piloto, dificuldades, uso de IA e próximos p
 dos resultados são lidos dos metadados e de `data/derived/` no momento da renderização.
 
 **Próximos passos.**
-- [ ] Repetir a campanha accuracy (`18_accuracy-rerun-plan.qmd`) antes da etapa 3.
+- [x] Repetir a campanha accuracy (`18_accuracy-rerun-plan.qmd`) antes da etapa 3. Feito: `2026-12-03_accuracy-r1`,
+  com o plano `2026-12-03/08_accuracy-plan.qmd`.

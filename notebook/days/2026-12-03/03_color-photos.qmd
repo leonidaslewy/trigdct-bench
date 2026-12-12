@@ -47,7 +47,7 @@ determinística (R = 1), cabe numa execução noturna. Tamanho: as fotos acresce
 de PNG e 28 MB de PPM).
 
 **Próximos passos.**
-- [ ] Leônidas: acrescentar as fotos em `data/inputs/photos/originals/`, com uma linha cada em `sources.csv`,
-  e rodar `make inputs`.
-- [ ] Escrever o plano novo da accuracy, que substitui `18_accuracy-rerun-plan.qmd`: H8 a H10 e hipóteses para
-  as fotos.
+- [x] ~~Leônidas: acrescentar as fotos em `data/inputs/photos/originals/`, com uma linha cada em `sources.csv`,
+  e rodar `make inputs`.~~ Descartado: a accuracy usou só as 24 fotos Kodak.
+- [x] Escrever o plano novo da accuracy, que substitui `18_accuracy-rerun-plan.qmd`: H8 a H10 e hipóteses para
+  as fotos. Feito: `08_accuracy-plan.qmd`.

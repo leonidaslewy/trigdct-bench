@@ -39,4 +39,4 @@ Três problemas:
 
 **Próximos passos.**
 - [x] Decidir o tamanho da tabela da LUT (mantido em 4096; `09_lut-4096.qmd`).
-- [ ] Runner, design do piloto e calibração de `inner`.
+- [x] Runner, design do piloto e calibração de `inner`.

@@ -165,6 +165,5 @@ Propostas do Claude ainda não confirmadas ficam aqui; o histórico de decisões
 ## Em aberto
 Ideias de campanhas ficam em `notebook/campaign-ideas.md`, não aqui.
 - Instalar o Nix com flakes no MacBook e testar lá o `nix develop`.
-- Calibrar `inner` no piloto.
 - Quando ocorrerem as aulas de 16/11 a 09/12 (sumário de dados, IC, distribuições, regressão, modelos
   lineares, fatoriais, simulação), extrair as regras e atualizar as skills.
