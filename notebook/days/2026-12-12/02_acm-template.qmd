@@ -1,5 +1,5 @@
 ### Relatório com o template da ACM baixado da URL da especificação
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** decisão
 - **Tags:** relatório, acmart
 
@@ -21,4 +21,4 @@ para a 2.14 fica declarada aqui e no comentário do início de `report/main.tex`
 
 **Próximos passos.**
 
-- [ ] Leônidas: revisar esta entrada e as descrições das figuras (`\Description` em `report/main.tex`).
+- [x] Leônidas: revisar esta entrada e as descrições das figuras (`\Description` em `report/main.tex`).

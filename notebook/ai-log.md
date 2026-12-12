@@ -93,8 +93,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   passando com as fotos, reconstrução pela diferença conferida no R
 - **Validação humana:** parcial. Leônidas, 2026-12-12: revisou as entradas do caderno (hipóteses H11 a H22 e
   interpretações das entradas 10 a 12) e o texto do relatório (`report/main.tex`); depois, por declaração na
-  sessão, validou o código de `acc-color`, a conversão de cor e as 17 referências de `report/references.bib`.
-  Pendente: o texto dos slides
+  sessão, validou o código de `acc-color`, a conversão de cor e as 17 referências de `report/references.bib`;
+  por fim, os slides
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
 
 ## 2026-12-11 — sessão 9ae428ac (continuação)
@@ -121,7 +121,7 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Validação humana:** parcial. Leônidas, 2026-12-12: revisou as entradas do caderno (o método em
   `2026-12-11/01_memory-method.qmd`, as hipóteses H23 a H27 e a interpretação de `03_memory-analysis.qmd`) e a
   seção de memória do relatório; depois, por declaração na sessão, validou a atribuição das funções a cada
-  implementação, o tamanho estático lido do disassembly e as três referências novas. Pendente: o slide
+  implementação, o tamanho estático lido do disassembly e as três referências novas; por fim, o slide
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
 
 ## 2026-12-12 — sessão 9ae428ac (continuação)
@@ -160,7 +160,11 @@ fica "pendente" até um membro do grupo preenchê-la.
   deixando só os gráficos; resumir os itens do slide da LUT e tirar dele a marca de pós-hoc (que continua no
   relatório, nas análises e no caderno); nas fotos dos slides, juntar numa coluna as implementações que não
   alteram pixels, tirar a legenda de baixo e acrescentar um slide com a foto original e a de Bhaskara com
-  N = 256 (duas figuras novas na análise da accuracy e na skill `figures`)
+  N = 256 (duas figuras novas na análise da accuracy e na skill `figures`); registrar a validação do autor (tudo
+  o que estava pendente); trocar a conclusão sobre Bhaskara pelo texto aprovado por ele, com uma macro nova da
+  accuracy; apagar o zip do template; pôr H1 a H7 na tabela de hipóteses (os pilotos passam a gravar
+  `hypotheses.csv`); acrescentar conceitos CCS e palavras-chave ao relatório e a verificação das réplicas à
+  análise counters; criar a tag `e3` e enviar ao GitHub
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
@@ -168,12 +172,16 @@ fica "pendente" até um membro do grupo preenchê-la.
   `analysis/2026-12-03_accuracy-r1.qmd` e `analysis/2026-12-11_memory-r2.qmd`,
   `notebook/days/2026-12-12/01_lut-performance.qmd` e `notebook/labbook.qmd`; depois, `CLAUDE.md` e os próximos
   passos de 11 entradas de `notebook/days/`; por fim, `Makefile`, `report/template/`, a skill `report-writing` e
-  `notebook/days/2026-12-12/02_acm-template.qmd`; `slides/e3.qmd` e `slides/e3.pdf`
+  `notebook/days/2026-12-12/02_acm-template.qmd`; `slides/e3.qmd` e `slides/e3.pdf`; por último,
+  `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`, `analysis/2026-12-03_counters-r5.qmd`,
+  `analysis/2026-12-11_memory-r2.qmd`, `data/derived/2026-11-08_*/hypotheses.csv` e `report/generated/`
 - **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
   continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido; as seis análises
   renderizam e os números das interpretações saem do código
 - **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`; depois, por
   declaração na sessão, validou o parágrafo "Por que a LUT não ganhou", as interpretações das seis análises e a
-  entrada `2026-12-12/01_lut-performance.qmd`. Pendente: a entrada `2026-12-12/02_acm-template.qmd`, as
-  descrições das figuras e os slides atualizados
+  entrada `2026-12-12/01_lut-performance.qmd`; por fim, a entrada `2026-12-12/02_acm-template.qmd`, as
+  descrições das figuras, os slides e o texto novo da conclusão sobre Bhaskara. Pendente: as previsões
+  resumidas de H1 a H7 na tabela de hipóteses, os conceitos CCS e as palavras-chave, e a verificação das
+  réplicas da counters
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
