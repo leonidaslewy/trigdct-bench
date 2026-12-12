@@ -167,7 +167,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   análise counters; criar a tag `e3` e enviar ao GitHub; criar o `make dist`, que monta o pacote de entrega a
   partir da tag (sem `.git`), com os slides e o relatório compilado dela na raiz, ao lado da pasta do
   repositório; para caber nos 16 MB do Moodle, o pacote deixa de fora o que o `make` refaz ou baixa de novo
-  (PNG das figuras, figuras e PDF dos slides, fotos Kodak) e fica com 12,9 MB
+  (PNG das figuras, figuras e PDF dos slides, fotos Kodak) e fica com 12,9 MB; registrar a validação final do
+  autor e, com a autorização dele, mover a tag `e3` para o último commit
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
@@ -185,7 +186,7 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`; depois, por
   declaração na sessão, validou o parágrafo "Por que a LUT não ganhou", as interpretações das seis análises e a
   entrada `2026-12-12/01_lut-performance.qmd`; por fim, a entrada `2026-12-12/02_acm-template.qmd`, as
-  descrições das figuras, os slides e o texto novo da conclusão sobre Bhaskara. Pendente: as previsões
+  descrições das figuras, os slides e o texto novo da conclusão sobre Bhaskara; por último, as previsões
   resumidas de H1 a H7 na tabela de hipóteses, os conceitos CCS e as palavras-chave, e a verificação das
   réplicas da counters
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
