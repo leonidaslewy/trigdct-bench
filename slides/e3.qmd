@@ -12,6 +12,8 @@ format:
     section-titles: false
     header-includes:
       - \renewcommand{\arraystretch}{1.25}
+      - '\setbeamertemplate{page number in head/foot}[totalframenumber]'
+      - '\setbeamertemplate{footline}[frame number]'
 execute:
   echo: false
   warning: false
@@ -31,12 +33,6 @@ accuracy <- "2026-12-03_accuracy-r1"
 memory <- "2026-12-11_memory-r2"
 geo <- der(timing, "geomean-speedup.csv")
 g <- \(m, i) num(geo$geomean_speedup[geo$mode == m & geo$impl == i])
-hyp <- bind_rows(
-  der(timing, "hypotheses.csv") |> mutate(campaign = "timing"),
-  der(counters, "hypotheses.csv") |> mutate(campaign = "counters"),
-  der(accuracy, "hypotheses.csv") |> mutate(campaign = "accuracy"),
-  der(memory, "hypotheses.csv") |> mutate(campaign = "memory")
-)
 pilot <- bind_rows(der("2026-11-08_micro-r10", "comparisons.csv"), der("2026-11-08_dct-r10", "comparisons.csv")) |>
   filter(impl == "cordic")
 cordic_range <- sprintf("%.0f a %.0f", min(1 / pilot$speedup), max(1 / pilot$speedup))
@@ -228,29 +224,6 @@ valor, com PSNR de pelo menos `r bh_psnr` dB.
 :::
 ::::
 
-## Hipóteses
-
-```{r}
-#| label: hypotheses
-h <- hyp |>
-  arrange(as.integer(sub("H", "", hypothesis))) |>
-  transmute(Hipótese = hypothesis, Campanha = campaign, Desfecho = if_else(survives, "sobreviveu", "refutada"))
-half <- ceiling(nrow(h) / 2)
-```
-
-:::: {.columns}
-::: {.column width="50%"}
-```{r}
-knitr::kable(h[seq_len(half), ], row.names = FALSE)
-```
-:::
-::: {.column width="50%"}
-```{r}
-knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
-```
-:::
-::::
-
 ## Recomendações
 
 - **Erro da DCT igual ao da libm:** LUT (`r sp256("lut")` vez a libm com N = 256), se N divide o tamanho da
@@ -263,14 +236,6 @@ knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
   dados) ou Bhaskara (`r sb("bhaskara", "code_bytes")` B e `r sb("bhaskara", "data_bytes")` B); a LUT pede
   `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB de tabela.
 - Validade: esta máquina (AMD Ryzen 5 5500U, glibc 2.42, clang 21); outra arquitetura exige nova medição.
-
-## Limitações
-
-- Uma máquina; nenhuma configuração de CPU controlada (frequência, turbo, SMT), só registrada.
-- A LUT não interpola nos ângulos da DCT (4096 é múltiplo de todo N): em ângulos quaisquer o erro seria 1,8e-8.
-- CORDIC só nos pilotos.
-- Hipóteses de imagens e fotos confirmatórias: parte dos resultados já tinha sido vista antes do plano.
-- Explicações pós-hoc (LUT × Bhaskara, custo dentro da DCT) ainda não testadas.
 
 ## Reprodutibilidade
 
