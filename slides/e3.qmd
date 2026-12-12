@@ -65,7 +65,6 @@ lut_counters <- tibble(
 img <- der(accuracy, "image.csv")
 col <- der(accuracy, "color.csv")
 bh_levels <- round(max(c(img$max_abs_err[img$impl == "bhaskara"], col$max_abs_err[col$impl == "bhaskara"])))
-bh_psnr <- num(min(c(img$psnr_db[img$impl == "bhaskara"], col$psnr_db[col$impl == "bhaskara"])), 0)
 bh_pct <- num(100 * max(col$changed_fraction[col$impl == "bhaskara"]))
 ```
 
@@ -180,10 +179,12 @@ knitr::kable(lut_counters, align = "lrr")
 ## Fotos: onde o erro aparece
 
 \centering
-![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=80%}
+![](`r fig("fig-2026-12-03_accuracy-r1-color-grid-slides")`){height=85%}
 
-Pixels alterados (vermelho) na ida e volta da kodim23. Só Bhaskara altera pixels: no máximo `r bh_levels` nível por
-valor, com PSNR de pelo menos `r bh_psnr` dB.
+## Fotos: original e Bhaskara com N = 256
+
+\centering
+![](`r fig("fig-2026-12-03_accuracy-r1-color-compare-slides")`){width=100%}
 
 ## Memória
 

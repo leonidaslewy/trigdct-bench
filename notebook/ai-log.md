@@ -158,7 +158,9 @@ fica "pendente" até um membro do grupo preenchê-la.
   slides), para os gráficos ficarem grandes no projetor; um slide de conclusões sobre as fotos, escrito por
   engano, foi desfeito; depois, tirar os slides de texto de tempo por DCT, custo dentro da DCT e contadores,
   deixando só os gráficos; resumir os itens do slide da LUT e tirar dele a marca de pós-hoc (que continua no
-  relatório, nas análises e no caderno)
+  relatório, nas análises e no caderno); nas fotos dos slides, juntar numa coluna as implementações que não
+  alteram pixels, tirar a legenda de baixo e acrescentar um slide com a foto original e a de Bhaskara com
+  N = 256 (duas figuras novas na análise da accuracy e na skill `figures`)
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
