@@ -84,7 +84,9 @@
               r
               quarto
               tex
-            ];
+            ]
+            # memory campaigns (callgrind); valgrind does not run on aarch64-darwin
+            ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.valgrind ];
           };
         }
       );

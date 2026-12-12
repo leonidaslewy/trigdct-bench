@@ -41,6 +41,17 @@ if [ "$counters" = 1 ] && [ "$os" = Linux ]; then
     [ -x /usr/bin/perf ] || die "counters campaign needs /usr/bin/perf"
 fi
 
+# memory campaigns run every row under callgrind with 1 GiB 4-way simulated caches (skill run-campaign): such
+# caches have no capacity or conflict misses, so the misses of a function are the 64-byte lines of code and data
+# it was the first to touch. valgrind comes from the Nix shell and runs only on Linux.
+memory=0
+case "$campaign" in *_memory-r*) memory=1 ;; esac
+cache_1g='1073741824,4,64'
+if [ "$memory" = 1 ]; then
+    [ "$os" = Linux ] || die "memory campaigns need valgrind, which runs only on Linux"
+    valgrind_bin=$(command -v valgrind) || die "memory campaign needs valgrind; run it inside nix develop"
+fi
+
 check_log=$(mktemp)
 echo "run_campaign: build/check..."
 build/check > "$check_log" || die "build/check failed:\n$(grep FAIL "$check_log")"
@@ -130,6 +141,11 @@ while IFS= read -r line; do
             wrap=(/usr/bin/time -l -o "$out/runs/$id.time")
         fi
     fi
+    if [ "$memory" = 1 ]; then
+        wrap=("$valgrind_bin" --tool=callgrind --cache-sim=yes --I1="$cache_1g" --D1="$cache_1g"
+              --LL="$cache_1g" --compress-strings=no --compress-pos=no
+              --callgrind-out-file="$out/runs/$id.callgrind" --log-file="$out/runs/$id.valgrind")
+    fi
 
     start=$(utc_now)
     state_start=$(sample_state)
@@ -141,6 +157,7 @@ while IFS= read -r line; do
     end=$(utc_now)
     temp_end=$(sample_state | cut -d, -f2)
     [ -z "$img_out" ] || [ ! -f "$img_out" ] || gzip -n "$img_out"
+    [ "$memory" = 0 ] || [ ! -f "$out/runs/$id.callgrind" ] || gzip -n "$out/runs/$id.callgrind"
     {
         echo "run_order,start_utc,end_utc,exit_status,load_1m_start,temp_max_c_start,freq_mhz_mean_start,ac_online_start,cpu_speed_limit_start,temp_max_c_end"
         echo "$run,$start,$end,$status,$state_start,$temp_end"
@@ -153,4 +170,5 @@ while IFS= read -r line; do
 done < <(tail -n +2 "$design")
 
 src/sh/capture_metadata.sh "$out/metadata/end"
+[ "$memory" = 0 ] || src/sh/capture_footprint.sh "$out"
 echo "run_campaign: $done_runs runs, $failed with non-zero exit status, in $out"
