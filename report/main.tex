@@ -14,6 +14,7 @@
 \InputIfFileExists{generated/values-2026-12-03_timing-r50.tex}{}{}
 \InputIfFileExists{generated/values-2026-12-03_counters-r5.tex}{}{}
 \InputIfFileExists{generated/values-2026-12-03_accuracy-r1.tex}{}{}
+\InputIfFileExists{generated/values-2026-12-11_memory-r2.tex}{}{}
 
 % Text still to be written or validated by the group: printed in red so that nothing slips into the final PDF.
 \newcommand{\pendente}[1]{\textcolor{red}{[#1]}}
@@ -40,7 +41,9 @@
   relativo de \accuracyBhaskaraDctErrTwoFiftySix; a tabela é \timingSpeedupDctLutTwoFiftySix{} vezes mais rápida
   com praticamente o mesmo erro da libm. As implementações polinomiais custam cerca de 30\% mais por termo dentro da DCT do que
   isoladas, por menor número de instruções por ciclo: o ganho medido na função isolada não se transfere inteiro
-  para a aplicação.
+  para a aplicação. Em memória, a tabela da LUT tem 32~KiB, dos quais a DCT com $N = 256$ toca
+  \memoryLutDataKibTwoFiftySix{}~KiB; a libm tem o maior código, e as implementações polinomiais e a de Bhaskara
+  tocam no máximo \memoryPolyDataLinesMax{} linhas de 64~B de dados.
 \end{abstract}
 
 \maketitle
@@ -61,20 +64,23 @@ referência: a da glibc erra no máximo uma unidade na última casa (ulp) em sen
 \cite{chevillard2010sollya}, tabelas com interpolação, a aproximação racional de Bhaskara~I, com erro da ordem de
 $10^{-3}$ \cite{stroethoff2014bhaskara}, e o CORDIC \cite{volder1959cordic}.
 
-\paragraph{Pergunta de pesquisa.} Como a implementação de seno e cosseno afeta o tempo e o erro numérico de uma
-DCT-II ortonormal por somatório direto, e qual implementação escolher para cada orçamento de erro e de tempo?
+\paragraph{Pergunta de pesquisa.} Como a implementação de seno e cosseno afeta o tempo, o erro numérico e a memória
+de uma DCT-II ortonormal por somatório direto, e qual implementação escolher para cada orçamento de erro, de tempo
+e de memória?
 
 \paragraph{Hipóteses.} As hipóteses foram registradas no caderno de laboratório antes da coleta de cada campanha
-(H1 a H22); a Seção~\ref{sec:discussao} dá o desfecho de cada uma. As principais preveem a ordem das
+(H1 a H27); a Seção~\ref{sec:discussao} dá o desfecho de cada uma. As principais preveem a ordem das
 implementações em tempo, a relação entre o custo da função isolada e o da DCT, a origem dessas diferenças nos
-contadores de hardware e quais implementações alteram pixels de imagens.
+contadores de hardware, quais implementações alteram pixels de imagens e quanta memória cada uma toca.
 
 \paragraph{Medição de desempenho.} O método segue \citet{jain1991art}: definição do sistema e das métricas, projeto
 experimental fatorial e réplicas independentes. A ordem das execuções é aleatorizada, e o tamanho do ambiente do
 processo também, porque ele muda o alinhamento da pilha e pode inverter conclusões \cite{mytkowicz2009wrongdata}.
 Os resultados são relatados com intervalos de confiança, como recomendam \citet{hoefler2015benchmarking}. Contadores
 de hardware explicam diferenças de tempo, mas variam entre execuções e entre ferramentas
-\cite{weaver2008counters}; por isso só são comparados dentro da mesma máquina. Coleta e análise seguem a
+\cite{weaver2008counters}; por isso só são comparados dentro da mesma máquina. A memória usada por cada
+implementação é medida pelo seu conjunto de trabalho \cite{denning1968workingset}, em linhas de cache, contado por
+simulação com o Valgrind \cite{nethercote2007valgrind, weidendorfer2004callgrind}. Coleta e análise seguem a
 metodologia em duas fases e o fluxo reprodutível com controle de versão e caderno de laboratório de
 \citet{stanisic2015workflow}.
 
@@ -133,6 +139,11 @@ estado da máquina é registrado no início e no fim de cada campanha e a cada e
         em tons de cinza e nas 24 fotos coloridas do conjunto Kodak \cite{franzen2013kodak}, convertidas para YCbCr.
   \item Contadores de hardware: ciclos, instruções, erros de previsão de desvio e acessos e falhas na cache L1 de
         dados, por operação.
+  \item Memória: tamanho estático do código e dos dados constantes de cada implementação, lido das tabelas de
+        símbolos e do disassembly do executável e da libm, e linhas de 64~B de código e de dados que ela toca,
+        contadas pelo callgrind com caches simuladas de 1~GiB. Numa cache desse tamanho não há faltas de capacidade
+        nem de conflito: cada falta é o primeiro acesso a uma linha e é atribuída à função que o fez. A
+        implementação são as funções do seu arquivo-fonte e tudo o que elas chamam, inclusive na libm.
 \end{itemize}
 
 \subsection{Projeto experimental}
@@ -155,6 +166,7 @@ um IC 95\% de $\pm 2\%$ da média. A Tabela~\ref{tab:campanhas} resume as campan
     timing & 5 impl.\ $\times$ N $\times$ (função ou sinal) & 50 & \timingRuns \\
     counters & 5 impl.\ $\times$ N $\times$ função (micro) e 5 impl.\ $\times$ N (dct), 2 níveis de \texttt{inner} & 5 & \countersRuns \\
     accuracy & 5 impl.\ $\times$ N $\times$ (função, sinal, imagem ou foto) & 1 & \accuracyRuns \\
+    memory & como na counters, sob o callgrind, com \texttt{inner} = 1 & 2 & \memoryRuns \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -163,7 +175,8 @@ um IC 95\% de $\pm 2\%$ da média. A Tabela~\ref{tab:campanhas} resume as campan
 
 Médias com IC 95\% (t de Student) por estrato; diferenças contra a libm por Welch; speedup sobre a libm com IC por
 bootstrap; modelo linear em $\log(\text{tempo})$ com ANOVA e diagnóstico dos resíduos. Toda análise é feita
-primeiro por estrato, e só se agrega quando o efeito tem a mesma direção em todos.
+primeiro por estrato, e só se agrega quando o efeito tem a mesma direção em todos. As contagens do callgrind são
+determinísticas e vêm sem IC; a segunda réplica da campanha memory confere a repetibilidade.
 
 \section{Resultados}
 \label{sec:resultados}
@@ -329,6 +342,41 @@ a LUT é a mais rápida com $N \ge 64$, e a libm, a mais lenta.
   \label{fig:tradeoff}
 \end{figure}
 
+\subsection{Memória}
+
+A Figura~\ref{fig:memoria} e a Tabela~\ref{tab:memoria} mostram quanta memória cada implementação tem e quanto
+dela toca dentro da DCT. Nenhuma aloca memória: a diferença está no código e nos dados constantes. A LUT carrega
+a maior tabela, \memoryStaticDataLut{}~B, e toca uma parte que cresce com N: \memoryLutDataLinesEight{} linhas de
+64~B com $N = 8$, \memoryLutDataLinesSixtyFour{} com $N = 64$ e \memoryLutDataLinesTwoFiftySix{} com $N = 256$,
+isto é, \memoryLutDataKibTwoFiftySix{}~KiB, metade da cache L1 de dados de um núcleo (\memoryLOneDKib{}~KiB). A
+libm tem o maior código, \memoryStaticCodeLibm{}~B, quase todo nas variantes FMA de \texttt{sin} e \texttt{cos}
+da glibc, do qual executa \memoryLibmCodeLinesMin{} a \memoryLibmCodeLinesMax{} linhas, contra no máximo
+\memoryOthersCodeLinesMax{} nas outras implementações. Os seus dados, \memoryStaticDataLibm{}~B (a tabela
+\texttt{\_\_sincostab} e constantes), são tocados em \memoryLibmDataLinesEight{} linhas com $N = 8$ e
+\memoryLibmDataLinesTwoFiftySix{} com $N = 256$. Taylor, minimax e Bhaskara só leem coeficientes e constantes: no
+máximo \memoryPolyDataLinesMax{} linhas de dados, as mesmas em todo N.
+
+As instruções por operação contadas pelo callgrind diferem das medidas pelo perf na execução nativa em no máximo
+\memoryValidationMaxDiffPct\%, e em no máximo \memoryValidationMaxDiffPctLarge\% com $N \ge 64$: o código
+simulado é o mesmo que roda na máquina, inclusive a variante da libm escolhida pela glibc.
+
+\begin{figure}[t]
+  \includegraphics[width=\linewidth]{fig-2026-12-11_memory-r2-memory.pdf}
+  \caption{Memória de cada implementação na máquina x86\_64-linux: tamanho estático (código e dados constantes,
+  das tabelas de símbolos e do disassembly) e bytes tocados durante uma DCT de tamanho N (linhas de 64~B contadas
+  pelo callgrind), em código (acima) e em dados (abaixo). Escala logarítmica, porque os valores vão de dezenas de
+  bytes a dezenas de KiB. Contagens determinísticas, iguais nas duas réplicas, sem IC. Linha tracejada: cache L1
+  de dados de um núcleo.}
+  \label{fig:memoria}
+\end{figure}
+
+\begin{table}[t]
+  \caption{Memória por implementação: tamanho estático e bytes tocados dentro da DCT (linhas de 64~B), por N.}
+  \label{tab:memoria}
+  \small
+  \input{generated/tab-memory.tex}
+\end{table}
+
 \section{Discussão}
 \label{sec:discussao}
 
@@ -357,12 +405,15 @@ estão no caderno de laboratório e foram, na maioria, refutadas, o que levou à
         Bhaskara o erro varia pouco com N. Bhaskara não altera pixels em imagens suaves ou com blocos constantes
         (H9 e H21 refutadas por esses casos); a explicação provável, formulada depois dos dados, é que o erro dela é
         pequeno onde o bloco tem pouca variação.
+  \item \textbf{Memória.} As quatro previsões de memória sobreviveram (H23 a H26), H25 no limite: a razão entre
+        as linhas de código da libm e as da implementação seguinte foi \memoryHTwentyFiveMinRatio{} num estrato. A
+        LUT, que toca metade da L1 de dados com $N = 256$, continua a segunda mais rápida nesse N.
 \end{itemize}
 
 \paragraph{Validação.} As implementações passam pelo \texttt{make check} contra a referência de 256 bits antes
 de toda campanha; o erro de cada DCT ficou abaixo do limite teórico; a razão de ciclos da campanha de contadores
-reproduz a razão de tempo da campanha de tempo (H20); e os resultados de tempo repetem os dos pilotos, medidos quase
-quatro semanas antes.
+reproduz a razão de tempo da campanha de tempo (H20); as instruções contadas pelo callgrind reproduzem as do perf
+(H27); e os resultados de tempo repetem os dos pilotos, medidos quase quatro semanas antes.
 
 \paragraph{Limitações.} Os resultados valem para as máquinas e versões usadas. Há uma máquina por arquitetura, com
 a arquitetura confundida com o sistema operacional, o compilador e a libm; diferenças entre máquinas são
@@ -371,7 +422,11 @@ quadrante, múltiplo de todo N usado, então nos ângulos da DCT ela não interp
 da redução, não o do método em ângulos quaisquer ($1{,}8 \times 10^{-8}$), e o tempo inclui a interpolação. O
 CORDIC só foi medido nos pilotos. Os contadores de hardware contam o processo inteiro; o custo fixo foi separado
 pela regressão contra o número de operações. As fotos não têm o tamanho controlado, e a ida e volta não inclui a
-quantização do JPEG, que domina a perda numa compressão real.
+quantização do JPEG, que domina a perda numa compressão real. A memória tocada vem de uma CPU simulada pelo
+Valgrind: H27 mostra que o código executado é o mesmo, mas a simulação não reproduz a cache real nem a pré-busca.
+Cada linha conta para a função que a tocou primeiro, então uma constante que divide a linha com dados de outra
+função, ou um stub da PLT (quatro por linha), pode ficar de fora: as linhas de dados das implementações
+polinomiais são um limite inferior, e as de código, exatas a menos de uma linha.
 
 \section{Conclusões e recomendações}
 
@@ -386,6 +441,10 @@ Na máquina medida (Tabela~\ref{tab:plataforma}):
         bordas, então não serve para compressão de imagens.
   \item \textbf{Referência e portabilidade:} a libm, a mais lenta, com erro máximo de \accuracyLibmUlpMax{} ulp e sem
         dependência dos ângulos usados.
+  \item \textbf{Memória escassa} (sistemas embarcados, cache disputada com outros dados): minimax, com
+        \memoryStaticCodeMinimax{}~B de código e \memoryStaticDataMinimax{}~B de dados e o erro da libm, ou
+        Bhaskara, com \memoryStaticCodeBhaskara{}~B e \memoryStaticDataBhaskara{}~B, se o erro dela for aceitável.
+        A LUT exige a tabela de 32~KiB e, com $N = 256$, ocupa metade da L1 de dados.
 \end{itemize}
 Taylor não tem vantagem sobre minimax: erra o mesmo e, dentro da DCT, é mais lenta. Medir a função isolada superestima o ganho das
 implementações polinomiais dentro da aplicação; a comparação tem de ser feita no contexto em que a função é
@@ -404,7 +463,7 @@ make analyze            # análises, tabelas derivadas, figuras e macros do rela
 make report             # este relatório
 \end{verbatim}
 As campanhas medem a máquina e rodam à parte: \texttt{make design TYPE=<tipo> R=<R>} gera o design com semente fixa
-e \texttt{make run CAMPAIGN=<campanha>} o executa, gravando em \texttt{data/raw/<campanha>/<máquina>/} a saída de
+e \texttt{make run CAMPAIGN=<campanha>} o executa, gravando em \path{data/raw/<campanha>/<machine_id>/} a saída de
 cada execução e os metadados da plataforma. Os dados brutos nunca são editados; refazer uma medição é uma campanha
 nova. Cada campanha tem, no caderno de laboratório (\texttt{notebook/labbook.qmd}), uma entrada de plano com as
 hipóteses escritas antes dos dados e uma entrada de análise, e um documento Quarto em \texttt{analysis/}.
@@ -426,8 +485,9 @@ hipóteses escritas antes dos dados e uma entrada de análise, e um documento Qu
   \item \textbf{Validação humana:} \pendente{o autor revisa cada entrada do caderno, cada hipótese, o código e
         este texto, e registra a validação em \texttt{notebook/ai-log.md}.}
   \item \textbf{Feito com ajuda de IA:} padrão do projeto, código C e R, runner, designs, análises, figuras,
-        rascunho deste relatório e dos slides, e a busca e conferência das referências. As decisões de método
-        (implementações, fatores, exclusão do CORDIC, fotos) foram do autor.
+        rascunho deste relatório e dos slides, a busca e conferência das referências e o método de medição de
+        memória. As decisões de método (implementações, fatores, exclusão do CORDIC, fotos, medir a memória e não
+        o pico de memória residente) foram do autor.
 \end{itemize}
 
 \bibliographystyle{ACM-Reference-Format}

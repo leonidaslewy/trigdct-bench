@@ -28,12 +28,14 @@ num <- \(x, d = 2) formatC(x, format = "f", digits = d, decimal.mark = ",")
 timing <- "2026-12-03_timing-r50"
 counters <- "2026-12-03_counters-r5"
 accuracy <- "2026-12-03_accuracy-r1"
+memory <- "2026-12-11_memory-r2"
 geo <- der(timing, "geomean-speedup.csv")
 g <- \(m, i) num(geo$geomean_speedup[geo$mode == m & geo$impl == i])
 hyp <- bind_rows(
   der(timing, "hypotheses.csv") |> mutate(campaign = "timing"),
   der(counters, "hypotheses.csv") |> mutate(campaign = "counters"),
-  der(accuracy, "hypotheses.csv") |> mutate(campaign = "accuracy")
+  der(accuracy, "hypotheses.csv") |> mutate(campaign = "accuracy"),
+  der(memory, "hypotheses.csv") |> mutate(campaign = "memory")
 )
 pilot <- bind_rows(der("2026-11-08_micro-r10", "comparisons.csv"), der("2026-11-08_dct-r10", "comparisons.csv")) |>
   filter(impl == "cordic")
@@ -57,7 +59,16 @@ comp <- der(timing, "comparisons.csv") |> filter(mode == "dct", stratum == "nois
 sp256 <- \(i) num(comp$speedup[comp$impl == i])
 n_runs <- c(timing = nrow(read.csv(file.path(root, "data/designs", paste0(timing, ".csv")))),
             counters = nrow(read.csv(file.path(root, "data/designs", paste0(counters, ".csv")))),
-            accuracy = nrow(read.csv(file.path(root, "data/designs", paste0(accuracy, ".csv")))))
+            accuracy = nrow(read.csv(file.path(root, "data/designs", paste0(accuracy, ".csv")))),
+            memory = nrow(read.csv(file.path(root, "data/designs", paste0(memory, ".csv")))))
+static <- der(memory, "static.csv")
+ws <- der(memory, "working-set.csv") |> filter(stratum == "dct")
+kib <- \(b) num(b / 1024, 1)
+sb <- \(i, col) format(static[[col]][static$impl == i], big.mark = ".")
+lut_touch <- \(nn) ws$data_lines[ws$impl == "lut" & ws$n == nn]
+poly_lines <- max(ws$data_lines[ws$impl %in% c("taylor", "minimax", "bhaskara")])
+h27 <- der(memory, "h27.csv")
+max_diff <- num(100 * max(abs(h27$rel_diff)), 1)
 ```
 
 ## Objeto e pergunta
@@ -83,6 +94,7 @@ de erro e de tempo?
 - **Tempo numa campanha só (timing):** chamada isolada e DCT na mesma ordem aleatória, R = 50.
 - **Contadores de hardware (perf):** para explicar as diferenças de tempo.
 - **Fotos coloridas:** as 24 do conjunto Kodak, ida e volta RGB → YCbCr → DCT 2D → RGB.
+- **Memória (callgrind):** quanto código e quantos dados cada implementação tem e toca.
 
 ## Projeto experimental
 
@@ -91,6 +103,7 @@ de erro e de tempo?
 | timing | impl × N × (função ou sinal) | 50 | `r n_runs[["timing"]]` |
 | counters | impl × N × função; 2 níveis de `inner` | 5 | `r n_runs[["counters"]]` |
 | accuracy | impl × N × (função, sinal, imagem, foto) | 1 | `r n_runs[["accuracy"]]` |
+| memory | como na counters, sob o callgrind | 2 | `r n_runs[["memory"]]` |
 
 - Fatorial completo gerado por código (`DoE.base`), semente fixa, ordem aleatória; cada réplica é um processo
   novo.
@@ -163,15 +176,44 @@ IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estra
 
 Pixels alterados (vermelho) na ida e volta da kodim23; só a Bhaskara altera pixels.
 
+## Memória
+
+:::: {.columns}
+::: {.column width="64%"}
+![](`r fig("fig-2026-12-11_memory-r2-memory-slides")`)
+:::
+::: {.column width="36%"}
+- Nenhuma aloca memória: muda o código e os dados constantes.
+- LUT: tabela de `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB; a DCT toca `r lut_touch(8)`,
+  `r lut_touch(64)` e `r lut_touch(256)` linhas de 64 B com N = 8, 64 e 256 (metade da L1d em N = 256).
+- libm: o maior código (`r kib(static$code_bytes[static$impl == "libm"])` KiB).
+- Polinômios e Bhaskara: no máximo `r poly_lines` linhas de dados.
+- Instruções do callgrind a menos de `r max_diff`% das do perf nativo.
+:::
+::::
+
 ## Hipóteses
 
 ```{r}
 #| label: hypotheses
-hyp |>
+h <- hyp |>
   arrange(as.integer(sub("H", "", hypothesis))) |>
-  transmute(Hipótese = hypothesis, Campanha = campaign, Desfecho = if_else(survives, "sobreviveu", "refutada")) |>
-  knitr::kable()
+  transmute(Hipótese = hypothesis, Campanha = campaign, Desfecho = if_else(survives, "sobreviveu", "refutada"))
+half <- ceiling(nrow(h) / 2)
 ```
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+knitr::kable(h[seq_len(half), ], row.names = FALSE)
+```
+:::
+::: {.column width="50%"}
+```{r}
+knitr::kable(h[(half + 1):nrow(h), ], row.names = FALSE)
+```
+:::
+::::
 
 ## Recomendações
 
@@ -181,6 +223,9 @@ hyp |>
   altera pixels visíveis, então não serve para compressão.
 - Medir a função isolada superestima o ganho dos polinômios dentro da DCT.
 - **Referência e portabilidade:** libm.
+- **Memória escassa:** minimax (`r sb("minimax", "code_bytes")` B de código e `r sb("minimax", "data_bytes")` B de
+  dados) ou Bhaskara (`r sb("bhaskara", "code_bytes")` B e `r sb("bhaskara", "data_bytes")` B); a LUT pede
+  `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB de tabela.
 - Validade: esta máquina (AMD Ryzen 5 5500U, glibc 2.42, clang 21); outra arquitetura exige nova medição.
 
 ## Limitações
