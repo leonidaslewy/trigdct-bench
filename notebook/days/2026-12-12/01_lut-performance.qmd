@@ -1,0 +1,89 @@
+### Por que a LUT perde de Bhaskara e ganha de minimax na DCT
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-12-03_timing-r50, 2026-12-03_counters-r5, 2026-12-11_memory-r2, lut, pós-hoc
+
+**Contexto.** Ao ditar as interpretações do relatório e das análises, o Leônidas destacou dois resultados da LUT
+e pediu os motivos. Primeiro, apesar de tabelada, ela não é a mais rápida: perde de Bhaskara em todo estrato.
+Segundo, com N ≥ 64 ela é mais rápida que minimax dentro da DCT, embora mais lenta no micro (H7, refutada no
+piloto), o que ele atribuiu, como hipótese, à cache. Nenhuma hipótese registrada previa a LUT como a mais rápida:
+H1 (`2026-11-08/12_pilot-micro-plan.qmd`) só a punha à frente da libm, e H11 (`2026-12-03/02_timing-plan.qmd`),
+escrita depois dos pilotos, previa Bhaskara como a mais rápida. Tudo abaixo é pós-hoc e usa só dados já coletados.
+
+**O que foi feito.** Nenhuma medição nova. Foram lidos:
+
+- `../../../data/derived/2026-12-03_timing-r50/summary.csv` e `comparisons.csv`: ordem das implementações e
+  diferença contra a libm;
+- `../../../data/derived/2026-12-03_counters-r5/per-op.csv`: contadores por operação; na DCT, divididos por N², o
+  número de chamadas de cosseno por DCT;
+- o disassembly em `../../../data/raw/2026-12-11_memory-r2/x86_64-linux/metadata/footprint/bench_disasm.txt.gz`
+  (`lut_sin`, `lut_cos`, `lut_eval`, `bhaskara_sin`, `bhaskara_cos`) e o código de `../../../src/c/trig/lut.c` e
+  `../../../src/c/trig/bhaskara.c`.
+
+**Obtido.**
+
+- Tempo (timing): Bhaskara é a mais rápida nos 15 estratos, com IC sem sobreposição com a segunda, como nos
+  pilotos. No micro, a LUT fica atrás de Bhaskara e de minimax em todo estrato, e também de Taylor com N = 8; no
+  cosseno com N = 8, é a mais lenta, 0,076 ns atrás da libm (IC 0,020 a 0,132). Na DCT, é a terceira com N = 8 e
+  a segunda com N ≥ 64.
+- Contadores por chamada, LUT / Bhaskara:
+
+| estrato | instruções | ciclos | IPC | erros de previsão | faltas na L1d |
+|---|---|---|---|---|---|
+| micro cos, N = 8 | 62,6 / 49,6 | 43,3 / 19,6 | 1,45 / 2,53 | 0,42 / 0,00 | 0,00 / 0,00 |
+| micro cos, N = 64 | 62,5 / 49,5 | 34,0 / 22,4 | 1,84 / 2,21 | 0,25 / 0,11 | 0,04 / 0,02 |
+| micro cos, N = 256 | 62,5 / 49,5 | 33,5 / 20,9 | 1,86 / 2,37 | 0,24 / 0,05 | 0,14 / 0,12 |
+| micro sin, N = 8 | 62,2 / 47,5 | 39,0 / 28,4 | 1,60 / 1,67 | 0,33 / 0,36 | 0,00 / 0,00 |
+| micro sin, N = 64 | 62,4 / 47,5 | 33,8 / 22,5 | 1,85 / 2,11 | 0,25 / 0,17 | 0,04 / 0,02 |
+| micro sin, N = 256 | 62,5 / 47,5 | 33,4 / 22,3 | 1,87 / 2,13 | 0,24 / 0,17 | 0,14 / 0,13 |
+| dct, N = 8 | 72,2 / 59,2 | 40,7 / 25,8 | 1,77 / 2,29 | 0,27 / 0,00 | 0,00 / 0,00 |
+| dct, N = 64 | 68,9 / 55,9 | 37,9 / 29,1 | 1,82 / 1,92 | 0,25 / 0,11 | 0,01 / 0,00 |
+| dct, N = 256 | 68,6 / 55,6 | 38,0 / 27,1 | 1,81 / 2,05 | 0,24 / 0,05 | 0,03 / 0,00 |
+
+- Do micro para a DCT, por chamada de cosseno:
+
+| impl, N | ciclos | IPC | faltas na L1d |
+|---|---|---|---|
+| LUT, N = 64 | 34,0 → 37,9 | 1,84 → 1,82 | 0,040 → 0,009 |
+| minimax, N = 64 | 32,1 → 43,2 | 1,97 → 1,61 | 0,030 → 0,000 |
+| LUT, N = 256 | 33,5 → 38,0 | 1,86 → 1,81 | 0,136 → 0,034 |
+| minimax, N = 256 | 31,3 → 42,6 | 2,02 → 1,63 | 0,125 → 0,000 |
+
+**Pós-hoc.**
+
+- LUT × Bhaskara:
+  - A tabela poupa só o núcleo do cálculo, e a LUT executa de 13,0 a 15,0 instruções a mais por chamada em todo
+    estrato. No disassembly, `lut_sin` e `lut_cos` saltam para `lut_eval`, que guarda um registrador a mais na
+    pilha, chama `floor`, calcula o quadrante, lê o destino numa tabela de saltos de quatro entradas e salta
+    (`jmp *%rax`); depois converte a posição para inteiro (`cvttsd2si`), a limita (`cmovl`), converte de volta
+    (`cvtsi2sd`), lê duas entradas de `LUT_SIN` e interpola, trocando o sinal nos quadrantes 2 e 3. Bhaskara chama
+    `floor`, faz a redução em três partes e a fórmula, com uma divisão (`divsd`), e tem um só desvio condicional,
+    o do sinal (`test` e `je`).
+  - No cosseno, a LUT erra mais a previsão de desvio em todo N, no micro e na DCT. Causa provável: o salto
+    indireto muda de destino a cada quarto de volta do ângulo, entre quatro; o desvio de Bhaskara muda a cada meia
+    volta, entre dois. No seno com N = 8, as duas erram na mesma taxa, e a LUT continua cerca de 10,5 ciclos mais
+    lenta, com cerca de 15 instruções a mais: só as instruções já explicam boa parte da diferença.
+  - A divisão de Bhaskara pesa pouco: as chamadas são independentes (cada ângulo depende só de n e k), o
+    processador pode sobrepor as divisões de chamadas vizinhas, e o IPC de Bhaskara é maior que o da LUT em todo
+    estrato.
+  - A cache não explica a diferença: a LUT toca N + 4 linhas de dados (H23), 16,25 KiB com N = 256, metade da
+    L1d, e tem no máximo 0,034 falta na L1d por chamada na DCT. No micro com N = 256, as duas têm cerca de 0,13
+    falta por chamada, uma a cada 8 ângulos do vetor de ângulos (8 B por ângulo, linhas de 64 B;
+    `2026-12-11/03_memory-analysis.qmd`).
+  - Conta aproximada, DCT com N = 256: as 13,0 instruções a mais, no IPC de Bhaskara (2,05), dão cerca de 6,3 dos
+    10,9 ciclos de diferença; os 4,5 restantes dariam cerca de 24 ciclos por erro de previsão a mais (0,19 por
+    chamada). O custo de um erro de previsão não foi medido aqui; é só uma estimativa.
+- LUT × minimax (hipótese da cache):
+  - A troca de posição vem de minimax. Do micro para a DCT, com N ≥ 64, minimax gasta cerca de 11 ciclos a mais
+    por chamada, com o IPC caindo de cerca de 2,0 para 1,6; a LUT gasta cerca de 4 a mais, com o IPC quase igual.
+  - As faltas na L1d caem nas duas dentro da DCT, que não tem o vetor de ângulos, e minimax fica praticamente sem
+    faltas. A cache, portanto, não explica a perda de minimax: o efeito é de IPC (H20). A explicação de
+    `2026-11-08/16_pilot-dct-analysis.qmd` (a avaliação polinomial disputa o processador com o cálculo do ângulo e
+    a acumulação) continua compatível com os dados, mas não foi testada.
+
+**Próximos passos.**
+
+- [ ] Leônidas: revisar esta entrada, o parágrafo "Por que a LUT não ganhou" da Discussão do relatório e as
+  interpretações redigidas hoje em `analysis/` (micro-r10, dct-r10, timing-r50, counters-r5 e accuracy-r1).
+- [ ] Se houver tempo: testar a explicação com uma LUT que escolha o quadrante sem salto indireto, com hipótese
+  registrada antes (menos instruções e erros de previsão, tempo mais perto do de Bhaskara).

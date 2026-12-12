@@ -347,7 +347,6 @@ pela glibc.
 
 A Tabela~\ref{tab:hipoteses} dá os desfechos das hipóteses das campanhas definitivas. As dos pilotos (H1 a H7),
 no caderno, foram na maioria refutadas e levaram às previsões revistas de H11 a H15.
-\pendente{Interpretação a ser escrita pelo autor a partir dos pontos abaixo.}
 
 \begin{table*}[t]
   \caption{Hipóteses das campanhas definitivas, registradas no caderno antes dos dados, e desfechos. H9, H21 e H22
@@ -374,6 +373,20 @@ no caderno, foram na maioria refutadas e levaram às previsões revistas de H11 
         libm e as da implementação seguinte foi igual ao mínimo previsto. A LUT toca metade da L1 de dados com
         $N = 256$ e, ainda assim, é a segunda mais rápida nesse N.
 \end{itemize}
+
+\paragraph{Por que a LUT não ganhou.} O resultado que mais surpreendeu, já nos pilotos, foi a LUT, que troca o
+cálculo por leituras de uma tabela, não ser a mais rápida: Bhaskara ganhou dela em todo estrato, e, isolada, a
+LUT ficou atrás também de minimax e, no cosseno com $N = 8$, até da libm. Os contadores
+(Figura~\ref{fig:contadores}) e o código compilado sugerem três motivos (explicação pós-hoc, não testada).
+Primeiro, a tabela poupa só o núcleo do cálculo: a LUT ainda reduz o argumento, escolhe o quadrante, converte a
+posição em índice e o limita ao tamanho da tabela, lê duas entradas e interpola. Isso dá mais instruções por
+chamada que a fórmula inteira de Bhaskara, aritmética em linha reta com um só desvio condicional, o do sinal.
+Segundo, o quadrante é escolhido por um salto indireto entre quatro destinos, que muda a cada quarto de volta do
+ângulo; no cosseno, a LUT erra mais a previsão de desvio que Bhaskara, cujo desvio muda a cada meia volta, entre
+dois destinos. Terceiro, a divisão, a operação mais cara de Bhaskara, pesa pouco: as chamadas são independentes,
+o processador pode sobrepor as divisões de chamadas vizinhas, e o IPC de Bhaskara é maior que o da LUT em todo
+estrato. A cache não explica a diferença: a parte da tabela que a DCT toca cabe na L1 de dados (H23), e as faltas
+nela são raras. Uma LUT que escolhesse o quadrante sem salto testaria essa explicação.
 
 \paragraph{Validação.} Antes de toda campanha, o \texttt{make check} confere as implementações contra a referência
 de 256 bits. O erro de cada DCT ficou abaixo do limite teórico; a razão de ciclos reproduz a de tempo (H20); as
@@ -447,8 +460,8 @@ escritas antes dos dados, e uma de análise, além de um documento Quarto em \te
         H1 a H27, decisões e interpretações) e este texto, e registrou cada revisão em \texttt{notebook/ai-log.md}.
         Código e resultados passam ainda por verificações automáticas: o \texttt{make check} contra a referência de
         256 bits, as verificações de cada análise e as validações cruzadas entre campanhas (H20 e H27).
-  \item \textbf{Feito com ajuda de IA:} padrão do projeto, código C e R, runner, designs, análises, figuras,
-        rascunhos deste relatório e dos slides, busca e conferência das referências e o método de medição de
+  \item \textbf{Feito com ajuda de IA:} padrão do projeto, código C e R, runner, designs, análises (as
+        interpretações, redigidas a partir dos pontos do autor), figuras, rascunhos deste relatório e dos slides, busca e conferência das referências e o método de medição de
         memória. As decisões de método (implementações, fatores, exclusão do CORDIC, fotos, medir a memória tocada
         e não o pico de memória residente) foram do autor.
 \end{itemize}
