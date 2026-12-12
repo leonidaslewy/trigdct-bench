@@ -95,3 +95,29 @@ fica "pendente" até um membro do grupo preenchê-la.
   revisar antes); código de `acc-color` e a conversão de cor; as 17 referências de `report/references.bib`; todo o
   texto do relatório e dos slides; as interpretações marcadas como rascunho nas entradas 10 a 12 do caderno
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
+
+## 2026-12-11 — sessão 9ae428ac (continuação)
+- **Agente:** Claude Code, modelo claude-opus-5-5
+- **Modo:** modo automático; commits e execução da campanha autorizados pelo usuário nesta tarefa
+- **Dados fornecidos:** o pedido de mapear quanta memória cada algoritmo usa; nenhum dado novo
+- **Tarefas:** método de medição de memória (tamanho estático e linhas de 64 B tocadas, com o callgrind e caches
+  simuladas de 1 GiB), valgrind no `flake.nix` (só Linux), runner e `src/sh/capture_footprint.sh`,
+  `src/r/design-memory.R`, leitores do callgrind, de tabelas de símbolos e de disassembly no `common.R`, plano
+  com H23 a H27, campanha `2026-12-11_memory-r2`, análise, tabela de hipóteses movida da análise da accuracy para
+  a da memory, seção de memória no relatório (com três referências conferidas na web: Denning 1968, Valgrind e
+  Callgrind), slide de memória, entradas 01 a 03 de 2026-12-11 no caderno; correção de uma linha que saía da
+  margem na seção de reprodutibilidade
+- **Arquivos criados ou alterados:** `flake.nix`, `Makefile`, `src/r/design-memory.R`, `src/sh/run_campaign.sh`,
+  `src/sh/capture_footprint.sh`, `src/r/common.R`, `data/designs/2026-12-11_memory-r2.csv`,
+  `data/raw/2026-12-11_memory-r2/`, `analysis/2026-12-11_memory-r2.qmd`, `analysis/2026-12-03_accuracy-r1.qmd`,
+  `data/derived/2026-12-11_memory-r2/`, `results/figures/fig-2026-12-11_memory-r2-*`, `report/generated/`,
+  `report/main.tex`, `report/references.bib`, `slides/e3.qmd`, `notebook/days/2026-12-11/`,
+  `notebook/labbook.qmd`, `CLAUDE.md`, `README.md` e as skills `experiment-design`, `run-campaign` e
+  `data-analysis`
+- **Critério de aceitação:** runner testado só com o CORDIC antes do plano; hipóteses commitadas antes dos dados;
+  as duas réplicas iguais; nenhum membro chamado de fora da implementação; instruções do callgrind a menos de 1%
+  das do perf (H27)
+- **Validação humana:** pendente. Conferir: o método (`2026-12-11/01_memory-method.qmd`), as hipóteses H23 a H27,
+  a atribuição das funções a cada implementação, o tamanho estático lido do disassembly, as três referências
+  novas, a seção de memória do relatório, o slide e a interpretação em rascunho de `03_memory-analysis.qmd`
+- **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`

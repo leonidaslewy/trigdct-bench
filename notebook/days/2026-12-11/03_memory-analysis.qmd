@@ -1,0 +1,59 @@
+### Análise da campanha memory
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** análise
+- **Tags:** 2026-12-11_memory-r2, memory
+
+**O que foi feito.** `make run CAMPAIGN=2026-12-11_memory-r2` no commit 50378f0 (dados em
+`../../../data/raw/2026-12-11_memory-r2/`, análise em `../../../analysis/2026-12-11_memory-r2.qmd`). As 90
+execuções terminaram com código 0, sob o Valgrind 3.26.0. Em todas, as entradas da implementação foram chamadas
+N² vezes e nenhum membro foi chamado de fora dela; as duas réplicas deram as mesmas contagens em todos os
+estratos. A tabela de hipóteses do relatório passou a ser gerada por esta análise, a da última campanha (antes,
+pela da accuracy).
+
+**Esperado × obtido.** Bytes tocados dentro da DCT (linhas de 64 B × 64; N = 8 / 64 / 256) e tamanho estático:
+
+| impl | código tocado | dados tocados | código estático | dados estáticos |
+|---|---|---|---|---|
+| libm | 1344 / 1600 / 1600 | 960 / 2944 / 4288 | 3940 | 3744 (`__sincostab` e constantes) |
+| Taylor | 640 | 448 | 1153 | 216 |
+| LUT | 576 | 768 / 4352 / 16 640 | 399 | 32 824 (`LUT_SIN` e constantes) |
+| Bhaskara | 320 | 256 | 331 | 96 |
+| Minimax | 576 | 448 | 1034 | 192 |
+
+- H23 sobrevive: a LUT toca 12, 68 e 260 linhas de dados com N = 8, 64 e 256, nos três modos e funções (uma a
+  menos no micro sin), dentro de [N + 1, 2N + 6]. Com N = 256, 16,25 KiB, metade da L1d de 32 KiB.
+- H24 sobrevive: Taylor e minimax tocam no máximo 7 linhas de dados e Bhaskara 4, sem nenhuma variação com N.
+- H25 sobrevive, no limite: a libm executa 21 a 26 linhas de código, contra no máximo 11 das outras; a razão
+  mínima é exatamente 2,00 (micro sin com N = 8: 22 contra 11 do Taylor).
+- H26 sobrevive: as linhas de dados da libm crescem 15 < 46 < 67 em sin, cos e dct; o máximo, 67, fica abaixo de 80.
+- H27 sobrevive: as instruções por operação do callgrind diferem das do perf em no máximo 0,79%; acima de 0,1%, só
+  os 15 estratos com N = 8 (0,33% a 0,79%); com N ≥ 64, no máximo 0,012%. A glibc escolhe sob o valgrind as mesmas
+  variantes `__sin_fma` e `__cos_fma`.
+
+**Interpretação.** Rascunho do Claude, a revisar e reescrever pelo Leônidas.
+
+- A LUT toca N + 4 linhas em todo N (N + 3 no micro sin): uma linha por nó da tabela, mais duas ou três de
+  constantes. A interpolação nunca levou a uma linha a mais. Se o executável tiver de caber numa memória
+  pequena, o que pesa é a tabela inteira (32 KiB); na cache, pesa a parte tocada, metade da L1d com N = 256.
+- A libm carrega mais código e uma tabela de 3,4 KiB e toca mais dados à medida que N cresce, mas, mesmo com
+  N = 256, toca menos de 5 KiB.
+- As polinomiais e Bhaskara cabem em no máximo 1,2 KiB de código e 216 B de dados.
+
+**Pós-hoc.**
+
+- As três diferenças entre micro cos e dct são uma linha de código a mais da libm no micro: a linha da PLT que
+  guarda o stub do `cos` também guarda outros três stubs, e na dct um deles, chamado antes na leitura do sinal,
+  toca a linha primeiro. As linhas de código são exatas a menos dessa linha, não exatas como dizia
+  `01_memory-method.qmd`.
+- As diferenças de H27 com N = 8 vêm provavelmente do custo fixo de cada chamada da região medida (as instruções
+  de `run_micro` e `run_dct` fora do laço), que o callgrind divide por 64 operações e a inclinação do perf separa:
+  nos 15 estratos, a diferença absoluta é de 24 instruções por chamada da região no micro e 25 na dct, em todas
+  as implementações. Não foi testado à parte.
+- No micro, o conjunto de trabalho de dados do programa com N = 256 é dominado pelo vetor de N² ângulos: cerca de
+  10 100 linhas (632 KiB), contra cerca de 2000 na dct, que calcula os ângulos na hora. São 512 KiB, o tamanho da
+  L2 de um núcleo: no micro, os ângulos vêm da L2 ou da L3. Isso pode contribuir para a diferença entre o custo de
+  uma chamada no micro e dentro da DCT (H13 e H20); não foi testado.
+
+**Próximos passos.**
+- [ ] Leônidas: revisar o método (`01_memory-method.qmd`), as hipóteses H23 a H27 e esta análise.
+- [ ] Escrever a interpretação no documento de análise e no relatório.

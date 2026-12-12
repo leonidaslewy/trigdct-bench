@@ -108,3 +108,5 @@ make                             # das entradas ao relatório
 {{< include days/2026-12-11/01_memory-method.qmd >}}
 
 {{< include days/2026-12-11/02_memory-plan.qmd >}}
+
+{{< include days/2026-12-11/03_memory-analysis.qmd >}}
