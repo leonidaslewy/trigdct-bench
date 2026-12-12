@@ -1,0 +1,24 @@
+### Relatório com o template da ACM baixado da URL da especificação
+- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Tipo:** decisão
+- **Tags:** relatório, acmart
+
+**Contexto.** A especificação (seção 5.1) pede o Primary Article Template 2.14, do zip em
+`https://portalparts.acm.org/hippo/latex_templates/acmart-primary.zip`. Como o site da ACM bloqueia download
+automático, o relatório usava a acmart 2.16 do TeX Live fixado pelo Nix (`2026-12-03/09_report-template.qmd`). O
+Leônidas baixou o zip pelo navegador: ele traz a acmart 2.22, de 2026-11-24. A ACM atualiza o pacote no mesmo
+endereço, e o repositório da acmart no GitHub não tem tag da 2.14.
+
+**O que foi feito.** O pacote foi copiado sem alterações para `report/template/`, menos os PDFs (documentação e
+exemplos compilados, cerca de 10 MB, que os fontes regeneram), o `samples/samples.zip` (cópia dos exemplos) e o
+`.gitignore` e o `.gitconfig` do repositório do pacote (o `.gitignore` esconderia o `acmart.cls` do git). `make
+report` aponta `TEXINPUTS` e `BSTINPUTS` para `report/template/`, e o log confirma a classe 2.22 e o
+`ACM-Reference-Format.bst` do pacote. A 2.22 avisa quando uma figura não tem descrição de acessibilidade: as 12
+figuras ganharam `\Description`, que não aparece no PDF. O relatório continua com 15 páginas.
+
+**Interpretação.** O relatório segue o template da URL da especificação, na versão que ela serve hoje; a diferença
+para a 2.14 fica declarada aqui e no comentário do início de `report/main.tex`.
+
+**Próximos passos.**
+
+- [ ] Leônidas: revisar esta entrada e as descrições das figuras (`\Description` em `report/main.tex`).

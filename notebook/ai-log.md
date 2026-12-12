@@ -146,18 +146,22 @@ fica "pendente" até um membro do grupo preenchê-la.
   L1 dentro da DCT; o efeito é de IPC, H20). O pedido do autor para a counters dizia "por que a LUT demora
   menos que Bhaskara"; os dados mostram o contrário, e o texto explica por que ela demora mais; registrar a
   validação declarada pelo autor (tudo, menos o texto dos slides); melhorar a posição das figuras do relatório;
-  fechar no caderno e no `CLAUDE.md` os próximos passos já resolvidos
+  fechar no caderno e no `CLAUDE.md` os próximos passos já resolvidos; compilar o relatório com o template que o
+  autor baixou da URL da especificação (acmart 2.22, não mais a 2.14), versionado em `report/template/`, e
+  escrever as descrições de acessibilidade (`\Description`) das 12 figuras, que a 2.22 exige
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
   `analysis/2026-12-03_timing-r50.qmd`, `analysis/2026-12-03_counters-r5.qmd`,
   `analysis/2026-12-03_accuracy-r1.qmd` e `analysis/2026-12-11_memory-r2.qmd`,
   `notebook/days/2026-12-12/01_lut-performance.qmd` e `notebook/labbook.qmd`; depois, `CLAUDE.md` e os próximos
-  passos de 11 entradas de `notebook/days/`
+  passos de 11 entradas de `notebook/days/`; por fim, `Makefile`, `report/template/`, a skill `report-writing` e
+  `notebook/days/2026-12-12/02_acm-template.qmd`
 - **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
   continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido; as seis análises
   renderizam e os números das interpretações saem do código
 - **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`; depois, por
   declaração na sessão, validou o parágrafo "Por que a LUT não ganhou", as interpretações das seis análises e a
-  entrada `2026-12-12/01_lut-performance.qmd`
+  entrada `2026-12-12/01_lut-performance.qmd`. Pendente: a entrada `2026-12-12/02_acm-template.qmd` e as
+  descrições das figuras
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`

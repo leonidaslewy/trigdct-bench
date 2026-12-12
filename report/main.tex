@@ -1,6 +1,6 @@
 %% Final report of trigdct-bench (skill report-writing). Built by `make report` into build/report/main.pdf.
-%% Class: acmart 2.16, pinned by the Nix flake (the ACM site blocks automated downloads of the template
-%% package; lab notebook, 2026-12-03).
+%% Class: acmart 2.22 from the ACM Primary Article Template in report/template/, downloaded from the URL in the
+%% specification, which no longer serves 2.14 (lab notebook, 2026-12-12).
 \documentclass[acmsmall,nonacm]{acmart}
 \usepackage[brazilian]{babel}
 
@@ -194,6 +194,7 @@ fotos; por isso saiu das definitivas, por decisão registrada no caderno antes d
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-time.pdf}
+  \Description{Colunas com o tempo médio por chamada de cada implementação, em painéis por função (seno e cosseno) e N, com os IC e as execuções como pontos.}
   \caption{Tempo por chamada de seno e cosseno, por implementação, função e N (média e IC 95\%; pontos: as 50
   execuções).}
   \label{fig:micro}
@@ -208,6 +209,7 @@ lenta por chamada, e Taylor, minimax e LUT, mais rápidas.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-dct-time.pdf}
+  \Description{Colunas com o tempo médio por DCT de cada implementação, um painel por N, com os IC.}
   \caption{Tempo por DCT do sinal noise, por implementação e N (média e IC 95\%, 50 execuções). Cada painel tem
   escala própria, porque o tempo cresce com $N^2$.}
   \label{fig:dct}
@@ -215,6 +217,7 @@ lenta por chamada, e Taylor, minimax e LUT, mais rápidas.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-speedup.pdf}
+  \Description{Pontos com o speedup de cada implementação sobre a libm contra N, em painéis para o cosseno, o seno e a DCT.}
   \caption{Speedup sobre a libm (média da libm sobre a da implementação), por implementação e N; os IC 95\% por
   bootstrap são menores que os pontos. Na linha de cima, cosseno à esquerda e seno à direita.}
   \label{fig:speedup}
@@ -226,6 +229,7 @@ seguidas de minimax e Taylor. O sinal de entrada não muda o tempo.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-micro-ratio.pdf}
+  \Description{Pontos com a razão entre o tempo da DCT e o de N ao quadrado chamadas isoladas de cosseno, por implementação e N, com os IC.}
   \caption{Razão entre o tempo da DCT e $N^2$ vezes o tempo por chamada de cosseno, por implementação e N (IC 95\%
   por bootstrap).}
   \label{fig:razao}
@@ -237,6 +241,7 @@ isso a LUT, mais lenta que minimax por chamada isolada, é mais rápida dentro d
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_timing-r50-lm-residuals.pdf}
+  \Description{Resíduos do modelo linear contra os valores ajustados e QQ-plot normal dos resíduos, para o micro e para a DCT.}
   \caption{Diagnóstico do modelo linear em $\log(\text{tempo})$, por modo: resíduos contra valores ajustados e
   QQ-plot normal.}
   \label{fig:residuos}
@@ -249,6 +254,7 @@ dependem da normalidade.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-counters.pdf}
+  \Description{Pontos com instruções, ciclos, instruções por ciclo e erros de previsão de desvio por chamada de cosseno, um painel por contador, por implementação e N.}
   \caption{Instruções, ciclos, instruções por ciclo (IPC) e erros de previsão de desvio por chamada de cosseno, por
   implementação e N (inclinação sobre 10 execuções; IC 95\% por bootstrap).}
   \label{fig:contadores}
@@ -263,6 +269,7 @@ instruções por ciclo (IPC) é menor e há mais erros de previsão de desvio.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_counters-r5-micro-ratio.pdf}
+  \Description{Pontos com a razão entre a DCT e N ao quadrado chamadas de cosseno, em ciclos e em instruções, por implementação e N, e losangos vazios com a razão de tempo.}
   \caption{Razão entre a DCT e $N^2$ chamadas de cosseno, em ciclos e em instruções, por implementação e N (IC 95\%
   por bootstrap); losangos vazios: razão de tempo da campanha de tempo.}
   \label{fig:contadores-razao}
@@ -274,6 +281,7 @@ reproduz a de tempo.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-trig-error.pdf}
+  \Description{Pontos em escala logarítmica com o erro absoluto máximo de seno e cosseno de cada implementação, por N, e traços no erro máximo previsto.}
   \caption{Erro absoluto máximo de seno e cosseno nos ângulos da DCT, contra uma referência de 256 bits, por
   implementação e N; traços: erro máximo previsto. Escala logarítmica; uma execução por ponto, porque a resposta é
   determinística.}
@@ -289,6 +297,7 @@ todo N usado: os ângulos da DCT caem nos nós da tabela, e sobra o arredondamen
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-dct-error.pdf}
+  \Description{Pontos em escala logarítmica com o erro relativo da DCT de cada implementação, por sinal e N.}
   \caption{Erro relativo da DCT (norma $L_2$, contra a DCT das mesmas amostras em 256 bits), por implementação,
   sinal e N. Escala logarítmica; uma execução por ponto.}
   \label{fig:erro-dct}
@@ -300,6 +309,7 @@ ficou abaixo do limite teórico dado pelo erro do cosseno. O erro nem sempre cre
 
 \begin{figure*}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-color-grid.pdf}
+  \Description{Grade da foto kodim23 em cinza esmaecido, uma coluna por implementação e uma linha por N, com os pixels alterados em vermelho; só a coluna de Bhaskara tem pixels vermelhos.}
   \caption{Pixels alterados (vermelho) pela ida e volta colorida (RGB $\to$ YCbCr $\to$ DCT 2D em blocos
   $N \times N$ $\to$ RGB) da foto kodim23 do conjunto Kodak, por implementação (colunas) e N (linhas), sobre a foto
   em cinza esmaecida; acima de cada painel, o PSNR e o número de pixels alterados.}
@@ -313,6 +323,7 @@ nenhum pixel.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-03_accuracy-r1-tradeoff.pdf}
+  \Description{Dispersão do tempo por DCT contra o erro relativo da DCT, um painel por N, com um ponto por implementação.}
   \caption{Tempo por DCT (média e IC 95\%, 50 execuções) contra o erro relativo da DCT, sinal noise, por
   implementação e N. Erro em escala logarítmica.}
   \label{fig:tradeoff}
@@ -326,6 +337,7 @@ a libm, a mais lenta.
 
 \begin{figure}[tbp]
   \includegraphics[width=\linewidth]{fig-2026-12-11_memory-r2-memory.pdf}
+  \Description{Pontos em escala logarítmica com os bytes de código e de dados de cada implementação, estáticos e tocados na DCT com N igual a 8, 64 e 256, e uma linha tracejada no tamanho da cache L1 de dados.}
   \caption{Memória de cada implementação: tamanho estático e bytes tocados numa DCT de tamanho N (linhas de 64~B
   contadas pelo callgrind), em código (acima) e dados (abaixo). Escala logarítmica. Contagens determinísticas,
   iguais nas duas réplicas, sem IC. Tracejado: cache L1 de dados de um núcleo.}

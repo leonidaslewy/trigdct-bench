@@ -114,3 +114,5 @@ make                             # das entradas ao relatório
 ## 2026-12-12
 
 {{< include days/2026-12-12/01_lut-performance.qmd >}}
+
+{{< include days/2026-12-12/02_acm-template.qmd >}}

@@ -86,7 +86,7 @@ analyze:
 # Report (skill report-writing): build/report/main.pdf.
 report:
 	mkdir -p build/report
-	cd report && BIBINPUTS=.: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/report main.tex
+	cd report && TEXINPUTS=$(CURDIR)/report/template//: BSTINPUTS=$(CURDIR)/report/template//: BIBINPUTS=.: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/report main.tex
 
 # Stage slides (skill stage-delivery): slides/<stage>.pdf, next to the source.
 slides:

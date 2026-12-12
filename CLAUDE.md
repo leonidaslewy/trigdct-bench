@@ -29,7 +29,8 @@ ortonormal por somatório direto, em uma máquina x86-64 com Linux e uma ARM64 c
   `-std=c11 -D_DEFAULT_SOURCE -O2 -ffp-contract=off -Wall -Wextra -Werror` e `-lm`.
 - R com tidyverse para design experimental, entradas, referência numérica e análise.
 - Quarto para as análises, o caderno de laboratório e os slides.
-- LaTeX com a classe acmart (template `sample-acmsmall.tex`) para o relatório, compilado por latexmk.
+- LaTeX com a classe acmart do ACM Primary Article Template, versionado em `report/template/`, para o relatório,
+  compilado por latexmk.
 - GNU Make como ponto de entrada único.
 
 ### Idiomas

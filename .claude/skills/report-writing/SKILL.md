@@ -6,8 +6,9 @@ description: Padrão do relatório final do trigdct-bench (LaTeX acmart, templat
 # Relatório
 
 ## Arquivos
-- Classe acmart 2.16 e `ACM-Reference-Format.bst` do TeX Live fixado pelo Nix; o template da ACM não é copiado
-  para o repositório (caderno, 2026-12-03/09_report-template.qmd).
+- `report/template/`: o ACM Primary Article Template baixado da URL da especificação (acmart 2.22; a URL não
+  serve mais a 2.14), sem alterações e sem os PDFs, o `samples.zip` e os arquivos do git do pacote. `make report`
+  usa a classe e o `ACM-Reference-Format.bst` dele, antes dos do TeX Live (caderno, 2026-12-12/02_acm-template.qmd).
 - `report/main.tex`: estrutura do `sample-acmsmall.tex`, com `\documentclass[acmsmall,nonacm]{acmart}` e
   `\usepackage[brazilian]{babel}`.
 - `report/references.bib`, com `\bibliographystyle{ACM-Reference-Format}`.
