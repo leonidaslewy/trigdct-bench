@@ -62,7 +62,7 @@ fica "pendente" até um membro do grupo preenchê-la.
 - **Tarefas:** fazer as células R dos documentos Quarto rodarem no VS Code com o R do Nix
 - **Arquivos criados ou alterados:** `src/sh/r_term.sh`; `.vscode/settings.json` (não versionado)
 - **Critério de aceitação:** células das análises rodam no VS Code com os pacotes do `flake.nix`
-- **Validação humana:** pendente
+- **Validação humana:** Leônidas, 2026-12-12, por declaração na sessão 9ae428ac: validou o `src/sh/r_term.sh`
 - **Transcrição:** `.claude/sessions/400dad1c-8bca-44cd-bf53-567818706d00.jsonl`
 
 ## 2026-12-03 — sessão 9ae428ac
@@ -92,8 +92,9 @@ fica "pendente" até um membro do grupo preenchê-la.
   combinações dos dois modos misturadas; hipóteses escritas antes dos dados; PPM idênticos aos PNG, `make check`
   passando com as fotos, reconstrução pela diferença conferida no R
 - **Validação humana:** parcial. Leônidas, 2026-12-12: revisou as entradas do caderno (hipóteses H11 a H22 e
-  interpretações das entradas 10 a 12) e o texto do relatório (`report/main.tex`). Pendente: código de `acc-color`
-  e a conversão de cor; as 17 referências de `report/references.bib`; o texto dos slides
+  interpretações das entradas 10 a 12) e o texto do relatório (`report/main.tex`); depois, por declaração na
+  sessão, validou o código de `acc-color`, a conversão de cor e as 17 referências de `report/references.bib`.
+  Pendente: o texto dos slides
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
 
 ## 2026-12-11 — sessão 9ae428ac (continuação)
@@ -119,8 +120,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   das do perf (H27)
 - **Validação humana:** parcial. Leônidas, 2026-12-12: revisou as entradas do caderno (o método em
   `2026-12-11/01_memory-method.qmd`, as hipóteses H23 a H27 e a interpretação de `03_memory-analysis.qmd`) e a
-  seção de memória do relatório. Pendente: a atribuição das funções a cada implementação, o tamanho estático lido
-  do disassembly, as três referências novas e o slide
+  seção de memória do relatório; depois, por declaração na sessão, validou a atribuição das funções a cada
+  implementação, o tamanho estático lido do disassembly e as três referências novas. Pendente: o slide
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`
 
 ## 2026-12-12 — sessão 9ae428ac (continuação)
@@ -143,17 +144,20 @@ fica "pendente" até um membro do grupo preenchê-la.
   pós-hoc em `2026-12-12/01_lut-performance.qmd`. A hipótese do autor de que a vantagem da LUT sobre minimax
   na DCT viria da cache foi escrita com os dados da counters que não a sustentam (minimax quase sem faltas na
   L1 dentro da DCT; o efeito é de IPC, H20). O pedido do autor para a counters dizia "por que a LUT demora
-  menos que Bhaskara"; os dados mostram o contrário, e o texto explica por que ela demora mais
+  menos que Bhaskara"; os dados mostram o contrário, e o texto explica por que ela demora mais; registrar a
+  validação declarada pelo autor (tudo, menos o texto dos slides); melhorar a posição das figuras do relatório;
+  fechar no caderno e no `CLAUDE.md` os próximos passos já resolvidos
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
   `analysis/2026-12-03_timing-r50.qmd`, `analysis/2026-12-03_counters-r5.qmd`,
   `analysis/2026-12-03_accuracy-r1.qmd` e `analysis/2026-12-11_memory-r2.qmd`,
-  `notebook/days/2026-12-12/01_lut-performance.qmd` e `notebook/labbook.qmd`
+  `notebook/days/2026-12-12/01_lut-performance.qmd` e `notebook/labbook.qmd`; depois, `CLAUDE.md` e os próximos
+  passos de 11 entradas de `notebook/days/`
 - **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
   continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido; as seis análises
   renderizam e os números das interpretações saem do código
-- **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`. Pendente: o
-  parágrafo "Por que a LUT não ganhou", as interpretações das seis análises e a entrada
-  `2026-12-12/01_lut-performance.qmd`
+- **Validação humana:** Leônidas, 2026-12-12: revisou o texto condensado de `report/main.tex`; depois, por
+  declaração na sessão, validou o parágrafo "Por que a LUT não ganhou", as interpretações das seis análises e a
+  entrada `2026-12-12/01_lut-performance.qmd`
 - **Transcrição:** `.claude/sessions/9ae428ac-94e3-480b-9300-7f0c0b9d5d51.jsonl`

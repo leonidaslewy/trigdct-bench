@@ -549,7 +549,7 @@ tibble(name = names(values), value = unlist(values)) |> knitr::kable()
 
 ## 11. Interpretação
 
-Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas: os mesmos das interpretações dos pilotos
+Pontos de Leônidas, redigidos pelo Claude Code e revisados por Leônidas: os mesmos das interpretações dos pilotos
 (`2026-11-08_micro-r10.qmd` e `2026-11-08_dct-r10.qmd`), com os números desta campanha. O que foi formulado
 depois de ver os dados está marcado como pós-hoc.
 

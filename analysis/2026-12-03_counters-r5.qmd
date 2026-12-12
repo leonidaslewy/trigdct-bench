@@ -319,7 +319,7 @@ tibble(name = names(values), value = unlist(values)) |> knitr::kable()
 
 ## 9. Interpretação
 
-Ponto de Leônidas, redigido pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os dados
+Ponto de Leônidas, redigido pelo Claude Code e revisado por Leônidas. O que foi formulado depois de ver os dados
 está marcado como pós-hoc.
 
 ```{r}

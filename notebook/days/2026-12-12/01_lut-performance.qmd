@@ -1,5 +1,5 @@
 ### Por que a LUT perde de Bhaskara e ganha de minimax na DCT
-- **Autor:** Claude Code (claude-opus-5-5), a revisar por Leônidas
+- **Autor:** Claude Code (claude-opus-5-5), revisado por Leônidas
 - **Tipo:** análise
 - **Tags:** 2026-12-03_timing-r50, 2026-12-03_counters-r5, 2026-12-11_memory-r2, lut, pós-hoc
 
@@ -83,7 +83,7 @@ escrita depois dos pilotos, previa Bhaskara como a mais rápida. Tudo abaixo é 
 
 **Próximos passos.**
 
-- [ ] Leônidas: revisar esta entrada, o parágrafo "Por que a LUT não ganhou" da Discussão do relatório e as
+- [x] Leônidas: revisar esta entrada, o parágrafo "Por que a LUT não ganhou" da Discussão do relatório e as
   interpretações redigidas hoje em `analysis/` (micro-r10, dct-r10, timing-r50, counters-r5 e accuracy-r1).
 - [ ] Se houver tempo: testar a explicação com uma LUT que escolha o quadrante sem salto indireto, com hipótese
   registrada antes (menos instruções e erros de previsão, tempo mais perto do de Bhaskara).

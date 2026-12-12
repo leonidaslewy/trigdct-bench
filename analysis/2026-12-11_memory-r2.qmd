@@ -450,7 +450,7 @@ tab |> knitr::kable()
 
 ## 11. Interpretação
 
-Pontos de Leônidas, redigidos pelo Claude Code e a revisar por Leônidas. O que foi formulado depois de ver os
+Pontos de Leônidas, redigidos pelo Claude Code e revisados por Leônidas. O que foi formulado depois de ver os
 dados está marcado como pós-hoc.
 
 ```{r}
