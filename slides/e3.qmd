@@ -80,11 +80,6 @@ col <- der(accuracy, "color.csv")
 bh_levels <- round(max(c(img$max_abs_err[img$impl == "bhaskara"], col$max_abs_err[col$impl == "bhaskara"])))
 bh_psnr <- num(min(c(img$psnr_db[img$impl == "bhaskara"], col$psnr_db[col$impl == "bhaskara"])), 0)
 bh_pct <- num(100 * max(col$changed_fraction[col$impl == "bhaskara"]))
-bh_col <- col[col$impl == "bhaskara", ]
-bh_med <- \(nn) num(median(bh_col$psnr_db[bh_col$n == nn]), 1)
-bh_psnr_photo <- num(min(bh_col$psnr_db), 0)
-others_changed <- sum(c(img$n_changed_pixels[img$impl != "bhaskara"], col$n_changed_pixels[col$impl != "bhaskara"]))
-color_only_changed <- max(col$color_only_changed_pixels)
 ```
 
 ## Objeto e pergunta
@@ -154,11 +149,11 @@ de erro e de tempo?
 
 ## Tempo por DCT
 
-:::: {.columns}
-::: {.column width="60%"}
-![](`r fig("fig-2026-12-03_timing-r50-dct-time")`)
-:::
-::: {.column width="40%"}
+\centering
+![](`r fig("fig-2026-12-03_timing-r50-dct-time")`){height=80%}
+
+## Tempo por DCT
+
 Speedup sobre a libm (média geométrica dos 9 estratos):
 
 - Bhaskara: `r g("dct", "bhaskara")`
@@ -167,37 +162,31 @@ Speedup sobre a libm (média geométrica dos 9 estratos):
 - Taylor: `r g("dct", "taylor")`
 
 IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estratos.
-:::
-::::
 
 ## Uma chamada custa diferente dentro da DCT
 
-:::: {.columns}
-::: {.column width="55%"}
-![](`r fig("fig-2026-12-03_timing-r50-micro-ratio")`)
-:::
-::: {.column width="45%"}
+\centering
+![](`r fig("fig-2026-12-03_timing-r50-micro-ratio")`){height=80%}
+
+## Uma chamada custa diferente dentro da DCT
+
 - Tempo da DCT / (N² × tempo de uma chamada de cos), na mesma campanha.
 - Com N ≥ 64: libm e LUT, `r ratio_ll`; Taylor, minimax e Bhaskara, `r ratio_poly`.
 - Por isso a LUT, mais lenta que minimax isolada, ganha dela na DCT.
 - Não é cache: na DCT, minimax quase não tem faltas na L1; o que cai é o IPC.
-:::
-::::
 
 ## Por quê: contadores de hardware
 
-:::: {.columns}
-::: {.column width="55%"}
-![](`r fig("fig-2026-12-03_counters-r5-micro-ratio")`)
-:::
-::: {.column width="45%"}
+\centering
+![](`r fig("fig-2026-12-03_counters-r5-micro-ratio")`){height=80%}
+
+## Por quê: contadores de hardware
+
 - Na DCT, Taylor, minimax e Bhaskara executam `r instr_poly` vezes as instruções de N² chamadas, mas gastam `r cyc_poly`
   vezes os ciclos: o custo extra é IPC menor, não mais instruções.
 - A libm fica mais lenta com N porque executa `r libm_more` mais instruções por chamada com N = 256.
 - Taylor, minimax e LUT ficam mais rápidas com N com as mesmas instruções: IPC maior e menos erros de desvio
   (causa em aberto).
-:::
-::::
 
 ## Por que a LUT não ganhou
 
@@ -220,51 +209,37 @@ knitr::kable(lut_counters, align = "lrr")
 
 ## Precisão × tempo
 
-:::: {.columns}
-::: {.column width="60%"}
-![](`r fig("fig-2026-12-03_accuracy-r1-tradeoff")`)
-:::
-::: {.column width="40%"}
+\centering
+![](`r fig("fig-2026-12-03_accuracy-r1-tradeoff")`){height=80%}
+
+## Precisão × tempo
+
 - Todas ficam abaixo do erro máximo previsto (`tol_abs`).
 - libm, Taylor, minimax e LUT: erro relativo da DCT de `r err_libm` com N = 256, dominado pela soma em
   precisão dupla, não pelo cosseno.
 - Bhaskara: a mais rápida, com erro relativo de `r err_bh`.
-:::
-::::
 
 ## Fotos: onde o erro aparece
 
-![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=85%}
+\centering
+![](`r fig("fig-2026-12-03_accuracy-r1-color-grid")`){height=80%}
 
-Pixels alterados (vermelho) na ida e volta da kodim23, por implementação (colunas) e N (linhas).
-
-## Fotos: conclusões
-
-- Só Bhaskara altera pixels: libm, Taylor, minimax e LUT alteram `r others_changed` pixels, nas fotos e nas
-  imagens sintéticas.
-- Com Bhaskara, cada valor muda no máximo `r bh_levels` nível, em até `r bh_pct`% dos pixels de uma foto,
-  concentrados nas regiões claras e de transição.
-- O PSNR mediano das fotos com Bhaskara cai de `r bh_med(8)` dB (N = 8) para `r bh_med(256)` dB (N = 256); o menor
-  é `r bh_psnr_photo` dB.
-- A conversão de cor sozinha altera `r color_only_changed` pixels: a perda vem do cosseno de Bhaskara.
-- Bhaskara é a mais rápida (`r sp256("bhaskara")`× a libm com N = 256): troca aceitável onde essa perda for
-  tolerável.
+Pixels alterados (vermelho) na ida e volta da kodim23. Só Bhaskara altera pixels: no máximo `r bh_levels` nível por
+valor, com PSNR de pelo menos `r bh_psnr` dB.
 
 ## Memória
 
-:::: {.columns}
-::: {.column width="64%"}
-![](`r fig("fig-2026-12-11_memory-r2-memory-slides")`)
-:::
-::: {.column width="36%"}
+\centering
+![](`r fig("fig-2026-12-11_memory-r2-memory-slides")`){height=80%}
+
+## Memória
+
 - Nenhuma aloca memória: muda o código e os dados constantes.
 - LUT: tabela de `r num(static$table_bytes[static$impl == "lut"] / 1024, 0)` KiB; a DCT toca `r lut_touch(8)`,
   `r lut_touch(64)` e `r lut_touch(256)` linhas de 64 B com N = 8, 64 e 256 (metade da L1d em N = 256); só pesaria numa cache muito pequena.
 - libm: o maior código (`r kib(static$code_bytes[static$impl == "libm"])` KiB).
 - Polinômios e Bhaskara: no máximo `r poly_lines` linhas de dados.
 - Instruções do callgrind a menos de `r max_diff`% das do perf nativo.
-:::
-::::
 
 ## Recomendações
 
