@@ -337,13 +337,20 @@ write_derived(outcomes, campaign, "hypotheses")
 outcomes |> knitr::kable()
 ```
 
-## 9. Tabela das hipóteses (todas as campanhas definitivas)
+## 9. Tabela das hipóteses (todas as campanhas)
 
 Gerada aqui porque esta é a análise da última campanha.
 
 ```{r}
 #| label: hypotheses-table
 statements <- c(
+  H1 = "Ordem por chamada: CORDIC a mais lenta ($\\ge 10\\times$ a libm); minimax < Taylor; LUT e Bhaskara < libm",
+  H2 = "O tempo por chamada muda no máximo 10\\% entre $N = 8$ e 256",
+  H3 = "Seno e cosseno custam o mesmo ($\\pm 5\\%$)",
+  H4 = "CV $\\le 5\\%$ em todo estrato e $r_{nec} \\le 10$ em $\\ge 80\\%$ deles",
+  H5 = "DCT / ($N^2 \\times$ chamada): [0,8; 1,25] em libm, Taylor, minimax e CORDIC; $> 1{,}25$ em LUT e Bhaskara",
+  H6 = "O sinal não muda o tempo da DCT ($< 2\\%$)",
+  H7 = "A ordem das implementações na DCT é a do micro, em todo N",
   H8 = "Cada implementação fica abaixo do seu tol\\_abs",
   H9 = "Imagens: só Bhaskara altera pixels, e seu PSNR cai com N",
   H10 = "O erro relativo da DCT cresce com N",
@@ -366,6 +373,8 @@ statements <- c(
   H27 = "Instruções por operação do callgrind a menos de 1\\% das do perf"
 )
 all_hyp <- bind_rows(
+  utils::read.csv(repo_path("data/derived", "2026-11-08_micro-r10", "hypotheses.csv")) |> mutate(campaign = "piloto micro"),
+  utils::read.csv(repo_path("data/derived", "2026-11-08_dct-r10", "hypotheses.csv")) |> mutate(campaign = "piloto dct"),
   utils::read.csv(repo_path("data/derived", "2026-12-03_timing-r50", "hypotheses.csv")) |> mutate(campaign = "timing"),
   utils::read.csv(repo_path("data/derived", counters_campaign, "hypotheses.csv")) |> mutate(campaign = "counters"),
   utils::read.csv(repo_path("data/derived", "2026-12-03_accuracy-r1", "hypotheses.csv")) |> mutate(campaign = "accuracy"),

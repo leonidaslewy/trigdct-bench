@@ -3,6 +3,13 @@
 \toprule
 Hip. & Campanha & Previsão & Desfecho \\
 \midrule
+H1 & piloto micro & Ordem por chamada: CORDIC a mais lenta ($\ge 10\times$ a libm); minimax < Taylor; LUT e Bhaskara < libm & refutada \\
+H2 & piloto micro & O tempo por chamada muda no máximo 10\% entre $N = 8$ e 256 & refutada \\
+H3 & piloto micro & Seno e cosseno custam o mesmo ($\pm 5\%$) & refutada \\
+H4 & piloto micro & CV $\le 5\%$ em todo estrato e $r_{nec} \le 10$ em $\ge 80\%$ deles & refutada \\
+H5 & piloto dct & DCT / ($N^2 \times$ chamada): [0,8; 1,25] em libm, Taylor, minimax e CORDIC; $> 1{,}25$ em LUT e Bhaskara & refutada \\
+H6 & piloto dct & O sinal não muda o tempo da DCT ($< 2\%$) & sobreviveu \\
+H7 & piloto dct & A ordem das implementações na DCT é a do micro, em todo N & refutada \\
 H8 & accuracy & Cada implementação fica abaixo do seu tol\_abs & sobreviveu \\
 H9 & accuracy & Imagens: só Bhaskara altera pixels, e seu PSNR cai com N & refutada \\
 H10 & accuracy & O erro relativo da DCT cresce com N & refutada \\

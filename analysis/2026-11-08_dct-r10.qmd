@@ -235,15 +235,16 @@ dct_order <- ok_runs |> group_by(machine_id, n, impl) |> summarise(m = mean(ns_p
 h7 <- left_join(micro_order, dct_order, by = c("machine_id", "n")) |> mutate(same = micro == dct)
 h7 |> knitr::kable()
 
-tibble(
-  hypothesis = c("H5 (caras dentro da faixa)", "H5 (baratas acima de 1,25)", "H6", "H7"),
-  survives = c(
-    all(h5$inside_band[h5$expensive]),
-    all(h5$ratio_low[!h5$expensive] > 1.25),
-    !any(h6$refutes),
-    all(h7$same)
-  )
-) |> knitr::kable()
+h5_ok <- if_else(h5$expensive, h5$inside_band, h5$ratio_low > 1.25)
+hypotheses <- tibble(
+  hypothesis = c("H5", "H6", "H7"),
+  survives = c(all(h5_ok), !any(h6$refutes), all(h7$same)),
+  detail = c(sprintf("%d de %d estratos refutam (caras fora da faixa ou baratas até 1,25)", sum(!h5_ok), nrow(h5)),
+             sprintf("%d de %d comparações refutam", sum(h6$refutes), nrow(h6)),
+             sprintf("ordem igual em %d de %d estratos", sum(h7$same), nrow(h7)))
+)
+write_derived(hypotheses, campaign, "hypotheses")
+hypotheses |> knitr::kable()
 ```
 
 ## Números para o relatório

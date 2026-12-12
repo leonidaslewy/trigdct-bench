@@ -232,16 +232,20 @@ h3 <- ok_runs |>
   mutate(refutes = abs(rel_diff) > 0.05 & (diff_low > 0 | diff_high < 0))
 h3 |> knitr::kable(digits = 3)
 
-tibble(
+h1_ok <- with(h1, cordic_slowest & cordic_over_libm >= 10 & minimax_faster_than_taylor & lut_faster_than_libm &
+                bhaskara_faster_than_libm)
+hypotheses <- tibble(
   hypothesis = c("H1", "H2", "H3", "H4"),
-  survives = c(
-    all(h1$cordic_slowest & h1$cordic_over_libm >= 10 & h1$minimax_faster_than_taylor &
-          h1$lut_faster_than_libm & h1$bhaskara_faster_than_libm),
-    !any(h2$refutes),
-    !any(h3$refutes),
-    all(replications$cv <= 0.05) && mean(replications$r_nec <= 10) >= 0.8
-  )
-) |> knitr::kable()
+  survives = c(all(h1_ok), !any(h2$refutes), !any(h3$refutes),
+               all(replications$cv <= 0.05) && mean(replications$r_nec <= 10) >= 0.8),
+  detail = c(sprintf("%d de %d estratos refutam", sum(!h1_ok), nrow(h1)),
+             sprintf("%d de %d estratos refutam", sum(h2$refutes), nrow(h2)),
+             sprintf("%d de %d estratos refutam", sum(h3$refutes), nrow(h3)),
+             sprintf("CV máximo %.1f%%; r_nec <= 10 em %.0f%% dos estratos", 100 * max(replications$cv),
+                     100 * mean(replications$r_nec <= 10)))
+)
+write_derived(hypotheses, campaign, "hypotheses")
+hypotheses |> knitr::kable()
 ```
 
 ## Números para o relatório
