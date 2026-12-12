@@ -31,22 +31,9 @@ timing <- "2026-12-03_timing-r50"
 counters <- "2026-12-03_counters-r5"
 accuracy <- "2026-12-03_accuracy-r1"
 memory <- "2026-12-11_memory-r2"
-geo <- der(timing, "geomean-speedup.csv")
-g <- \(m, i) num(geo$geomean_speedup[geo$mode == m & geo$impl == i])
 pilot <- bind_rows(der("2026-11-08_micro-r10", "comparisons.csv"), der("2026-11-08_dct-r10", "comparisons.csv")) |>
   filter(impl == "cordic")
 cordic_range <- sprintf("%.0f a %.0f", min(1 / pilot$speedup), max(1 / pilot$speedup))
-summ <- der(timing, "summary.csv")
-max_hw <- num(100 * max(summ$rel_half_width))
-ratio <- der(timing, "micro-to-dct.csv") |> filter(n >= 64)
-rng <- \(x) sprintf("%s a %s", num(min(x)), num(max(x)))
-ratio_ll <- rng(ratio$ratio[ratio$impl %in% c("libm", "lut")])
-ratio_poly <- rng(ratio$ratio[ratio$impl %in% c("taylor", "minimax", "bhaskara")])
-h20 <- der(counters, "h20.csv") |> filter(n >= 64, polynomial)
-instr_poly <- rng(h20$est[h20$quantity == "instructions"])
-cyc_poly <- rng(h20$est[h20$quantity == "cycles"])
-h17 <- der(counters, "h17.csv") |> filter(quantity == "instructions")
-libm_more <- sprintf("%.0f%%", 100 * (mean(h17$est) - 1))
 acc_dct <- der(accuracy, "dct.csv") |> filter(signal == "noise", n == 256)
 sci <- \(x) sub("e-0?", "e-", formatC(x, format = "e", digits = 1))
 err_libm <- sci(acc_dct$rel_l2_err[acc_dct$impl == "libm"])
@@ -151,41 +138,15 @@ de erro e de tempo?
 \centering
 ![](`r fig("fig-2026-12-03_timing-r50-dct-time")`){height=80%}
 
-## Tempo por DCT
-
-Speedup sobre a libm (média geométrica dos 9 estratos):
-
-- Bhaskara: `r g("dct", "bhaskara")`
-- LUT: `r g("dct", "lut")`
-- Minimax: `r g("dct", "minimax")`
-- Taylor: `r g("dct", "taylor")`
-
-IC 95% com meia largura de no máximo `r max_hw`% da média em todos os 75 estratos.
-
 ## Uma chamada custa diferente dentro da DCT
 
 \centering
 ![](`r fig("fig-2026-12-03_timing-r50-micro-ratio")`){height=80%}
 
-## Uma chamada custa diferente dentro da DCT
-
-- Tempo da DCT / (N² × tempo de uma chamada de cos), na mesma campanha.
-- Com N ≥ 64: libm e LUT, `r ratio_ll`; Taylor, minimax e Bhaskara, `r ratio_poly`.
-- Por isso a LUT, mais lenta que minimax isolada, ganha dela na DCT.
-- Não é cache: na DCT, minimax quase não tem faltas na L1; o que cai é o IPC.
-
 ## Por quê: contadores de hardware
 
 \centering
 ![](`r fig("fig-2026-12-03_counters-r5-micro-ratio")`){height=80%}
-
-## Por quê: contadores de hardware
-
-- Na DCT, Taylor, minimax e Bhaskara executam `r instr_poly` vezes as instruções de N² chamadas, mas gastam `r cyc_poly`
-  vezes os ciclos: o custo extra é IPC menor, não mais instruções.
-- A libm fica mais lenta com N porque executa `r libm_more` mais instruções por chamada com N = 256.
-- Taylor, minimax e LUT ficam mais rápidas com N com as mesmas instruções: IPC maior e menos erros de desvio
-  (causa em aberto).
 
 ## Por que a LUT não ganhou
 
