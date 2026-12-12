@@ -1,0 +1,420 @@
+---
+title: "Campanha memory: 2026-12-11_memory-r2"
+---
+
+```{r}
+#| label: setup
+#| include: false
+# works from analysis/ (quarto render) and from the repository root (interactive R)
+source(file.path(Find(\(d) file.exists(file.path(d, "flake.nix")), c(".", "..")), "src/r/common.R"))
+campaign <- "2026-12-11_memory-r2"
+counters_campaign <- "2026-12-03_counters-r5"
+raw_root <- repo_path("data/raw")
+line_bytes <- 64
+```
+
+## 1. Objetivo e hipóteses
+
+Quanta memória cada implementação usa, na x86_64-linux: o tamanho estático do código e dos dados constantes e
+o conjunto de trabalho, isto é, as linhas de 64 B de código e de dados que ela toca, medidas com o callgrind com
+caches simuladas de 1 GiB (método em `notebook/days/2026-12-11/01_memory-method.qmd`). Hipóteses a priori,
+copiadas da entrada de plano (`notebook/days/2026-12-11/02_memory-plan.qmd`), que também lista o que foi visto
+antes delas:
+
+- **H23 (LUT cresce com N):** na LUT, as linhas de dados ficam em [N + 1, 2N + 6] em cada estrato. Refuta: algum
+  estrato fora do intervalo.
+- **H24 (Taylor, minimax e Bhaskara: poucos dados, sem depender de N):** cada uma toca no máximo 8 linhas de dados
+  em todo estrato, e o número varia no máximo 1 linha entre os N de um mesmo modo e função. Refuta: algum estrato
+  acima de 8 linhas ou uma variação maior que 1 linha.
+- **H25 (libm: o maior código):** a libm executa pelo menos o dobro das linhas de código da implementação
+  seguinte, em todo estrato. Refuta: algum estrato com razão abaixo de 2.
+- **H26 (libm: dados crescem com N e ficam abaixo de 5 KiB):** na libm, as linhas de dados crescem estritamente de
+  N = 8 para 64 e de 64 para 256, em cada modo e função, e não passam de 80. Refuta: algum modo e função sem
+  crescimento estrito, ou algum estrato acima de 80 linhas.
+- **H27 (validação do valgrind contra a execução nativa):** as instruções por operação contadas pelo callgrind na
+  região medida ficam a menos de 1% das medidas pelo perf na campanha counters, em cada um dos 45 estratos.
+  Refuta: algum estrato com diferença relativa acima de 1%.
+
+Estrato: implementação × modo × função × N (micro sin, micro cos e dct, que só chama cos). As respostas são
+contagens determinísticas: não há IC, e a segunda réplica confere a repetibilidade.
+
+## 2. Execução
+
+```{bash}
+#| eval: false
+make design TYPE=memory R=2
+make run CAMPAIGN=2026-12-11_memory-r2
+```
+
+```{r}
+#| label: commits
+machine <- list.files(file.path(raw_root, campaign))
+stopifnot(length(machine) == 1)
+raw_dir <- file.path(raw_root, campaign, machine)
+fp_dir <- file.path(raw_dir, "metadata/footprint")
+meta <- \(f) readLines(file.path(raw_dir, "metadata/start", f))[1]
+valgrind_version <- sub("^.*Using (Valgrind-[0-9.]+).*$", "\\1",
+                        grep("Using Valgrind", readLines(file.path(raw_dir, "runs/0001.valgrind")), value = TRUE))
+lscpu <- readLines(file.path(raw_dir, "metadata/start/lscpu.txt"))
+l1d <- as.numeric(str_match(grep("^L1d cache:", lscpu, value = TRUE), "([0-9]+) KiB \\(([0-9]+) instances")[, 2:3])
+l1d_kib <- l1d[1] / l1d[2]
+tibble(machine_id = machine, commit = meta("git_head.txt"), valgrind = valgrind_version,
+       libm = readLines(file.path(fp_dir, "libm_path.txt")), l1d_kib_per_core = l1d_kib) |>
+  knitr::kable()
+```
+
+## 3. Leitura
+
+`read_callgrind()` lê os custos de cada execução; `callgrind_members()` separa as funções da implementação: as do
+seu arquivo objeto e tudo o que elas chamam. A região medida é `run_micro` (micro) ou `run_dct` (dct), com tudo o
+que chama.
+
+```{r}
+#| label: read
+runs <- read_campaign(campaign, raw_root) |>
+  mutate(stratum = if_else(mode == "micro", func, "dct"))
+runs |> count(machine_id, mode, ok) |> knitr::kable()
+
+obj_nm <- read_nm(file.path(fp_dir, "trig_objects_nm.txt")) |>
+  mutate(impl = sub("\\.o$", "", basename(file)))
+entries <- obj_nm |> filter(type %in% c("t", "T"))
+region_fn <- c(micro = "run_micro", dct = "run_dct")
+entry_callers <- c("run_micro", "dct2")
+
+cg_run <- function(run_order, impl, mode) {
+  cg <- read_callgrind(file.path(raw_dir, "runs", sprintf("%04d.callgrind.gz", run_order)))
+  obs <- unique(c(cg$self$ob, cg$calls$ob))
+  bench_ob <- obs[basename(obs) == "bench"]
+  impl_entries <- entries$name[entries$impl == impl]
+  m <- callgrind_members(cg, impl_entries, bench_ob, entry_callers)
+  region <- region_fn[[mode]]
+  entry_calls <- cg$calls |> filter(ob == bench_ob, fn %in% entry_callers, cob == bench_ob, cfn %in% impl_entries)
+  tibble(
+    code_lines = sum(m$self$I1mr),
+    data_lines = sum(m$self$D1mr + m$self$D1mw),
+    ir = sum(m$self$Ir),
+    data_accesses = sum(m$self$Dr + m$self$Dw),
+    calls = sum(entry_calls$calls),
+    region_ir = sum(cg$self$Ir[cg$self$ob == bench_ob & cg$self$fn == region]) +
+      sum(cg$calls$Ir[cg$calls$ob == bench_ob & cg$calls$fn == region]),
+    program_code_lines = cg$totals[["I1mr"]],
+    program_data_lines = cg$totals[["D1mr"]] + cg$totals[["D1mw"]],
+    n_foreign = nrow(m$foreign),
+    members = paste(sort(paste0(basename(m$self$ob), ":", m$self$fn)), collapse = " ")
+  )
+}
+mem <- runs |>
+  filter(ok) |>
+  mutate(cg = pmap(list(run_order, as.character(impl), mode), cg_run)) |>
+  unnest(cg) |>
+  mutate(executed_ops = (warmup + 1) * ops, ir_per_call = ir / calls, accesses_per_call = data_accesses / calls,
+         region_ir_per_op = region_ir / executed_ops)
+mem |> distinct(impl, members) |> knitr::kable()
+```
+
+## 4. Verificação
+
+```{r}
+#| label: checks
+checks <- tibble(
+  check = c("execuções com código de saída diferente de 0",
+            "execuções em que as entradas não foram chamadas N² vezes",
+            "execuções com membro chamado de fora da implementação",
+            "estratos em que as duas réplicas diferem",
+            "implementação × N com linhas diferentes entre micro cos e dct"),
+  count = c(
+    sum(!runs$ok),
+    sum(mem$calls != mem$n^2 * mem$inner * (mem$warmup + 1)),
+    sum(mem$n_foreign > 0),
+    mem |> summarise(across(c(code_lines, data_lines, ir, data_accesses, region_ir), n_distinct),
+                     .by = c(impl, mode, stratum, n)) |>
+      filter(if_any(c(code_lines, data_lines, ir, data_accesses, region_ir), \(x) x > 1)) |> nrow(),
+    mem |> filter(stratum %in% c("cos", "dct"), replicate == 1) |>
+      select(impl, n, stratum, code_lines, data_lines) |>
+      pivot_wider(names_from = stratum, values_from = c(code_lines, data_lines)) |>
+      filter(code_lines_cos != code_lines_dct | data_lines_cos != data_lines_dct) |> nrow()
+  )
+)
+checks |> knitr::kable()
+```
+
+As linhas de dados da micro cos e da dct, lado a lado (as duas percorrem os mesmos ângulos):
+
+```{r}
+#| label: cos-vs-dct
+mem |> filter(stratum %in% c("cos", "dct"), replicate == 1) |>
+  select(impl, n, stratum, code_lines, data_lines) |>
+  pivot_wider(names_from = stratum, values_from = c(code_lines, data_lines)) |>
+  knitr::kable()
+```
+
+## 5. Conjunto de trabalho
+
+Por estrato (réplica 1; a seção 4 mostra se a réplica 2 difere). Bytes = linhas × 64. As linhas do programa
+inteiro (início do processo, leitura das entradas, driver, DCT e implementação) dão a escala.
+
+```{r}
+#| label: working-set
+ws <- mem |>
+  filter(replicate == 1) |>
+  transmute(impl, mode, stratum, n, code_lines, data_lines, code_kib = code_lines * line_bytes / 1024,
+            data_kib = data_lines * line_bytes / 1024, ir_per_call, accesses_per_call, program_code_lines,
+            program_data_lines) |>
+  arrange(impl, mode, stratum, n)
+write_derived(ws, campaign, "working-set")
+ws |> knitr::kable(digits = 2)
+```
+
+## 6. Tamanho estático
+
+Código: soma dos tamanhos, na tabela de símbolos, das funções que a implementação executa em alguma execução
+(as do seu objeto, no `build/bench`, e as da libm que ela chama). Dados: os objetos (tabelas) e as constantes que
+o código dessas funções referencia, lidos do disassembly; nas implementações próprias, mais as tabelas de salto
+dos `switch`, que o disassembly não dimensiona e o objeto dá (`.rodata` menos as tabelas com nome).
+
+```{r}
+#| label: static
+bench_nm <- read_nm(file.path(fp_dir, "bench_nm.txt"))
+libm_nm <- read_nm(file.path(fp_dir, "libm_nm.txt"))
+bench_dis <- read_disasm(file.path(fp_dir, "bench_disasm.txt.gz"))
+libm_dis <- read_disasm(file.path(fp_dir, "libm_disasm.txt"))
+sections <- read_size_sections(file.path(fp_dir, "trig_objects_size.txt")) |>
+  mutate(impl = sub("\\.o$", "", basename(file)))
+
+member_fns <- mem |>
+  distinct(impl, members) |>
+  separate_rows(members, sep = " ") |>
+  separate_wider_delim(members, ":", names = c("object", "fn"), too_many = "merge") |>
+  distinct(impl, object, fn)
+
+# Functions of an implementation's object inside build/bench: the object's .text is contiguous in the link, so
+# the offset of each function in the object, added to where its entry landed, gives its address.
+bench_ranges <- function(i, fns) {
+  o <- obj_nm |> filter(impl == i, type %in% c("t", "T"))
+  anchor <- o |> filter(name %in% bench_nm$name[bench_nm$type %in% c("t", "T")]) |>
+    filter(name %in% (bench_nm |> count(name) |> filter(n == 1) |> pull(name))) |> slice(1)
+  base <- bench_nm$addr[bench_nm$name == anchor$name] - anchor$addr
+  o |> filter(name %in% fns) |> transmute(fn = name, start = base + addr, size)
+}
+in_ranges <- function(dis, ranges) {
+  keep <- map(seq_len(nrow(ranges)), \(k) dis$addr >= ranges$start[k] & dis$addr < ranges$start[k] + ranges$size[k])
+  dis[Reduce(`|`, keep, rep(FALSE, nrow(dis))), ]
+}
+
+static <- map_dfr(levels(mem$impl), \(i) {
+  f <- member_fns |> filter(impl == i)
+  own <- bench_ranges(i, f$fn[f$object == "bench"])
+  libm_fns <- f$fn[f$object != "bench"]
+  libm_sizes <- libm_nm |> filter(name %in% libm_fns, !is.na(size)) |> distinct(name, .keep_all = TRUE)
+  rb <- data_reference_bytes(data_references(in_ranges(bench_dis, own), bench_nm), bench_nm)
+  rl <- data_reference_bytes(data_references(libm_dis |> filter(fn %in% libm_fns), libm_nm), libm_nm)
+  named_in_obj <- sum(obj_nm$size[obj_nm$impl == i & obj_nm$type == "r" & !is.na(obj_nm$size)])
+  jump_tables <- sum(sections$size[sections$impl == i & sections$section == ".rodata"]) - named_in_obj
+  tibble(
+    impl = i,
+    functions = paste(c(own$fn, libm_sizes$name), collapse = " "),
+    code_bytes = sum(own$size) + sum(libm_sizes$size),
+    libm_code_bytes = sum(libm_sizes$size),
+    table_bytes = rb$named_bytes + rl$named_bytes,
+    tables = str_squish(paste(rb$named_objects, rl$named_objects)),
+    constant_bytes = rb$constant_bytes + rl$constant_bytes,
+    jump_table_bytes = jump_tables,
+    unknown_lea = rb$unknown_lea + rl$unknown_lea,
+    data_bytes = table_bytes + constant_bytes + jump_table_bytes,
+    # conference against the object file: constants before the link merges equal ones
+    obj_text_bytes = sum(sections$size[sections$impl == i & sections$section == ".text"]),
+    obj_constant_bytes = sum(sections$size[sections$impl == i & startsWith(sections$section, ".rodata.cst")])
+  )
+}) |>
+  mutate(impl = factor(impl, levels = levels(mem$impl)))
+write_derived(static, campaign, "static")
+static |> knitr::kable()
+```
+
+## 7. Figura
+
+```{r}
+#| label: fig-memory
+#| fig-cap: "Memória de cada implementação, em bytes (escala log, porque os valores vão de dezenas de bytes a dezenas de KiB): tamanho estático e bytes tocados (linhas de 64 B) durante a DCT de tamanho N, em código e em dados; contagens determinísticas, sem IC; linha tracejada: L1d de um núcleo."
+views <- c("Tamanho estático", paste("Tocado, N =", c(8, 64, 256)))
+kinds <- c("Código", "Dados")
+plot_df <- bind_rows(
+  static |> transmute(impl, view = views[1], Código = code_bytes, Dados = data_bytes),
+  ws |> filter(stratum == "dct") |>
+    transmute(impl, view = paste("Tocado, N =", n), Código = code_lines * line_bytes, Dados = data_lines * line_bytes)
+) |>
+  pivot_longer(c(Código, Dados), names_to = "kind", values_to = "bytes") |>
+  mutate(view = factor(view, levels = views), kind = factor(kind, levels = kinds),
+         impl = factor(impl, levels = rev(levels(mem$impl))))
+byte_breaks <- 2^seq(4, 18, by = 2)
+byte_labels <- \(b) if_else(b >= 1024, paste(b / 1024, "KiB"), paste(b, "B"))
+fig_memory <- ggplot(plot_df, aes(bytes, impl, color = impl, shape = impl)) +
+  geom_vline(data = tibble(kind = factor("Dados", levels = kinds), x = l1d_kib * 1024), aes(xintercept = x),
+             linetype = "dashed", color = "grey50") +
+  geom_point(size = 2) +
+  scale_impl() +
+  scale_y_discrete(labels = impl_labels) +
+  scale_x_log10(breaks = byte_breaks, labels = byte_labels) +
+  facet_grid(kind ~ view) +
+  labs(x = "Memória (bytes)", y = NULL) +
+  theme_project() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
+save_fig(fig_memory, paste0("fig-", campaign, "-memory"), height_in = 3.2)
+save_fig(fig_memory + theme(text = element_text(size = 14)), paste0("fig-", campaign, "-memory-slides"),
+         width_in = 10, height_in = 5.6)
+fig_memory
+```
+
+## 8. Validação das hipóteses
+
+```{r}
+#| label: hypotheses
+first <- mem |> filter(replicate == 1)
+h23 <- first |> filter(impl == "lut") |>
+  transmute(stratum, n, data_lines, low = n + 1, high = 2 * n + 6, refutes = data_lines < low | data_lines > high)
+h24 <- first |> filter(impl %in% c("taylor", "minimax", "bhaskara")) |>
+  summarise(max_lines = max(data_lines), spread = max(data_lines) - min(data_lines), .by = c(impl, stratum)) |>
+  mutate(refutes = max_lines > 8 | spread > 1)
+h25 <- first |>
+  summarise(libm = code_lines[impl == "libm"], next_best = max(code_lines[impl != "libm"]), .by = c(stratum, n)) |>
+  mutate(ratio = libm / next_best, refutes = ratio < 2)
+h26 <- first |> filter(impl == "libm") |> arrange(stratum, n) |>
+  summarise(lines = paste(data_lines, collapse = " < "), increasing = all(diff(data_lines) > 0),
+            max_lines = max(data_lines), .by = stratum) |>
+  mutate(refutes = !increasing | max_lines > 80)
+perf <- utils::read.csv(repo_path("data/derived", counters_campaign, "per-op.csv")) |>
+  filter(counter == "instructions") |>
+  transmute(impl, stratum = if_else(mode == "micro", stratum, "dct"), n, perf_per_op = est)
+h27 <- first |>
+  transmute(impl = as.character(impl), stratum, n, callgrind_per_op = region_ir_per_op) |>
+  inner_join(perf, by = c("impl", "stratum", "n")) |>
+  mutate(rel_diff = callgrind_per_op / perf_per_op - 1, refutes = abs(rel_diff) > 0.01)
+for (h in c("h23", "h24", "h25", "h26", "h27")) write_derived(get(h), campaign, h)
+h23 |> knitr::kable()
+h24 |> knitr::kable()
+h25 |> knitr::kable(digits = 2)
+h26 |> knitr::kable()
+h27 |> arrange(desc(abs(rel_diff))) |> knitr::kable(digits = 5)
+
+outcomes <- tibble(
+  hypothesis = c("H23", "H24", "H25", "H26", "H27"),
+  survives = c(!any(h23$refutes), !any(h24$refutes), !any(h25$refutes), !any(h26$refutes),
+               nrow(h27) == 45 && !any(h27$refutes)),
+  detail = c(
+    sprintf("LUT: %d de %d estratos dentro de [N + 1, 2N + 6]", sum(!h23$refutes), nrow(h23)),
+    sprintf("máximo %d linhas; maior variação entre N: %d", max(h24$max_lines), max(h24$spread)),
+    sprintf("razão mínima libm / seguinte: %.2f", min(h25$ratio)),
+    sprintf("crescimento estrito em %d de %d; máximo %d linhas", sum(h26$increasing), nrow(h26), max(h26$max_lines)),
+    sprintf("%d estratos; maior diferença relativa: %.3f%%", nrow(h27), 100 * max(abs(h27$rel_diff)))
+  )
+)
+write_derived(outcomes, campaign, "hypotheses")
+outcomes |> knitr::kable()
+```
+
+## 9. Tabela das hipóteses (todas as campanhas definitivas)
+
+Gerada aqui porque esta é a análise da última campanha.
+
+```{r}
+#| label: hypotheses-table
+statements <- c(
+  H8 = "Cada implementação fica abaixo do seu tol\\_abs",
+  H9 = "Imagens: só Bhaskara altera pixels, e seu PSNR cai com N",
+  H10 = "O erro relativo da DCT cresce com N",
+  H11 = "Ordem por chamada: Bhaskara a mais rápida; minimax < Taylor; libm a mais lenta ($N \\ge 64$)",
+  H12 = "De $N = 8$ a 256: libm $\\ge 10\\%$ mais lenta; Taylor, minimax e LUT $\\ge 10\\%$ mais rápidas",
+  H13 = "DCT / ($N^2 \\times$ chamada): [1,00; 1,15] em libm e LUT; $> 1{,}20$ nos polinômios",
+  H14 = "O sinal não muda o tempo da DCT ($< 2\\%$)",
+  H15 = "Ordem na DCT ($N \\ge 64$): Bhaskara < LUT < minimax < Taylor < libm",
+  H16 = "IC 95\\% com meia largura $\\le 2\\%$ em $\\ge 95\\%$ dos estratos",
+  H17 = "libm: $\\ge 10\\%$ mais instruções com $N = 256$, IPC estável",
+  H18 = "Menos erros de desvio com $N = 8$",
+  H19 = "Taylor, minimax e LUT: $\\ge 5\\%$ mais instruções com $N = 8$",
+  H20 = "Custo extra na DCT dos polinômios vem de IPC, não de instruções",
+  H21 = "Fotos: só Bhaskara altera pixels, em toda foto, e a fração cresce com N",
+  H22 = "Piso da conversão de cor $\\le 10^{-12}$, sem pixel alterado",
+  H23 = "LUT: linhas de dados tocadas em $[N + 1, 2N + 6]$",
+  H24 = "Taylor, minimax e Bhaskara: $\\le 8$ linhas de dados, sem depender de N",
+  H25 = "libm: pelo menos o dobro das linhas de código da seguinte",
+  H26 = "libm: linhas de dados crescem com N, até 80 (5 KiB)",
+  H27 = "Instruções por operação do callgrind a menos de 1\\% das do perf"
+)
+all_hyp <- bind_rows(
+  utils::read.csv(repo_path("data/derived", "2026-12-03_timing-r50", "hypotheses.csv")) |> mutate(campaign = "timing"),
+  utils::read.csv(repo_path("data/derived", counters_campaign, "hypotheses.csv")) |> mutate(campaign = "counters"),
+  utils::read.csv(repo_path("data/derived", "2026-12-03_accuracy-r1", "hypotheses.csv")) |> mutate(campaign = "accuracy"),
+  outcomes |> mutate(campaign = "memory")
+) |>
+  mutate(order = as.integer(sub("H", "", hypothesis))) |>
+  arrange(order)
+stopifnot(all(all_hyp$hypothesis %in% names(statements)))
+writeLines(c(
+  sprintf("%% Generated by analysis/%s.qmd from data/derived/*/hypotheses.csv. Do not edit.", campaign),
+  "\\begin{tabular}{llp{0.62\\linewidth}l}", "\\toprule",
+  "Hip. & Campanha & Previsão & Desfecho \\\\", "\\midrule",
+  sprintf("%s & %s & %s & %s \\\\", all_hyp$hypothesis, all_hyp$campaign, statements[all_hyp$hypothesis],
+          if_else(all_hyp$survives, "sobreviveu", "refutada")),
+  "\\bottomrule", "\\end{tabular}"
+), repo_path("report/generated", "tab-hypotheses.tex"))
+all_hyp |> select(hypothesis, campaign, survives, detail) |> knitr::kable()
+```
+
+## 10. Números para o relatório
+
+```{r}
+#| label: values
+fmt <- function(x, d = 0) {
+  if (length(x) == 0 || is.na(x[1])) return("\\textendash{}")
+  formatC(x, format = "f", digits = d, decimal.mark = "{,}", big.mark = "\\,")
+}
+dct_ws <- \(i, nn, col) ws |> filter(impl == i, stratum == "dct", n == nn) |> pull({{ col }})
+st <- \(i, col) static |> filter(impl == i) |> pull({{ col }})
+values <- list(
+  memoryRuns = nrow(runs),
+  memoryFailed = sum(!runs$ok),
+  memoryValgrind = sub("Valgrind-", "", valgrind_version),
+  memoryLOneDKib = fmt(l1d_kib),
+  memoryLutDataLinesEight = fmt(dct_ws("lut", 8, data_lines)),
+  memoryLutDataLinesSixtyFour = fmt(dct_ws("lut", 64, data_lines)),
+  memoryLutDataLinesTwoFiftySix = fmt(dct_ws("lut", 256, data_lines)),
+  memoryLutDataKibTwoFiftySix = fmt(dct_ws("lut", 256, data_kib), 1),
+  memoryLibmDataLinesEight = fmt(dct_ws("libm", 8, data_lines)),
+  memoryLibmDataLinesTwoFiftySix = fmt(dct_ws("libm", 256, data_lines)),
+  memoryLibmCodeLinesMin = fmt(min(ws$code_lines[ws$impl == "libm"])),
+  memoryLibmCodeLinesMax = fmt(max(ws$code_lines[ws$impl == "libm"])),
+  memoryOthersCodeLinesMax = fmt(max(ws$code_lines[ws$impl != "libm"])),
+  memoryPolyDataLinesMax = fmt(max(ws$data_lines[ws$impl %in% c("taylor", "minimax", "bhaskara")])),
+  memoryStaticCodeLibm = fmt(st("libm", code_bytes)),
+  memoryStaticDataLibm = fmt(st("libm", data_bytes)),
+  memoryStaticDataLut = fmt(st("lut", data_bytes)),
+  memoryStaticCodeOthersMax = fmt(max(static$code_bytes[static$impl != "libm"])),
+  memoryStaticDataPolyMax = fmt(max(static$data_bytes[static$impl %in% c("taylor", "minimax", "bhaskara")])),
+  memoryValidationMaxDiffPct = fmt(100 * max(abs(h27$rel_diff)), 3)
+)
+write_values_tex(values, campaign)
+tibble(name = names(values), value = unlist(values)) |> knitr::kable()
+
+# Table of the report: static size and bytes touched inside the DCT, per implementation.
+tab <- static |>
+  select(impl, code_bytes, data_bytes) |>
+  left_join(ws |> filter(stratum == "dct") |> select(impl, n, code_lines, data_lines) |>
+              pivot_wider(names_from = n, values_from = c(code_lines, data_lines)), by = "impl") |>
+  arrange(impl)
+writeLines(c(
+  sprintf("%% Generated by analysis/%s.qmd. Do not edit.", campaign),
+  "\\begin{tabular}{lrrrrrr}", "\\toprule",
+  " & \\multicolumn{2}{c}{Tamanho estático (B)} & \\multicolumn{4}{c}{Tocado na DCT (B)} \\\\",
+  "\\cmidrule(lr){2-3} \\cmidrule(lr){4-7}",
+  "Implementação & Código & Dados & Código & Dados, $N = 8$ & $N = 64$ & $N = 256$ \\\\", "\\midrule",
+  sprintf("%s & %s & %s & %s & %s & %s & %s \\\\", impl_labels[as.character(tab$impl)], fmt(tab$code_bytes),
+          fmt(tab$data_bytes), fmt(tab$code_lines_256 * line_bytes), fmt(tab$data_lines_8 * line_bytes),
+          fmt(tab$data_lines_64 * line_bytes), fmt(tab$data_lines_256 * line_bytes)),
+  "\\bottomrule", "\\end{tabular}"
+), repo_path("report/generated", "tab-memory.tex"))
+tab |> knitr::kable()
+```
+
+## 11. Interpretação
+
+A ser escrita por um membro do grupo. O que for formulado depois de ver os dados é marcado como pós-hoc.
