@@ -23,7 +23,7 @@ C_HEADERS := $(sort $(wildcard src/c/*.h src/c/trig/*.h) $(TABLES))
 CORE_SRC := src/c/registry.c src/c/dct.c src/c/io.c src/c/accuracy.c $(wildcard src/c/trig/*.c)
 CORE_OBJ := $(CORE_SRC:src/c/%.c=build/obj/%.o)
 
-.PHONY: all inputs kodak reference build check calibrate design run analyze report slides print-flags
+.PHONY: all inputs kodak reference build check calibrate design run analyze report slides dist print-flags
 
 # Default target: from the inputs to the report, over the raw data already in data/raw (campaigns are run
 # separately with make run, because they measure this machine).
@@ -92,6 +92,20 @@ report:
 slides:
 	@test -n "$(STAGE)" || { echo "usage: make slides STAGE=<e2|e3>"; exit 2; }
 	cd slides && quarto render $(STAGE).qmd
+
+# Delivery package (specification, section 6): the files of tag $(DIST_TAG), without .git, in trigdct-bench/, and
+# next to it the slides and the report built from that tag: build/trigdct-bench-$(DIST_TAG).tgz.
+DIST_TAG ?= e3
+DIST := build/dist/trigdct-bench-$(DIST_TAG)
+dist:
+	rm -rf build/dist && mkdir -p build/dist
+	git archive --format=tar --prefix=trigdct-bench-$(DIST_TAG)/trigdct-bench/ $(DIST_TAG) | tar -x -C build/dist
+	$(MAKE) -C $(DIST)/trigdct-bench report
+	cp $(DIST)/trigdct-bench/build/report/main.pdf $(DIST)/relatorio-$(DIST_TAG).pdf
+	cp $(DIST)/trigdct-bench/slides/$(DIST_TAG).pdf $(DIST)/slides-$(DIST_TAG).pdf
+	rm -rf $(DIST)/trigdct-bench/build
+	tar -C build/dist -czf build/trigdct-bench-$(DIST_TAG).tgz trigdct-bench-$(DIST_TAG)
+	@ls -lh build/trigdct-bench-$(DIST_TAG).tgz
 
 print-flags:
 	@echo "CC=$(CC)"

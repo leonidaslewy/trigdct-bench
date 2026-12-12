@@ -28,6 +28,7 @@ make run CAMPAIGN=<campanha>       # executa o design nesta máquina (data/raw/)
 make analyze                       # análises em build/analysis, tabelas em data/derived, figuras em results/figures
 make report                        # relatório em build/report/main.pdf
 make slides STAGE=e3               # slides/e3.pdf
+make dist                          # pacote de entrega build/trigdct-bench-e3.tgz (tag e3, sem .git)
 ```
 
 `make` sozinho (alvo `all`) vai das entradas ao relatório sobre os dados brutos já versionados; as campanhas

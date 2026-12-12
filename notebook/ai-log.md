@@ -164,7 +164,9 @@ fica "pendente" até um membro do grupo preenchê-la.
   o que estava pendente); trocar a conclusão sobre Bhaskara pelo texto aprovado por ele, com uma macro nova da
   accuracy; apagar o zip do template; pôr H1 a H7 na tabela de hipóteses (os pilotos passam a gravar
   `hypotheses.csv`); acrescentar conceitos CCS e palavras-chave ao relatório e a verificação das réplicas à
-  análise counters; criar a tag `e3` e enviar ao GitHub
+  análise counters; criar a tag `e3` e enviar ao GitHub; criar o `make dist`, que monta o pacote de entrega a
+  partir da tag (sem `.git`), com os slides e o relatório compilado dela na raiz, ao lado da pasta do
+  repositório
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
@@ -174,7 +176,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   passos de 11 entradas de `notebook/days/`; por fim, `Makefile`, `report/template/`, a skill `report-writing` e
   `notebook/days/2026-12-12/02_acm-template.qmd`; `slides/e3.qmd` e `slides/e3.pdf`; por último,
   `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`, `analysis/2026-12-03_counters-r5.qmd`,
-  `analysis/2026-12-11_memory-r2.qmd`, `data/derived/2026-11-08_*/hypotheses.csv` e `report/generated/`
+  `analysis/2026-12-11_memory-r2.qmd`, `data/derived/2026-11-08_*/hypotheses.csv` e `report/generated/`;
+  `Makefile`, `README.md` e `CLAUDE.md` (`make dist`)
 - **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
   continua citada; nenhum número digitado à mão entrou no texto; cada trecho mantém o sentido; as seis análises
   renderizam e os números das interpretações saem do código
