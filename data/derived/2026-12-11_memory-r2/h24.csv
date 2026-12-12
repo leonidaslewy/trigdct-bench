@@ -1,0 +1,10 @@
+"impl","stratum","max_lines","spread","refutes"
+"minimax","dct",7,0,FALSE
+"minimax","cos",7,0,FALSE
+"taylor","sin",7,0,FALSE
+"bhaskara","dct",4,0,FALSE
+"minimax","sin",6,0,FALSE
+"taylor","cos",7,0,FALSE
+"bhaskara","cos",4,0,FALSE
+"taylor","dct",7,0,FALSE
+"bhaskara","sin",3,0,FALSE

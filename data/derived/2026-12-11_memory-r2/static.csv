@@ -1,0 +1,6 @@
+"impl","functions","code_bytes","libm_code_bytes","table_bytes","tables","constant_bytes","jump_table_bytes","unknown_lea","data_bytes","obj_text_bytes","obj_constant_bytes"
+"libm","libm_cos libm_sin __cos_fma __sin_fma",3940,3920,3528,"__sincostab one",216,0,0,3744,26,0
+"taylor","taylor_cos taylor_sin __nearbyint_sse41",1153,11,0,"",184,32,2,216,1145,368
+"lut","lut_cos lut_eval lut_sin __floor_sse41",399,11,32776,"LUT_SIN",32,16,1,32824,399,32
+"bhaskara","bhaskara_cos bhaskara_sin __floor_sse41",331,11,0,"",96,0,0,96,328,176
+"minimax","minimax_cos minimax_sin __nearbyint_sse41",1034,11,0,"",160,32,2,192,1025,320

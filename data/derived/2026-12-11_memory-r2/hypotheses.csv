@@ -1,0 +1,6 @@
+"hypothesis","survives","detail"
+"H23",TRUE,"LUT: 9 de 9 estratos dentro de [N + 1, 2N + 6]"
+"H24",TRUE,"máximo 7 linhas; maior variação entre N: 0"
+"H25",TRUE,"razão mínima libm / seguinte: 2.00"
+"H26",TRUE,"crescimento estrito em 3 de 3; máximo 67 linhas"
+"H27",TRUE,"45 estratos; maior diferença relativa: 0.791%"

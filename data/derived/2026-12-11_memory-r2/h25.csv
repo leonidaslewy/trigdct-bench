@@ -1,0 +1,10 @@
+"stratum","n","libm","next_best","ratio","refutes"
+"dct",8,21,10,2.1,FALSE
+"dct",256,25,10,2.5,FALSE
+"sin",256,26,11,2.36363636363636,FALSE
+"cos",8,22,10,2.2,FALSE
+"cos",256,26,10,2.6,FALSE
+"cos",64,26,10,2.6,FALSE
+"sin",64,26,11,2.36363636363636,FALSE
+"sin",8,22,11,2,FALSE
+"dct",64,25,10,2.5,FALSE

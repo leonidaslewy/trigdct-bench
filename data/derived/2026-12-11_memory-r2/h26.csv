@@ -1,0 +1,4 @@
+"stratum","lines","increasing","max_lines","refutes"
+"cos","15 < 46 < 67",TRUE,67,FALSE
+"dct","15 < 46 < 67",TRUE,67,FALSE
+"sin","15 < 46 < 67",TRUE,67,FALSE

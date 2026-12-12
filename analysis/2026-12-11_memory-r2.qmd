@@ -138,13 +138,34 @@ checks <- tibble(
 checks |> knitr::kable()
 ```
 
-As linhas de dados da micro cos e da dct, lado a lado (as duas percorrem os mesmos ângulos):
+As linhas da micro cos e da dct, lado a lado (as duas percorrem os mesmos ângulos):
 
 ```{r}
 #| label: cos-vs-dct
 mem |> filter(stratum %in% c("cos", "dct"), replicate == 1) |>
   select(impl, n, stratum, code_lines, data_lines) |>
   pivot_wider(names_from = stratum, values_from = c(code_lines, data_lines)) |>
+  knitr::kable()
+```
+
+**Pós-hoc.** As diferenças entre micro cos e dct são da libm: uma linha de código a mais no micro, em todo N, e
+nenhuma linha de dados. A linha a mais é a do `libm_cos`, que, sob `--skip-plt=yes`, carrega o stub da PLT do
+`cos`. Uma linha de 64 B da PLT guarda quatro stubs; na dct, um stub vizinho chamado antes, na leitura do sinal,
+toca a linha primeiro. As linhas de código são, portanto, exatas a menos de uma linha da PLT:
+
+```{r}
+#| label: plt-line
+libm_member_lines <- function(r) {
+  cg <- read_callgrind(file.path(raw_dir, "runs", sprintf("%04d.callgrind.gz", r)))
+  obs <- unique(cg$self$ob)
+  bench_ob <- obs[basename(obs) == "bench"]
+  callgrind_members(cg, c("libm_sin", "libm_cos"), bench_ob, entry_callers)$self |>
+    transmute(object = basename(ob), fn, Ir, I1mr, data_lines = D1mr + D1mw)
+}
+mem |> filter(impl == "libm", stratum %in% c("cos", "dct"), n == 8, replicate == 1) |>
+  select(run_order, stratum) |>
+  mutate(lines = map(run_order, libm_member_lines)) |>
+  unnest(lines) |>
   knitr::kable()
 ```
 
@@ -246,7 +267,7 @@ plot_df <- bind_rows(
   pivot_longer(c(Código, Dados), names_to = "kind", values_to = "bytes") |>
   mutate(view = factor(view, levels = views), kind = factor(kind, levels = kinds),
          impl = factor(impl, levels = rev(levels(mem$impl))))
-byte_breaks <- 2^seq(4, 18, by = 2)
+byte_breaks <- 2^seq(6, 16, by = 2)
 byte_labels <- \(b) if_else(b >= 1024, paste(b / 1024, "KiB"), paste(b, "B"))
 fig_memory <- ggplot(plot_df, aes(bytes, impl, color = impl, shape = impl)) +
   geom_vline(data = tibble(kind = factor("Dados", levels = kinds), x = l1d_kib * 1024), aes(xintercept = x),
@@ -254,14 +275,18 @@ fig_memory <- ggplot(plot_df, aes(bytes, impl, color = impl, shape = impl)) +
   geom_point(size = 2) +
   scale_impl() +
   scale_y_discrete(labels = impl_labels) +
-  scale_x_log10(breaks = byte_breaks, labels = byte_labels) +
+  scale_x_log10(breaks = byte_breaks, labels = byte_labels, limits = c(32, 2^17)) +
   facet_grid(kind ~ view) +
   labs(x = "Memória (bytes)", y = NULL) +
   theme_project() +
   theme(legend.position = "none", axis.text.x = element_text(angle = 45, hjust = 1))
 save_fig(fig_memory, paste0("fig-", campaign, "-memory"), height_in = 3.2)
-save_fig(fig_memory + theme(text = element_text(size = 14)), paste0("fig-", campaign, "-memory-slides"),
-         width_in = 10, height_in = 5.6)
+# slides: larger text and points, fewer axis labels
+fig_slides <- fig_memory +
+  scale_x_log10(breaks = 2^c(6, 10, 14), labels = byte_labels, limits = c(32, 2^17)) +
+  theme(text = element_text(size = 22))
+fig_slides$layers[[2]]$aes_params$size <- 4
+save_fig(fig_slides, paste0("fig-", campaign, "-memory-slides"), width_in = 10, height_in = 5.6)
 fig_memory
 ```
 
@@ -364,9 +389,11 @@ all_hyp |> select(hypothesis, campaign, survives, detail) |> knitr::kable()
 
 ```{r}
 #| label: values
+# decimal comma and a thin space between thousands, in LaTeX
 fmt <- function(x, d = 0) {
   if (length(x) == 0 || is.na(x[1])) return("\\textendash{}")
-  formatC(x, format = "f", digits = d, decimal.mark = "{,}", big.mark = "\\,")
+  s <- formatC(x, format = "f", digits = d, big.mark = "'")
+  gsub("'", "\\,", gsub(".", "{,}", s, fixed = TRUE), fixed = TRUE)
 }
 dct_ws <- \(i, nn, col) ws |> filter(impl == i, stratum == "dct", n == nn) |> pull({{ col }})
 st <- \(i, col) static |> filter(impl == i) |> pull({{ col }})
@@ -378,7 +405,7 @@ values <- list(
   memoryLutDataLinesEight = fmt(dct_ws("lut", 8, data_lines)),
   memoryLutDataLinesSixtyFour = fmt(dct_ws("lut", 64, data_lines)),
   memoryLutDataLinesTwoFiftySix = fmt(dct_ws("lut", 256, data_lines)),
-  memoryLutDataKibTwoFiftySix = fmt(dct_ws("lut", 256, data_kib), 1),
+  memoryLutDataKibTwoFiftySix = fmt(dct_ws("lut", 256, data_kib), 2),
   memoryLibmDataLinesEight = fmt(dct_ws("libm", 8, data_lines)),
   memoryLibmDataLinesTwoFiftySix = fmt(dct_ws("libm", 256, data_lines)),
   memoryLibmCodeLinesMin = fmt(min(ws$code_lines[ws$impl == "libm"])),
@@ -390,7 +417,13 @@ values <- list(
   memoryStaticDataLut = fmt(st("lut", data_bytes)),
   memoryStaticCodeOthersMax = fmt(max(static$code_bytes[static$impl != "libm"])),
   memoryStaticDataPolyMax = fmt(max(static$data_bytes[static$impl %in% c("taylor", "minimax", "bhaskara")])),
-  memoryValidationMaxDiffPct = fmt(100 * max(abs(h27$rel_diff)), 3)
+  memoryStaticCodeBhaskara = fmt(st("bhaskara", code_bytes)),
+  memoryStaticDataBhaskara = fmt(st("bhaskara", data_bytes)),
+  memoryStaticCodeMinimax = fmt(st("minimax", code_bytes)),
+  memoryStaticDataMinimax = fmt(st("minimax", data_bytes)),
+  memoryHTwentyFiveMinRatio = fmt(min(h25$ratio), 2),
+  memoryValidationMaxDiffPct = fmt(100 * max(abs(h27$rel_diff)), 3),
+  memoryValidationMaxDiffPctLarge = fmt(100 * max(abs(h27$rel_diff[h27$n >= 64])), 3)
 )
 write_values_tex(values, campaign)
 tibble(name = names(values), value = unlist(values)) |> knitr::kable()
@@ -406,7 +439,7 @@ writeLines(c(
   "\\begin{tabular}{lrrrrrr}", "\\toprule",
   " & \\multicolumn{2}{c}{Tamanho estático (B)} & \\multicolumn{4}{c}{Tocado na DCT (B)} \\\\",
   "\\cmidrule(lr){2-3} \\cmidrule(lr){4-7}",
-  "Implementação & Código & Dados & Código & Dados, $N = 8$ & $N = 64$ & $N = 256$ \\\\", "\\midrule",
+  "Implementação & Código & Dados & Código, $N = 256$ & Dados, $N = 8$ & $N = 64$ & $N = 256$ \\\\", "\\midrule",
   sprintf("%s & %s & %s & %s & %s & %s & %s \\\\", impl_labels[as.character(tab$impl)], fmt(tab$code_bytes),
           fmt(tab$data_bytes), fmt(tab$code_lines_256 * line_bytes), fmt(tab$data_lines_8 * line_bytes),
           fmt(tab$data_lines_64 * line_bytes), fmt(tab$data_lines_256 * line_bytes)),

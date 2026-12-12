@@ -1,0 +1,10 @@
+"stratum","n","data_lines","low","high","refutes"
+"dct",8,12,9,22,FALSE
+"cos",256,260,257,518,FALSE
+"sin",8,11,9,22,FALSE
+"cos",8,12,9,22,FALSE
+"dct",64,68,65,134,FALSE
+"cos",64,68,65,134,FALSE
+"sin",64,67,65,134,FALSE
+"sin",256,259,257,518,FALSE
+"dct",256,260,257,518,FALSE
