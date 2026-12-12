@@ -249,6 +249,63 @@ save_fig(fig_grid, paste0("fig-", campaign, "-color-grid"), 10, 5.6)
 fig_grid
 ```
 
+Versões para os slides. Na grade, as implementações que não alteram nenhum pixel em nenhum N ficam numa coluna só,
+com o menor PSNR delas; a outra figura põe lado a lado a foto original e a reconstrução de Bhaskara com N = 256,
+em cor e na resolução inteira.
+
+```{r}
+#| label: fig-color-slides
+unchanged <- panels |> group_by(impl) |> summarise(none = all(n_changed_pixels == 0)) |> filter(none) |>
+  pull(impl) |> as.character()
+unchanged_labels <- unname(impl_labels[unchanged])
+merged <- if (length(unchanged) > 1) {
+  paste(paste(head(unchanged_labels, -1), collapse = ", "), "e", tail(unchanged_labels, 1))
+} else unchanged_labels
+psnr_floor <- panels |> filter(impl %in% unchanged) |> group_by(n) |> summarise(psnr = min(psnr_db))
+merge_column <- \(x) if_else(x == unchanged_labels[1], merged, x)
+tiles_slides <- tiles |> filter(!column %in% unchanged_labels[-1]) |> mutate(column = merge_column(column))
+labels_slides <- labels_df |>
+  mutate(column = as.character(column)) |>
+  filter(!column %in% unchanged_labels[-1]) |>
+  left_join(psnr_floor, by = "n") |>
+  mutate(label = if_else(column == unchanged_labels[1], sprintf("todas: ≥ %.0f dB, 0 px", psnr), label),
+         column = merge_column(column))
+slide_levels <- c("Original", merged, setdiff(column_levels, c("Original", unchanged_labels)))
+fig_grid_slides <- ggplot(mutate(tiles_slides, column = factor(column, levels = slide_levels)),
+                          aes(col, -row, fill = fill)) +
+  geom_raster() +
+  geom_text(data = mutate(labels_slides, column = factor(column, levels = slide_levels)),
+            aes(x = w / 2, y = 12, label = sub("^[^:]*: ", "", label)), inherit.aes = FALSE, size = 3, vjust = 0) +
+  scale_fill_identity() +
+  scale_y_continuous(limits = c(-h, 40)) +
+  coord_equal() +
+  facet_grid(n ~ column, labeller = labeller(n = \(x) paste("N =", x)), switch = "y") +
+  theme_void(base_size = 10) +
+  theme(plot.background = element_rect(fill = "white", colour = NA),
+        strip.text = element_text(margin = margin(2, 2, 2, 2)), strip.text.y.left = element_text(angle = 90))
+save_fig(fig_grid_slides, paste0("fig-", campaign, "-color-grid-slides"), 10, 5.6)
+fig_grid_slides
+
+bh256 <- panels |> filter(impl == "bhaskara", n == 256)
+rec256 <- read_color_reconstruction(campaign, bh256$machine_id, bh256$run_order, photo)
+compare_levels <- c("Original",
+                    sprintf("Bhaskara, N = 256: %.0f dB, %d px alterados", bh256$psnr_db, as.integer(bh256$n_changed_pixels)))
+compare_tiles <- bind_rows(
+  original_tiles |> mutate(column = compare_levels[1]),
+  to_df(rec256) |> mutate(fill = rgb(r, g, b, maxColorValue = 255), column = compare_levels[2])
+) |> mutate(column = factor(column, levels = compare_levels))
+fig_compare <- ggplot(compare_tiles, aes(col, -row, fill = fill)) +
+  geom_raster() +
+  scale_fill_identity() +
+  coord_equal() +
+  facet_wrap(~column, nrow = 1) +
+  theme_void(base_size = 18) +
+  theme(plot.background = element_rect(fill = "white", colour = NA),
+        strip.text = element_text(margin = margin(3, 3, 3, 3)))
+save_fig(fig_compare, paste0("fig-", campaign, "-color-compare-slides"), 10, 3.7) # two 3:2 photos side by side
+fig_compare
+```
+
 ## 8. Tempo × erro
 
 ```{r}
