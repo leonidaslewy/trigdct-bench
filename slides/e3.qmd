@@ -158,12 +158,10 @@ knitr::kable(lut_counters, align = "lrr")
 ```
 :::
 ::: {.column width="50%"}
-- A tabela poupa só o núcleo do cálculo: a LUT ainda reduz o argumento, escolhe o quadrante, calcula o índice,
-  lê duas entradas e interpola. Bhaskara é aritmética em linha reta, com um só desvio.
-- O quadrante sai de um salto indireto entre 4 destinos: mais erros de previsão.
-- A divisão de Bhaskara se sobrepõe entre chamadas independentes: IPC maior.
-- Não é cache: a parte da tabela tocada cabe na L1, e as faltas são raras.
-- Explicação pós-hoc, ainda não testada.
+- **Mais instruções:** a tabela só poupa o núcleo; redução, quadrante e interpolação continuam.
+- **Mais erros de previsão:** o quadrante sai de um salto indireto.
+- **Divisão barata:** as de Bhaskara se sobrepõem entre chamadas (IPC maior).
+- **Não é cache:** quase não há faltas na L1.
 :::
 ::::
 

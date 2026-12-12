@@ -157,7 +157,8 @@ fica "pendente" até um membro do grupo preenchê-la.
   linha do macro para caber numa só; tirar a linha da campanha única de tempo; passar inteiro para o slide seguinte o texto ao lado de cada gráfico (cinco
   slides), para os gráficos ficarem grandes no projetor; um slide de conclusões sobre as fotos, escrito por
   engano, foi desfeito; depois, tirar os slides de texto de tempo por DCT, custo dentro da DCT e contadores,
-  deixando só os gráficos
+  deixando só os gráficos; resumir os itens do slide da LUT e tirar dele a marca de pós-hoc (que continua no
+  relatório, nas análises e no caderno)
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas; por
   fim, a seção de interpretação de `analysis/2026-11-08_micro-r10.qmd`, `analysis/2026-11-08_dct-r10.qmd`,
