@@ -133,7 +133,9 @@ fica "pendente" até um membro do grupo preenchê-la.
   necessárias. Na condensação, "implementações polinomiais" virou "Taylor, minimax e Bhaskara" (Bhaskara é
   racional), saíram dois números digitados à mão ("cerca de 30%" e "45 casos") e a limitação das linhas de dados
   passou a seguir `2026-12-11/01_memory-method.qmd` (constantes: limite inferior; tabelas: exatas); escrever no
-  relatório a declaração de validação do autor, a pedido dele, a partir das revisões registradas neste arquivo
+  relatório a declaração de validação do autor, a pedido dele, a partir das revisões registradas neste arquivo;
+  criar o repositório privado `leonidaslewy/trigdct-bench` no GitHub do autor, enviar a `main` e pôr o link no
+  relatório, com a tag `e3` como versão entregue (criada no commit final)
 - **Arquivos criados ou alterados:** `report/main.tex`, `notebook/ai-log.md`; depois, a pedido do usuário, o
   campo Autor e a interpretação de 25 entradas de `notebook/days/` marcados como revisados por Leônidas
 - **Critério de aceitação:** o relatório compila sem referência indefinida; toda figura, tabela e referência
