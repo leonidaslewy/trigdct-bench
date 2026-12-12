@@ -392,6 +392,7 @@ values <- list(
   accuracyBhaskaraGrayChangedMax = gsub(",", "\\\\,", format(max(img$n_changed_pixels[img$impl == "bhaskara"]), big.mark = ",")),
   accuracyBhaskaraColorPsnrMin = formatC(min(bh$psnr_db), format = "f", digits = 0),
   accuracyBhaskaraColorPsnrMax = formatC(max(bh$psnr_db), format = "f", digits = 0),
+  accuracyBhaskaraColorMaxLevels = formatC(round(max(bh$max_abs_err)), format = "d"),
   accuracyPhotosRefutingHTwentyOne = paste(unique(bh$image[bh$n_changed_pixels == 0]), collapse = ", "),
   accuracyHTenIncreasing = sum(h10$increasing),
   accuracyHTenPairs = nrow(h10),

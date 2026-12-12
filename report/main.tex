@@ -436,7 +436,9 @@ Na máquina medida (Tabela~\ref{tab:plataforma}):
         que N divida o tamanho da tabela; para ângulos quaisquer, minimax, que erra o mesmo que Taylor e é mais rápida dentro da
         DCT.
   \item \textbf{Erro relativo de até $10^{-3}$ aceitável} (pré-visualização, estimativas): Bhaskara, a mais rápida.
-        Ela altera pixels visíveis em imagens com bordas e não serve para compressão de imagens.
+        Ela muda até \accuracyBhaskaraMaxChangedPct\% dos pixels de uma foto, cada canal em no máximo
+        \accuracyBhaskaraColorMaxLevels{} nível, com PSNR de pelo menos \accuracyBhaskaraColorPsnrMin{}~dB: serve onde
+        essa perda for tolerável, não onde a saída tenha de ser igual à da libm.
   \item \textbf{Referência e portabilidade:} a libm, a mais lenta, com erro máximo de \accuracyLibmUlpMax{} ulp,
         sem depender dos ângulos usados.
   \item \textbf{Memória escassa} (sistemas embarcados, cache disputada): minimax, com código e dados pequenos e
